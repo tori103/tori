@@ -1,10 +1,22 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-locked="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>시나리오 · 매매일지 — 국내주식 트레이딩 대시보드</title>
+<script>
+/* 잠금 해제 상태를 첫 페인트 전에 확인합니다.
+   해제되어 있으면 html[data-locked]를 지워 본문을 바로 보여 주고,
+   아니면 그대로 두어 잠금 화면만 보이게 합니다. */
+(function () {
+  try {
+    if (sessionStorage.getItem('tori.stockjournal.lock') === 'open') { document.documentElement.removeAttribute('data-locked'); return; }
+    var until = parseInt(localStorage.getItem('tori.stockjournal.lockuntil') || '0', 10);
+    if (until && Date.now() < until) document.documentElement.removeAttribute('data-locked');
+  } catch (e) {}
+})();
+</script>
 <style>
 /* ============================================================
    시나리오 · 매매일지 대시보드  (단일 파일 / 외부 의존 없음)
@@ -770,10 +782,104 @@ textarea.memo.study{min-height:88px;background:linear-gradient(180deg, color-mix
   .cloud-actions .btn{flex:1;justify-content:center}
   .dialog{padding:16px 14px 12px}
 }
+
+/* ---------- lock screen ---------- */
+html[data-locked] .app,
+html[data-locked] #viewer,
+html[data-locked] #settings,
+html[data-locked] .toast{display:none !important}
+html[data-locked] body{overflow:hidden}
+.lock-screen{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:20px;background:var(--bg);background-image:var(--app-grad)}
+html:not([data-locked]) .lock-screen{display:none}
+.lock-card{
+  position:relative;width:min(392px,100%);padding:32px 26px 22px;border-radius:24px;
+  border:1px solid var(--border);background:var(--panel);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 40px 90px -52px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.05);
+  text-align:center;overflow:hidden;
+}
+.lock-card::before{content:"";position:absolute;left:50%;top:-86px;width:300px;height:190px;transform:translateX(-50%);background:radial-gradient(closest-side, var(--accent-soft), transparent 78%);pointer-events:none}
+.lock-mark{
+  position:relative;width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(150deg, var(--accent) 0%, var(--accent-2) 60%, #8b5cf6 100%);
+  box-shadow:0 14px 30px -16px var(--accent-2), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.lock-mark svg{width:26px;height:26px}
+.lock-title{position:relative;font-size:18px;font-weight:800;letter-spacing:-0.02em;color:var(--text)}
+.lock-sub{position:relative;margin:6px 0 20px;font-size:12px;line-height:1.55;color:var(--faint);word-break:keep-all}
+.lock-form{position:relative;text-align:left}
+.lock-field{position:relative}
+.lock-field input{
+  width:100%;height:50px;padding:0 46px 0 15px;border-radius:14px;border:1px solid var(--border);
+  background:var(--panel-2);color:var(--text);font-family:var(--font);
+  font-size:17px;font-weight:700;letter-spacing:.22em;
+}
+.lock-field input::placeholder{font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--faint)}
+.lock-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lock-field.is-err input{border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+.lock-eye{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
+.lock-eye:hover{background:var(--panel-3);color:var(--text)}
+.lock-msg{min-height:17px;margin:8px 2px 0;font-size:11.5px;font-weight:650;color:#f87171}
+.lock-keep{display:flex;align-items:center;gap:7px;margin:10px 2px 16px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;-webkit-user-select:none}
+.lock-keep input{width:15px;height:15px;margin:0;accent-color:var(--accent-2)}
+.lock-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;border:0;border-radius:14px;
+  background:linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);color:#fff;
+  font-family:var(--font);font-size:14px;font-weight:750;letter-spacing:-0.01em;
+  box-shadow:0 14px 28px -16px var(--accent-2);cursor:pointer;transition:filter .15s, transform .12s;
+}
+.lock-btn:hover{filter:brightness(1.06)}
+.lock-btn:active{transform:translateY(1px)}
+.lock-btn[disabled]{opacity:.65;cursor:default}
+.lock-btn .lock-ico{font-size:13px}
+.lock-foot{position:relative;margin:16px 0 0;font-size:10px;line-height:1.55;color:var(--faint);word-break:keep-all}
+@keyframes lockShake{
+  0%,100%{transform:translateX(0)}
+  12%{transform:translateX(-9px)}
+  28%{transform:translateX(8px)}
+  44%{transform:translateX(-6px)}
+  60%{transform:translateX(5px)}
+  78%{transform:translateX(-3px)}
+}
+.lock-card.shake{animation:lockShake .46s cubic-bezier(.36,.07,.19,.97)}
+.lock-section .lock-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lock-section .lock-grid .field{margin-bottom:0}
+@media (max-width:860px){ .lock-section .lock-grid{grid-template-columns:1fr} }
+@media (max-width:520px){
+  .lock-card{padding:26px 20px 18px;border-radius:20px}
+  .lock-title{font-size:16.5px}
+  .lock-field input{height:48px;font-size:16px}
+  .lock-btn{height:44px}
+}
 </style>
 </head>
 <body>
-<div class="app">
+<!-- ================= lock screen ================= -->
+<div class="lock-screen" id="lock-screen">
+  <div class="lock-card" id="lock-card" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.2" y="10.4" width="15.6" height="10.2" rx="3.2"/>
+        <path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/>
+        <circle cx="12" cy="15.6" r="1.35" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <h2 class="lock-title" id="lock-title">시나리오 · 매매일지</h2>
+    <p class="lock-sub">비밀번호를 입력하면 오늘의 시나리오와 매매일지가 열립니다.</p>
+    <form class="lock-form" id="lock-form" autocomplete="off" novalidate>
+      <div class="lock-field" id="lock-field">
+        <input type="password" id="lock-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="비밀번호" aria-label="비밀번호" maxlength="32">
+        <button type="button" class="lock-eye" id="lock-eye" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">👁</button>
+      </div>
+      <div class="lock-msg" id="lock-msg" role="alert" aria-live="assertive"></div>
+      <label class="lock-keep" for="lock-keep"><input type="checkbox" id="lock-keep"><span>이 브라우저에서 12시간 유지</span></label>
+      <button type="submit" class="lock-btn" id="lock-submit"><span class="lock-ico" aria-hidden="true">🔓</span>잠금 해제</button>
+    </form>
+    <p class="lock-foot">기록은 이 브라우저에만 저장됩니다 · 잠긴 동안에는 대시보드가 열리지 않습니다</p>
+  </div>
+</div>
+
+<div class="app" id="app">
 
   <!-- ================= top bar ================= -->
   <header class="topbar">
@@ -801,6 +907,7 @@ textarea.memo.study{min-height:88px;background:linear-gradient(180deg, color-mix
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 3h16"/></svg>
         내보내기
       </button>
+      <button class="btn btn-ghost btn-sm" id="btn-lock" aria-label="화면 잠금" title="화면 잠금 (즉시)"><span aria-hidden="true">🔒</span><span>잠금</span></button>
       <button class="btn btn-icon" id="btn-settings" aria-label="설정" title="설정">⚙</button>
       <button class="btn btn-icon" id="btn-theme" aria-label="라이트/다크 전환" title="라이트/다크 전환">🌙</button>
     </div>
@@ -941,6 +1048,26 @@ textarea.memo.study{min-height:88px;background:linear-gradient(180deg, color-mix
       <div class="cloud-note"><span class="lock">🔒</span><span>비공개 저장소 · 토큰은 이 기기에만 · 자동 저장 후 1.6초 뒤 자동 동기화</span></div>
     </div>
 
+    <div class="cloud lock-section" id="lock-section">
+      <div class="cloud-head">
+        <h4>🔒 화면 잠금</h4>
+        <span class="cloud-state" id="lock-state">기본 비밀번호</span>
+      </div>
+      <p class="desc">이 대시보드를 열 때 비밀번호를 먼저 확인합니다. 비밀번호를 바꾸거나 지금 바로 잠글 수 있습니다.</p>
+      <div class="lock-grid">
+        <div class="field"><label for="set-lock-cur">현재 비밀번호</label><input id="set-lock-cur" type="password" inputmode="numeric" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="현재"></div>
+        <div class="field"><label for="set-lock-new">새 비밀번호</label><input id="set-lock-new" type="password" inputmode="numeric" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="4자 이상"></div>
+        <div class="field"><label for="set-lock-new2">새 비밀번호 확인</label><input id="set-lock-new2" type="password" inputmode="numeric" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="다시 입력"></div>
+      </div>
+      <div class="cloud-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-lock-change">비밀번호 변경</button>
+        <button type="button" class="btn btn-sm" id="btn-lock-now">지금 잠그기</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-lock-reset">기본 비밀번호로</button>
+      </div>
+      <div class="cloud-status" id="lock-status" role="status" aria-live="polite"></div>
+      <div class="cloud-note"><span class="lock">🔒</span><span>비밀번호는 해시(SHA-256)로만 이 브라우저에 저장됩니다 · 다른 기기와 공유되지 않습니다</span></div>
+    </div>
+
     <div class="dialog-actions">
       <button class="btn btn-sm btn-danger" id="btn-clear-demo" title="예시 데이터만 지우고 내 기록은 남깁니다">🧹 예시 데이터 비우기</button>
       <div style="display:flex;gap:6px">
@@ -958,6 +1085,282 @@ textarea.memo.study{min-height:88px;background:linear-gradient(180deg, color-mix
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px;text-align:center">이 대시보드는 자바스크립트가 필요합니다.</p></noscript>
+
+<script>
+/* ============================================================
+   화면 잠금 (Lock screen)
+   - 비밀번호 원문은 소스에 두지 않고 SHA-256 해시로만 비교합니다.
+   - crypto.subtle.digest 를 먼저 쓰고, 없는 환경(file:// 의 일부 브라우저 등)에서는
+     순수 JS SHA-256 으로 대체합니다.
+   - 해제 상태: sessionStorage(이 탭) 또는 "12시간 유지" 시 localStorage 만료시각
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* 기본 비밀번호의 SHA-256 해시 (원문 비밀번호는 여기에 적지 않습니다) */
+  var DEFAULT_HASH = 'b280279a0ef279d0b9f0bdc4162591dbbc6312abac67120527b20d65c7de5dbf';
+  var LS_HASH  = 'tori.stockjournal.passhash';      /* 사용자가 바꾼 비밀번호 해시 */
+  var SS_OPEN  = 'tori.stockjournal.lock';          /* 'open' = 이 탭에서 해제됨 */
+  var LS_UNTIL = 'tori.stockjournal.lockuntil';     /* "12시간 유지" 만료 시각(ms) */
+  var KEEP_MS  = 12 * 60 * 60 * 1000;
+
+  var root   = document.documentElement;
+  var card   = document.getElementById('lock-card');
+  var form   = document.getElementById('lock-form');
+  var field  = document.getElementById('lock-field');
+  var input  = document.getElementById('lock-input');
+  var eye    = document.getElementById('lock-eye');
+  var msg    = document.getElementById('lock-msg');
+  var keep   = document.getElementById('lock-keep');
+  var submit = document.getElementById('lock-submit');
+  var busy   = false;
+  var errTimer = 0;
+
+  /* ---------- SHA-256 ---------- */
+  function utf8Bytes(str) {
+    var out = [], i, c, c2, cp;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        c2 = str.charCodeAt(++i);
+        cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function sha256Fallback(str) {
+    var K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes = utf8Bytes(String(str));
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 4294967296), lo = bitLen % 4294967296;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+               (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+    for (var i = 0; i < bytes.length; i += 64) {
+      var w = new Array(64), t, s0, s1;
+      for (t = 0; t < 16; t++) {
+        w[t] = (bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3];
+      }
+      for (t = 16; t < 64; t++) {
+        s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      var S0, S1, ch, maj, t1, t2;
+      for (t = 0; t < 64; t++) {
+        S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        ch = (e & f) ^ (~e & g);
+        t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+        S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        maj = (a & b) ^ (a & c) ^ (b & c);
+        t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+  }
+
+  function hexOf(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
+    return s;
+  }
+
+  function hashText(txt) {
+    try {
+      if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest && window.TextEncoder) {
+        var data = new TextEncoder().encode(String(txt));
+        return window.crypto.subtle.digest('SHA-256', data).then(hexOf, function () { return sha256Fallback(txt); });
+      }
+    } catch (e) {}
+    return Promise.resolve(sha256Fallback(txt));
+  }
+
+  /* ---------- 상태 ---------- */
+  function activeHash() {
+    try {
+      var h = localStorage.getItem(LS_HASH);
+      if (h && /^[0-9a-f]{64}$/.test(h)) return h;
+    } catch (e) {}
+    return DEFAULT_HASH;
+  }
+  function isCustom() {
+    try { return activeHash() !== DEFAULT_HASH; } catch (e) { return false; }
+  }
+  function isLocked() { return root.hasAttribute('data-locked'); }
+
+  function setLocked(locked) {
+    if (locked) {
+      /* 열려 있던 창을 먼저 닫고 본문을 가립니다 */
+      var st = document.getElementById('settings');
+      if (st) st.hidden = true;
+      var vw = document.getElementById('viewer');
+      if (vw) vw.hidden = true;
+      document.body.style.overflow = '';
+      try { sessionStorage.removeItem(SS_OPEN); localStorage.removeItem(LS_UNTIL); } catch (e) {}
+      root.setAttribute('data-locked', '1');
+      msg.textContent = '';
+      input.value = '';
+      input.type = 'password';
+      eye.textContent = '👁';
+      eye.setAttribute('aria-pressed', 'false');
+      keep.checked = false;
+      setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+    } else {
+      root.removeAttribute('data-locked');
+      msg.textContent = '';
+      field.classList.remove('is-err');
+    }
+  }
+
+  function unlock(remember) {
+    try {
+      sessionStorage.setItem(SS_OPEN, 'open');
+      if (remember) localStorage.setItem(LS_UNTIL, String(Date.now() + KEEP_MS));
+      else localStorage.removeItem(LS_UNTIL);
+    } catch (e) {}
+    input.value = '';
+    setLocked(false);
+    var app = document.getElementById('app');
+    if (app) app.removeAttribute('aria-hidden');
+    try { document.dispatchEvent(new CustomEvent('sj:unlocked')); } catch (e) {}
+  }
+
+  function fail(text) {
+    msg.textContent = text;
+    field.classList.add('is-err');
+    clearTimeout(errTimer);
+    errTimer = setTimeout(function () { field.classList.remove('is-err'); }, 1400);
+    card.classList.remove('shake');
+    void card.offsetWidth;   /* 애니메이션 다시 실행 */
+    card.classList.add('shake');
+    input.focus();
+    try { input.select(); } catch (e) {}
+  }
+
+  /* ---------- 잠금 화면 이벤트 ---------- */
+  eye.addEventListener('click', function () {
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.textContent = show ? '🙈' : '👁';
+    eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+    eye.setAttribute('aria-label', show ? '비밀번호 가리기' : '비밀번호 보기');
+    input.focus();
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    var value = input.value.trim();
+    if (!value) { fail('비밀번호를 입력해 주세요'); return; }
+    busy = true;
+    submit.disabled = true;
+    hashText(value).then(function (h) {
+      busy = false;
+      submit.disabled = false;
+      if (h === activeHash()) unlock(keep.checked);
+      else fail('비밀번호가 올바르지 않습니다');
+    }, function () {
+      busy = false;
+      submit.disabled = false;
+      fail('비밀번호를 확인하지 못했습니다. 다시 시도해 주세요');
+    });
+  });
+
+  input.addEventListener('input', function () {
+    if (msg.textContent) msg.textContent = '';
+  });
+
+  /* ---------- 헤더 잠금 버튼 ---------- */
+  var btnLock = document.getElementById('btn-lock');
+  if (btnLock) btnLock.addEventListener('click', function () { setLocked(true); });
+
+  /* ---------- 설정의 화면 잠금 ---------- */
+  var setCur  = document.getElementById('set-lock-cur');
+  var setNew  = document.getElementById('set-lock-new');
+  var setNew2 = document.getElementById('set-lock-new2');
+  var setState = document.getElementById('lock-state');
+  var setStatus = document.getElementById('lock-status');
+
+  function refreshLockUi() {
+    if (!setState) return;
+    var custom = activeHash() !== DEFAULT_HASH;
+    setState.textContent = custom ? '내 비밀번호' : '기본 비밀번호';
+    setState.className = 'cloud-state' + (custom ? ' ok' : '');
+  }
+  function lockStatus(text, kind) {
+    if (!setStatus) return;
+    setStatus.textContent = text;
+    setStatus.className = 'cloud-status' + (text ? ' show' : '') + (kind ? ' ' + kind : '');
+  }
+
+  if (setStatus) {
+    document.getElementById('btn-lock-change').addEventListener('click', function () {
+      if (!setCur.value) { lockStatus('현재 비밀번호를 입력해 주세요', 'err'); setCur.focus(); return; }
+      var next = setNew.value.trim();
+      if (next.length < 4) { lockStatus('새 비밀번호는 4자 이상으로 정해 주세요', 'err'); setNew.focus(); return; }
+      if (next !== setNew2.value.trim()) { lockStatus('새 비밀번호 확인이 일치하지 않습니다', 'err'); setNew2.focus(); return; }
+      lockStatus('확인 중…');
+      hashText(setCur.value.trim()).then(function (h) {
+        if (h !== activeHash()) { lockStatus('현재 비밀번호가 올바르지 않습니다', 'err'); setCur.focus(); return; }
+        return hashText(next).then(function (nh) {
+          try { localStorage.setItem(LS_HASH, nh); } catch (e) {}
+          setCur.value = ''; setNew.value = ''; setNew2.value = '';
+          refreshLockUi();
+          lockStatus('비밀번호를 바꿨어요 · 다음에 열 때 새 비밀번호를 씁니다', 'ok');
+        });
+      }).catch(function () { lockStatus('비밀번호를 바꾸지 못했어요. 다시 시도해 주세요', 'err'); });
+    });
+
+    document.getElementById('btn-lock-reset').addEventListener('click', function () {
+      try { localStorage.removeItem(LS_HASH); } catch (e) {}
+      setCur.value = ''; setNew.value = ''; setNew2.value = '';
+      refreshLockUi();
+      lockStatus('기본 비밀번호로 되돌렸어요', 'ok');
+    });
+
+    document.getElementById('btn-lock-now').addEventListener('click', function () {
+      setLocked(true);
+    });
+    refreshLockUi();
+  }
+
+  /* ---------- 시작 ---------- */
+  if (isLocked()) {
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 50);
+  }
+
+  window.SJLock = {
+    isLocked: isLocked,
+    lock: function () { setLocked(true); },
+    unlock: function () { unlock(false); },
+    hash: hashText,
+    defaultHash: DEFAULT_HASH,
+    fallbackHash: sha256Fallback
+  };
+})();
+</script>
 
 <script>
 /* eslint-disable */
