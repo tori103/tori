@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>시나리오 · 매매일지 — 국내주식 트레이딩 대시보드</title>
+<title>Tori Trade Setup & Log</title>
 <script>
 /* 잠금 해제 상태를 첫 페인트 전에 확인합니다.
    해제되어 있으면 html[data-locked]를 지워 본문을 바로 보여 주고,
@@ -19,7 +19,7 @@
 </script>
 <style>
 /* ============================================================
-   시나리오 · 매매일지 대시보드  (단일 파일 / 외부 의존 없음)
+   Tori Trade Setup & Log  (단일 파일 / 외부 의존 없음)
    한국 시장 관례: 상승·수익 = 빨강, 하락·손실 = 파랑
    ============================================================ */
 *,*::before,*::after{box-sizing:border-box}
@@ -29,6 +29,9 @@ html{-webkit-text-size-adjust:100%}
   --r-xl:20px; --r-lg:16px; --r-md:12px; --r-sm:9px;
   --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
           "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", system-ui, "Segoe UI", Roboto, sans-serif;
+  /* 브랜드 마크 — 한국 증시 상승(빨강) 계열 그라데이션 */
+  --mark-grad: linear-gradient(150deg, #f87171 0%, #ef4444 46%, #dc2626 100%);
+  --mark-glow: rgba(220,38,38,.60);
 }
 html[data-theme="dark"]{
   color-scheme: dark;
@@ -129,11 +132,16 @@ img{display:block;max-width:100%}
 html[data-theme="light"] .topbar{box-shadow:0 1px 0 rgba(15,23,42,.04)}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .mark{
-  width:38px;height:38px;flex:none;border-radius:12px;
-  background:linear-gradient(150deg, var(--accent) 0%, var(--accent-2) 55%, #8b5cf6 100%);
-  display:grid;place-items:center;color:#fff;
-  box-shadow:0 10px 24px -12px var(--accent-2), inset 0 1px 0 rgba(255,255,255,.35);
+  width:38px;height:38px;flex:none;border-radius:12px;padding:2px;
+  background:var(--mark-grad);
+  display:block;color:#fff;overflow:hidden;
+  box-shadow:0 10px 24px -12px var(--mark-glow), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s, filter .15s;
 }
+.mark img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;background:var(--panel-2)}
+.mark:hover{filter:brightness(1.06)}
+.mark:active{transform:scale(.96)}
+.mark:focus-visible{outline:2px solid var(--up);outline-offset:3px}
 .mark svg{width:20px;height:20px}
 .brand-text h1{font-size:16px;font-weight:750;letter-spacing:-0.02em;white-space:nowrap}
 .brand-text p{font-size:11.5px;color:var(--faint);margin-top:1px;white-space:nowrap}
@@ -328,6 +336,37 @@ html[data-theme="light"] .kpi::after{background:linear-gradient(160deg, rgba(255
 .mc-input::placeholder{color:var(--faint);font-weight:600;font-size:12.5px}
 .mc-input:hover,.mc-input:focus{background:var(--panel-solid);border-color:var(--border);outline:none}
 .market-card.nxt .mc-input{font-size:12.5px;font-weight:600;padding:6px 5px;line-height:1.4}
+
+/* 시장 지수 자동 불러오기 (market.json) */
+.mk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.mk-btn{
+  display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border-radius:8px;
+  border:1px solid var(--border);background:var(--panel-2);color:var(--muted);
+  font-size:11px;font-weight:750;letter-spacing:-0.01em;cursor:pointer;transition:background .15s, border-color .15s, color .15s;
+}
+.mk-btn:hover{border-color:var(--up);color:var(--text);background:var(--panel-3)}
+.mk-btn:disabled{opacity:.62;cursor:progress}
+.mk-btn .mk-ico{font-size:12px;line-height:1;display:inline-block}
+.mk-btn.is-busy .mk-ico{animation:mkSpin .9s linear infinite}
+@keyframes mkSpin{to{transform:rotate(360deg)}}
+.mk-stamp{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:.01em}
+.mk-stamp b{color:var(--muted);font-weight:750}
+.mk-stamp .mk-sep{color:var(--faint);opacity:.6;margin:0 1px}
+.mk-dot{width:6px;height:6px;border-radius:50%;background:var(--faint);display:inline-block;flex:none}
+.mk-stamp.live{color:var(--muted)}
+.mk-stamp.live .mk-dot{background:var(--up);box-shadow:0 0 0 3px var(--up-soft)}
+.mc-foot{margin-top:6px;font-size:9.5px;line-height:1.45;color:var(--faint);font-weight:650}
+.mc-foot b{font-weight:750}
+
+/* 로고 / 프로필 사진 */
+.avatar-row{display:flex;align-items:center;gap:12px;margin-top:2px}
+.avatar-preview{
+  width:54px;height:54px;flex:none;border-radius:17px;padding:2px;display:block;
+  background:var(--mark-grad);box-shadow:0 8px 18px -12px var(--mark-glow);
+}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;border-radius:15px;display:block;background:var(--panel-2)}
+.avatar-btns{display:flex;flex-wrap:wrap;gap:6px}
+.avatar-btns .btn:disabled{opacity:.45;cursor:default}
 
 textarea.memo{
   width:100%;min-height:78px;resize:vertical;border:1px solid var(--border);border-radius:var(--r-md);
@@ -798,12 +837,13 @@ html:not([data-locked]) .lock-screen{display:none}
   box-shadow:0 40px 90px -52px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,.05);
   text-align:center;overflow:hidden;
 }
-.lock-card::before{content:"";position:absolute;left:50%;top:-86px;width:300px;height:190px;transform:translateX(-50%);background:radial-gradient(closest-side, var(--accent-soft), transparent 78%);pointer-events:none}
+.lock-card::before{content:"";position:absolute;left:50%;top:-86px;width:300px;height:190px;transform:translateX(-50%);background:radial-gradient(closest-side, rgba(239,68,68,.16), transparent 78%);pointer-events:none}
 .lock-mark{
-  position:relative;width:56px;height:56px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(150deg, var(--accent) 0%, var(--accent-2) 60%, #8b5cf6 100%);
-  box-shadow:0 14px 30px -16px var(--accent-2), inset 0 1px 0 rgba(255,255,255,.35);
+  position:relative;width:56px;height:56px;margin:0 auto 14px;border-radius:18px;padding:2.5px;display:block;color:#fff;overflow:hidden;
+  background:var(--mark-grad);
+  box-shadow:0 14px 30px -16px var(--mark-glow), inset 0 1px 0 rgba(255,255,255,.35);
 }
+.lock-mark img{width:100%;height:100%;object-fit:cover;border-radius:15px;display:block;background:var(--panel-2)}
 .lock-mark svg{width:26px;height:26px}
 .lock-title{position:relative;font-size:18px;font-weight:800;letter-spacing:-0.02em;color:var(--text)}
 .lock-sub{position:relative;margin:6px 0 20px;font-size:12px;line-height:1.55;color:var(--faint);word-break:keep-all}
@@ -857,14 +897,10 @@ html:not([data-locked]) .lock-screen{display:none}
 <!-- ================= lock screen ================= -->
 <div class="lock-screen" id="lock-screen">
   <div class="lock-card" id="lock-card" role="dialog" aria-modal="true" aria-labelledby="lock-title">
-    <div class="lock-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4.2" y="10.4" width="15.6" height="10.2" rx="3.2"/>
-        <path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/>
-        <circle cx="12" cy="15.6" r="1.35" fill="currentColor" stroke="none"/>
-      </svg>
+    <div class="lock-mark">
+      <img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="56" height="56">
     </div>
-    <h2 class="lock-title" id="lock-title">시나리오 · 매매일지</h2>
+    <h2 class="lock-title" id="lock-title">Tori Trade Setup &amp; Log</h2>
     <p class="lock-sub">비밀번호를 입력하면 오늘의 시나리오와 매매일지가 열립니다.</p>
     <form class="lock-form" id="lock-form" autocomplete="off" novalidate>
       <div class="lock-field" id="lock-field">
@@ -884,14 +920,12 @@ html:not([data-locked]) .lock-screen{display:none}
   <!-- ================= top bar ================= -->
   <header class="topbar">
     <div class="brand">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 17l5-5 3.5 3.5L21 6"/><path d="M15 6h6v6"/>
-        </svg>
-      </div>
+      <button type="button" class="mark" id="brand-avatar" data-act="avatar-pick" title="로고 사진 바꾸기 — 누르면 사진첩·파일에서 고를 수 있어요" aria-label="로고 사진 바꾸기">
+        <img id="brand-avatar-img" src="data:image/jpeg;base64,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" alt="로고 사진" width="38" height="38">
+      </button>
       <div class="brand-text">
-        <h1>시나리오 · 매매일지</h1>
-        <p>국내주식 트레이딩 대시보드</p>
+        <h1>Tori Trade Setup &amp; Log</h1>
+        <p>국내주식 장전 시나리오 · 장후 매매일지</p>
       </div>
     </div>
     <div class="top-actions">
@@ -1048,6 +1082,22 @@ html:not([data-locked]) .lock-screen{display:none}
       <div class="cloud-note"><span class="lock">🔒</span><span>비공개 저장소 · 토큰은 이 기기에만 · 자동 저장 후 1.6초 뒤 자동 동기화</span></div>
     </div>
 
+    <div class="cloud lock-section" id="avatar-section">
+      <div class="cloud-head">
+        <h4>🖼 로고 · 프로필 사진</h4>
+        <span class="cloud-state" id="avatar-state">기본 사진</span>
+      </div>
+      <p class="desc">상단 왼쪽 로고 자리(그리고 잠금 화면)에 들어가는 사진입니다. 기기 사진첩에서 고르면 256×256으로 자동 리사이즈되어 이 브라우저와 GitHub 동기화에 함께 저장됩니다.</p>
+      <div class="avatar-row">
+        <span class="avatar-preview"><img id="avatar-preview" class="avatar-set-img" src="tori-avatar.jpg" alt="현재 로고 사진"></span>
+        <div class="avatar-btns">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-avatar-pick">사진 선택</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-avatar-reset">기본 사진으로 되돌리기</button>
+        </div>
+      </div>
+      <div class="cloud-note"><span class="lock">🔒</span><span>사진은 이 브라우저에 저장되고, 동기화를 연결하면 비공개 저장소를 거쳐 PC·아이폰이 같은 사진을 씁니다</span></div>
+    </div>
+
     <div class="cloud lock-section" id="lock-section">
       <div class="cloud-head">
         <h4>🔒 화면 잠금</h4>
@@ -1082,6 +1132,7 @@ html:not([data-locked]) .lock-screen{display:none}
 </div>
 
 <input type="file" id="file-input" accept="image/*" multiple hidden>
+<input type="file" id="avatar-input" accept="image/*" hidden>
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px;text-align:center">이 대시보드는 자바스크립트가 필요합니다.</p></noscript>
@@ -1626,7 +1677,7 @@ const SHAPE = {
    2. 초기 상태 · 예시 데이터
    ============================================================ */
 function defaultSettings() {
-  return { capital: 30000000, rules: DEFAULT_RULES.slice(), customTags: [], updatedAt: null };
+  return { capital: 30000000, rules: DEFAULT_RULES.slice(), customTags: [], avatar: '', updatedAt: null };
 }
 
 function blankEntry() {
@@ -1634,9 +1685,10 @@ function blankEntry() {
     demo: false,
     updatedAt: null,
     scenario: {
-      kospi: { value: '', trend: '' },
-      kosdaq: { value: '', trend: '' },
+      kospi: { value: '', trend: '', pct: null, asOf: '', status: '' },
+      kosdaq: { value: '', trend: '', pct: null, asOf: '', status: '' },
       nextrade: '',
+      market: null,             // market.json에서 불러온 기준 시각 · 직전 마감 등락률
       memo: '',                 // 오늘 시장뷰
       watchlist: [],
       watchImages: [],          // 키움 관심종목 목록 스크린샷
@@ -1906,8 +1958,8 @@ function buildSeed() {
     const e = E[d];
     const s = Object.assign({}, base.scenario, e.scenario || {});
     const j = Object.assign({}, base.journal, e.journal || {});
-    s.kospi = Object.assign({ value: '', trend: '' }, e.scenario && e.scenario.kospi);
-    s.kosdaq = Object.assign({ value: '', trend: '' }, e.scenario && e.scenario.kosdaq);
+    s.kospi = Object.assign({ value: '', trend: '', pct: null, asOf: '', status: '' }, e.scenario && e.scenario.kospi);
+    s.kosdaq = Object.assign({ value: '', trend: '', pct: null, asOf: '', status: '' }, e.scenario && e.scenario.kosdaq);
     s.watchlist = ((e.scenario && e.scenario.watchlist) || []).map(w => ({ name: w.name || '', entry: w.entry || '', target: w.target || '', stop: w.stop || '' }));
     s.rules = ((e.scenario && e.scenario.rules) || base.scenario.rules).map(r => ({ text: r.text, done: !!r.done }));
     s.images = (e.scenario && e.scenario.images) || [];
@@ -1948,8 +2000,28 @@ function normalizeImage(i) {
   return out;
 }
 
-function normalizeDeleted(o) {
-  const out = {};
+function normalizeMarket(m) {
+  if (!m || typeof m !== 'object') return null;
+  const one = function (o) {
+    if (!o || typeof o !== 'object') return null;
+    return {
+      value: String(o.value == null ? '' : o.value),
+      pct: (o.pct == null || o.pct === '' || !isFinite(Number(o.pct))) ? null : Number(o.pct),
+      asOf: String(o.asOf || ''),
+      status: String(o.status || '')
+    };
+  };
+  return {
+    stamp: String(m.stamp || ''),
+    at: String(m.at || ''),
+    source: String(m.source || ''),
+    kospi: one(m.kospi),
+    kosdaq: one(m.kosdaq),
+    nasdaq: one(m.nasdaq)
+  };
+}
+
+function normalizeDeleted(o) {  const out = {};
   Object.keys(o || {}).forEach(function (d) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(d)) out[d] = Number(o[d]) || Date.now();
   });
@@ -1960,8 +2032,16 @@ function normalizeEntry(e) {
   const base = blankEntry();
   const src = e || {};
   const sc = Object.assign({}, base.scenario, src.scenario || {});
-  sc.kospi = Object.assign({ value: '', trend: '' }, (src.scenario || {}).kospi);
-  sc.kosdaq = Object.assign({ value: '', trend: '' }, (src.scenario || {}).kosdaq);
+  sc.kospi = Object.assign({ value: '', trend: '', pct: null, asOf: '', status: '' }, (src.scenario || {}).kospi);
+  sc.kosdaq = Object.assign({ value: '', trend: '', pct: null, asOf: '', status: '' }, (src.scenario || {}).kosdaq);
+  sc.market = normalizeMarket((src.scenario || {}).market);
+  ['kospi', 'kosdaq'].forEach(function (k) {
+    const cur = sc[k] || {};
+    cur.pct = (cur.pct == null || cur.pct === '' || !isFinite(Number(cur.pct))) ? null : Number(cur.pct);
+    cur.asOf = String(cur.asOf || '');
+    cur.status = String(cur.status || '');
+    sc[k] = cur;
+  });
   sc.nextrade = sc.nextrade || '';
   sc.memo = sc.memo || '';
   sc.watchlist = (sc.watchlist || []).map(function (w) {
@@ -2428,13 +2508,16 @@ async function pullRemote() {
     if (data && applyRemoteMonth(data)) changed = true;
   }
   if (meta && meta.settings) {
-    const rt = Number(meta.settingsUpdatedAt) || 0;
+    /* settingsUpdatedAt 은 ISO 문자열로 올라간다 — 숫자로 바꿔 비교(문자열이면 Date.parse) */
+    const raw = meta.settingsUpdatedAt;
+    const rt = (typeof raw === 'number' ? raw : (Date.parse(raw) || 0)) || 0;
     if (rt > (Number(state.settings.updatedAt) || 0)) {
       const st = Object.assign(defaultSettings(), meta.settings);
       state.settings = {
         capital: Number(st.capital) || 30000000,
         rules: Array.isArray(st.rules) && st.rules.length ? st.rules : DEFAULT_RULES.slice(),
         customTags: Array.isArray(st.customTags) ? st.customTags : [],
+        avatar: typeof st.avatar === 'string' ? st.avatar : '',
         updatedAt: rt
       };
       changed = true;
@@ -2546,7 +2629,7 @@ async function pushIndex(months) {
     app: 'stock-journal', schema: 2,
     updatedAt: new Date().toISOString(),
     settingsUpdatedAt: state.settings.updatedAt ? new Date(Number(state.settings.updatedAt)).toISOString() : null,
-    settings: { capital: state.settings.capital, rules: state.settings.rules, customTags: state.settings.customTags },
+    settings: { capital: state.settings.capital, rules: state.settings.rules, customTags: state.settings.customTags, avatar: state.settings.avatar || '' },
     months: months
   };
   const text = JSON.stringify(payload);
@@ -2796,13 +2879,268 @@ function renderKPIs() {
    ============================================================ */
 const icoTrash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>';
 
+/* ============================================================
+   6.1 시장 지수 자동 불러오기 — market.json
+   GitHub Actions가 평일 장전·장중·장마감에 갱신하고,
+   여기서는 같은 사이트의 market.json을 읽어 코스피·코스닥 칸을 채웁니다.
+   값이 없거나 실패하면 아무 수치도 지어내지 않고 그대로 둡니다.
+   ============================================================ */
+const MARKET_URL = './market.json';
+let marketBusy = false;
+let marketAutoTried = '';        /* 자동 시도한 날짜 — 하루 한 번만 */
+
+function marketStatusLabel(st) {
+  const k = String(st || '').toUpperCase();
+  if (k === 'CLOSE' || k === 'AFTER_HOURS') return '마감';
+  if (k === 'OPEN' || k === 'REGULAR') return '장중';
+  if (k === 'PRE_OPEN' || k === 'PRE') return '장전';
+  return '';
+}
+
+function marketStampText(data) {
+  if (!data) return '';
+  if (data.stamp) return String(data.stamp);
+  const iso = data.generated_at;
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const k = new Date(d.getTime() + 9 * 3600 * 1000);   /* KST 표기 */
+  return pad2(k.getUTCMonth() + 1) + '/' + pad2(k.getUTCDate()) + ' ' + pad2(k.getUTCHours()) + ':' + pad2(k.getUTCMinutes());
+}
+
+function marketIndexMeta(src) {
+  if (!src || typeof src !== 'object') return null;
+  const raw = src.value;
+  if (raw == null || String(raw).trim() === '') return null;
+  const pct = (src.change_pct == null || src.change_pct === '' || !isFinite(Number(src.change_pct))) ? null : Number(src.change_pct);
+  const trend = (['up', 'down', 'flat'].indexOf(src.trend) >= 0) ? src.trend : (pct == null ? '' : tone(pct));
+  return {
+    value: String(raw).trim(),
+    pct: pct,
+    trend: trend,
+    asOf: String(src.as_of || ''),
+    status: String(src.status || '')
+  };
+}
+
+/* market.json → 보고 있는 날짜 시나리오의 코스피·코스닥 칸 */
+function applyMarket(data, ds) {
+  if (!data || typeof data !== 'object') throw new Error('bad-json');
+  const e = entryOf(ds);
+  const s = e.scenario;
+  const k = marketIndexMeta(data.kospi);
+  const q = marketIndexMeta(data.kosdaq);
+  if (!k && !q) throw new Error('no-index');
+  [['kospi', k], ['kosdaq', q]].forEach(function (pair) {
+    const key = pair[0], meta = pair[1];
+    if (!meta) return;
+    s[key].value = meta.value;
+    if (meta.trend) s[key].trend = meta.trend;
+    s[key].pct = meta.pct;
+    s[key].asOf = meta.asOf;
+    s[key].status = meta.status;
+  });
+  const nas = marketIndexMeta(data.nasdaq);
+  s.market = {
+    stamp: marketStampText(data),
+    at: String(data.generated_at || ''),
+    source: String(data.source || ''),
+    kospi: k,
+    kosdaq: q,
+    nasdaq: nas ? { value: nas.value, pct: nas.pct, asOf: nas.asOf, status: nas.status } : null
+  };
+  e.updatedAt = Date.now();
+  return s.market;
+}
+
+function marketFail(msg, auto) {
+  marketBusy = false;
+  const btn = $('#btn-market');
+  if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+  if (auto) console.info('[stock-journal] 지수 자동 불러오기 건너뜀 — ' + msg);
+  else toast(msg);
+}
+
+function loadMarket(opts) {
+  const auto = !!(opts && opts.auto);
+  if (marketBusy) return;
+  if (location.protocol === 'file:') {
+    marketFail('로컬 파일로 열면 지수를 불러올 수 없어요 · 배포 주소에서 사용해 주세요', auto);
+    return;
+  }
+  const ds = state.ui.date;
+  const btn = $('#btn-market');
+  marketBusy = true;
+  if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+  fetch(MARKET_URL + '?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      const mk = applyMarket(data, ds);
+      marketBusy = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+      renderPanel(); refreshDerived(); saveSoon();
+      if (!auto) toast((mk.stamp ? mk.stamp + ' 기준 ' : '') + '코스피·코스닥 지수를 채웠어요');
+    })
+    .catch(function () {
+      marketFail('지수를 불러오지 못했어요 · market.json 응답을 확인해 주세요', auto);
+    });
+}
+
+/* 오늘 날짜의 지수 칸이 비어 있을 때 한 번만 자동 시도 */
+function maybeAutoMarket() {
+  if (document.documentElement.hasAttribute('data-locked')) return;
+  const today = ymd(new Date());
+  if (state.ui.date !== today || marketAutoTried === today) return;
+  const s = entryOf(today).scenario;
+  if (String(s.kospi.value || '').trim() || String(s.kosdaq.value || '').trim()) return;
+  marketAutoTried = today;
+  loadMarket({ auto: true });
+}
+
+function marketBarHTML(s) {
+  const mk = s.market;
+  let stamp;
+  if (mk && mk.stamp) {
+    const bits = [];
+    if (mk.kospi && marketStatusLabel(mk.kospi.status)) bits.push('코스피 ' + marketStatusLabel(mk.kospi.status));
+    if (mk.kosdaq && marketStatusLabel(mk.kosdaq.status)) bits.push('코스닥 ' + marketStatusLabel(mk.kosdaq.status));
+    const tip = [
+      mk.kospi && mk.kospi.pct != null ? '코스피 직전 마감 ' + fmtPct(mk.kospi.pct) : '',
+      mk.kosdaq && mk.kosdaq.pct != null ? '코스닥 직전 마감 ' + fmtPct(mk.kosdaq.pct) : '',
+      mk.nasdaq && mk.nasdaq.pct != null ? '나스닥 ' + fmtPct(mk.nasdaq.pct) : ''
+    ].filter(Boolean).join(' · ');
+    stamp = '<span class="mk-stamp live" id="market-stamp"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' +
+      '<i class="mk-dot" aria-hidden="true"></i><span><b>' + esc(mk.stamp) + '</b> 기준' +
+      (bits.length ? '<span class="mk-sep"> · </span>' + esc(bits.join(' · ')) : '') + '</span></span>';
+  } else {
+    stamp = '<span class="mk-stamp" id="market-stamp">아직 불러오지 않음 · 직접 입력해도 됩니다</span>';
+  }
+  return '<div class="mk-bar">' +
+    '<button type="button" class="mk-btn' + (marketBusy ? ' is-busy' : '') + '" id="btn-market" data-act="load-market" title="market.json에서 코스피·코스닥 현재 지수를 불러옵니다">' +
+    '<span class="mk-ico" aria-hidden="true">📡</span> 현재 지수 불러오기</button>' + stamp + '</div>';
+}
+
+/* 넥스트레이드 카드 아래 — 간밤 나스닥과 직전 마감 등락률 참고 */
+function nxtFootHTML(s) {
+  const mk = s.market;
+  if (!mk) return '';
+  const bits = [];
+  if (mk.nasdaq && mk.nasdaq.value) {
+    bits.push('간밤 나스닥 <b class="' + tone(mk.nasdaq.pct) + '">' + esc(mk.nasdaq.value) +
+      (mk.nasdaq.pct == null ? '' : ' ' + fmtPct(mk.nasdaq.pct)) + '</b>');
+  }
+  const dom = [];
+  if (mk.kospi && mk.kospi.pct != null) dom.push('코스피 <b class="' + tone(mk.kospi.pct) + '">' + fmtPct(mk.kospi.pct) + '</b>');
+  if (mk.kosdaq && mk.kosdaq.pct != null) dom.push('코스닥 <b class="' + tone(mk.kosdaq.pct) + '">' + fmtPct(mk.kosdaq.pct) + '</b>');
+  if (dom.length) bits.push('직전 마감 ' + dom.join(' · '));
+  return bits.length ? '<div class="mc-foot">' + bits.join(' · ') + '</div>' : '';
+}
+
+/* ============================================================
+   6.2 로고 · 프로필 사진
+   기본 사진은 index.html에 들어 있고, 바꾼 사진은 256×256 JPEG로
+   settings.avatar에 담겨 localStorage·GitHub 동기화로 함께 이동합니다.
+   ============================================================ */
+const DEFAULT_AVATAR = (function () {
+  const el = document.getElementById('brand-avatar-img');
+  return el ? (el.getAttribute('src') || '') : '';
+})();
+
+function avatarSrc() {
+  const custom = state.settings && state.settings.avatar;
+  return custom ? String(custom) : DEFAULT_AVATAR;
+}
+
+function paintAvatar() {
+  const src = avatarSrc();
+  ['#brand-avatar-img', '#lock-avatar-img', '#avatar-preview'].forEach(function (sel) {
+    const el = $(sel);
+    if (el && el.getAttribute('src') !== src) el.setAttribute('src', src);
+  });
+  const custom = !!(state.settings && state.settings.avatar);
+  const st = $('#avatar-state');
+  if (st) {
+    st.textContent = custom ? '내 사진' : '기본 사진';
+    st.className = 'cloud-state' + (custom ? ' ok' : '');
+  }
+  const reset = $('#btn-avatar-reset');
+  if (reset) reset.disabled = !custom;
+}
+
+function processAvatar(file) {
+  return new Promise(function (resolve, reject) {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = function () {
+      try {
+        const SIZE = 256;
+        const w = im.naturalWidth || im.width || SIZE;
+        const h = im.naturalHeight || im.height || SIZE;
+        const side = Math.min(w, h);
+        const cv = document.createElement('canvas');
+        cv.width = SIZE; cv.height = SIZE;
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(im, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE);
+        URL.revokeObjectURL(url);
+        const out = cv.toDataURL('image/jpeg', 0.86);
+        if (!out || out.indexOf('data:image/jpeg') !== 0) return reject(new Error('encode'));
+        resolve(out);
+      } catch (err) {
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+    im.src = url;
+  });
+}
+
+function setAvatar(dataUrl) {
+  state.settings.avatar = dataUrl || '';
+  state.settings.updatedAt = Date.now();
+  paintAvatar();
+  save();
+  toast(dataUrl ? '로고 사진을 바꿨어요' : '기본 사진으로 되돌렸어요');
+}
+
+function pickAvatar() {
+  const inp = $('#avatar-input');
+  if (!inp) return;
+  inp.value = '';
+  inp.click();
+}
+
+function handleAvatarFile(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type || '')) { toast('사진 파일만 고를 수 있어요'); return; }
+  if (file.size > 12 * 1024 * 1024) { toast('12MB 이하 사진을 골라 주세요'); return; }
+  toast('사진을 준비하는 중…');
+  processAvatar(file).then(function (out) {
+    try { setAvatar(out); }
+    catch (err) { toast('사진을 저장하지 못했어요 · 더 작은 사진으로 시도해 주세요'); }
+  }, function () {
+    toast('사진을 읽지 못했어요 · 다른 사진으로 시도해 주세요');
+  });
+}
+
 function marketCard(key, label, m, ph) {
+  m = m || {};
   const seg = [['up', '상승'], ['down', '하락'], ['flat', '보합']].map(function (p) {
     return '<button type="button" data-act="trend" data-key="' + key + '" data-val="' + p[0] + '" class="' + ((m || {}).trend === p[0] ? 'on' : '') + '">' + p[1] + '</button>';
   }).join('');
-  return '<div class="market-card">' +
-    '<div class="mc-top"><span class="mc-name">' + label + '</span><div class="trend-seg">' + seg + '</div></div>' +
-    '<input class="mc-input num" data-model="scenario.' + key + '.value" data-format="num" value="' + esc((m || {}).value) + '" placeholder="' + ph + '" inputmode="decimal" aria-label="' + label + ' 예상 지수">' +
+  const pct = (m.pct == null || m.pct === '' || !isFinite(Number(m.pct))) ? null : Number(m.pct);
+  const foot = pct == null ? '' :
+    '<div class="mc-foot">' + (m.asOf ? esc(m.asOf) + ' · ' : '') + '직전 마감 <b class="' + tone(pct) + '">' + fmtPct(pct) + '</b></div>';
+  const tip = pct == null ? '' : ' title="' + esc(label + ' 직전 마감 ' + fmtPct(pct) + (m.asOf ? ' (' + m.asOf + ')' : '')) + '"';
+  return '<div class="market-card" data-key="' + key + '">' +
+    '<div class="mc-top"><span class="mc-name"' + tip + '>' + label + '</span><div class="trend-seg">' + seg + '</div></div>' +
+    '<input class="mc-input num" data-model="scenario.' + key + '.value" data-format="num" value="' + esc(m.value) + '" placeholder="' + ph + '" inputmode="decimal" aria-label="' + label + ' 예상 지수">' +
+    foot +
     '</div>';
 }
 
@@ -2879,9 +3217,11 @@ function scenarioHTML(e, ds) {
 
     '<div class="block" id="block-market">' +
     '  <div class="block-head"><h3>🌡 시장뷰</h3><span class="hint">코스피 · 코스닥 · 넥스트레이드 프리마켓</span></div>' +
+    marketBarHTML(s) +
     '  <div class="market-grid">' + marketCard('kospi', '코스피', s.kospi, '예: 2,531.40') + marketCard('kosdaq', '코스닥', s.kosdaq, '예: 721.55') +
-    '    <div class="market-card nxt"><div class="mc-top"><span class="mc-name">넥스트레이드 프리마켓</span></div>' +
+    '    <div class="market-card nxt" data-key="nextrade"><div class="mc-top"><span class="mc-name">넥스트레이드 프리마켓</span></div>' +
     '      <input class="mc-input" data-model="scenario.nextrade" value="' + esc(s.nextrade) + '" placeholder="예: SK하이닉스 +1.8%, 알테오젠 강보합" aria-label="넥스트레이드 프리마켓 메모">' +
+    nxtFootHTML(s) +
     '    </div>' +
     '  </div>' +
     '  <div class="memo-wrap">' +
@@ -3247,6 +3587,7 @@ function renderAll() {
   renderStudy();
   renderTimeline();
   renderTabCounts();
+  paintAvatar();
 }
 
 /* ============================================================
@@ -3446,6 +3787,7 @@ function openSettings() {
   $('#btn-gh-eye').textContent = '👁';
   setGhStatus('', '');
   refreshCloudUi();
+  paintAvatar();
   $('#settings').hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -3570,6 +3912,7 @@ function setDate(ds) {
   renderTimeline();
   renderStats();
   renderTabCounts();
+  maybeAutoMarket();
   if (window.innerWidth <= 1040) {
     const p = $('#panel');
     if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3612,6 +3955,8 @@ function handleClick(el, ev) {
       refreshDerived(); saveSoon();
       break;
     }
+    case 'load-market': loadMarket({ auto: false }); break;
+    case 'avatar-pick': pickAvatar(); break;
     case 'add-watch':
       e.scenario.watchlist.push({ name: '', entry: '', target: '', stop: '' });
       e.demo = false; e.updatedAt = Date.now();
@@ -3930,6 +4275,13 @@ function bindEvents() {
     });
   });
   $('#btn-gh-clear').addEventListener('click', ghDisconnect);
+  $('#avatar-input').addEventListener('change', function () {
+    const f = this.files && this.files[0];
+    handleAvatarFile(f);
+    this.value = '';
+  });
+  $('#btn-avatar-pick').addEventListener('click', pickAvatar);
+  $('#btn-avatar-reset').addEventListener('click', function () { setAvatar(''); });
   $('#btn-gh-eye').addEventListener('click', function () {
     const inp = $('#set-gh-token');
     const show = inp.type === 'password';
@@ -4043,9 +4395,12 @@ function init() {
 
   bindEvents();
   renderAll();
+  paintAvatar();
   updateDemoPill();
   setSync(ghReady() ? 'ok' : 'off');
   if (ghReady()) setTimeout(function () { syncNow({ quiet: true }); }, 300);
+  document.addEventListener('sj:unlocked', function () { maybeAutoMarket(); });
+  setTimeout(maybeAutoMarket, 700);
   if (mode === 'seeded') {
     console.info('[stock-journal] 예시 데이터로 시작합니다 — 실제 시세가 아닙니다.');
   }
