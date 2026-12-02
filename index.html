@@ -3855,7 +3855,7 @@ async function enterMode(mode) {
     if (r === 'empty') {
       state.entries = {}; state.gallery = {}; state.deleted = {};
       state.settings = normaliseSettings({});
-      seedDemo();
+      if (!ghReady()) seedDemo();     // 클라우드에 기록이 있는 사람에게는 예시 날짜를 만들지 않는다
     }
     const dates = Object.keys(pruneEntries()).sort();
     if (!state.ui.date || !isDate(state.ui.date)) {
@@ -4115,7 +4115,7 @@ function init() {
 
   const preMode = (function () { try { return sessionStorage.getItem('ttsl.mode') === 'guest' ? 'guest' : 'admin'; } catch (e) { return 'admin'; } })();
   const r = loadLocal();
-  if (r === 'empty') seedDemo();
+  if (r === 'empty' && !ghReady()) seedDemo();
   state.mode = preMode === 'guest' ? 'guest' : 'admin';
   document.documentElement.setAttribute('data-mode', state.mode);
 
