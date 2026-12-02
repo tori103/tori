@@ -1627,11 +1627,13 @@ function idbImgDel(key) {
 /* 페이지를 열 때: 
    ① 캐시에 남아 있던 base64(src)를 IndexedDB로 옮기고 캐시는 가볍게 다시 쓴다(이전 버전 마이그레이션)
    ② src 없이 저장된 이미지는 IndexedDB에서 즉시 채워 GitHub에 다시 묻지 않고 바로 그린다. */
+let imgHydrating = false;
 async function initImageCache() {
-  if (state.mode === 'guest') return;
+  if (state.mode === 'guest') { imgHydrating = false; return; }
   const imgs = [];
   eachImage(function (im) { imgs.push(im); });
   let moved = 0, filled = 0;
+  imgHydrating = true;
   for (let i = 0; i < imgs.length; i++) {
     const im = imgs[i];
     const key = imgKey(im);
@@ -1643,8 +1645,10 @@ async function initImageCache() {
       if (v && v.src) { im.src = v.src; imgSaved.add(key); filled++; }
     }
   }
+  imgHydrating = false;
   if (moved) save({ skipCloud: true });          // base64를 캐시에서 덜어 낸다
   if (filled) paintImageSrcs();                  // IndexedDB에서 채운 이미지로 다시 그린다
+  hydrateImages();                               // 캐시에 없는 이미지만 GitHub에 요청한다
   return { moved: moved, filled: filled };
 }
 
@@ -1973,20 +1977,33 @@ function findImageById(id) {
 async function ensureRemoteImage(im) {
   if (state.mode === 'guest') return;
   if (!im || im.src || !im.remote) return;
+  if (imgHydrating) return;                       // IndexedDB에서 먼저 찾아보는 중
   if (imageUrlCache.has(im.remote) || imageLoading.has(im.remote) || !ghReady()) return;
   imageLoading.add(im.remote);
   try {
+    /* 이 기기에 이미 받아 둔 원본(IndexedDB)이 있으면 GitHub에 묻지 않는다 */
+    const cached = await idbImgGet(im.remote);
+    if (cached && cached.src) {
+      im.src = cached.src;
+      imgSaved.add(im.remote);
+      return;
+    }
     const f = await ghGetFileIn(im.remote);
     if (f) {
       const b64 = (f.content && f.encoding === 'base64') ? f.content : await ghBlobIn(f.sha);
-      if (b64) imageUrlCache.set(im.remote, URL.createObjectURL(new Blob([b64ToBytes(b64)], { type: imageMime(im.remote) })));
+      if (b64) {
+        imageUrlCache.set(im.remote, URL.createObjectURL(new Blob([b64ToBytes(b64)], { type: imageMime(im.remote) })));
+        /* 받은 원본은 IndexedDB에 모아 둔다 — 다음에 열 때 GitHub에 다시 묻지 않고 바로 그린다 */
+        idbImgPut({ id: im.id, remote: im.remote, w: im.w, h: im.h, ts: im.ts,
+                    src: 'data:' + imageMime(im.remote) + ';base64,' + b64 });
+      }
     }
   } catch (err) {
     console.warn('[ttsl] 클라우드 이미지 불러오기 실패', im.remote, err);
   } finally {
     imageLoading.delete(im.remote);
+    paintImageSrcs();
   }
-  paintImageSrcs();
 }
 function hydrateImages(root) {
   if (state.mode === 'guest') return;
@@ -4618,6 +4635,7 @@ function init() {
   bindViewerSwipe();
   bindLock();
   wireButtons();
+  imgHydrating = true;   // 첫 렌더 때 IndexedDB를 먼저 보고, 없는 것만 GitHub에 요청한다
   renderAll();          // localStorage에 캐시된 내 기록을 첫 프레임에 바로 그린다
   initImageCache();     // 이미지 base64는 IndexedDB에서 채우고, 캐시는 목록만 남게 정리한다
   setSync(!ghReady() ? 'off' : (Object.keys(pruneEntries()).length || isLocked() ? 'ok' : 'syncing'));
