@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness
@@ -18,6 +19,8 @@ from playwright.sync_api import sync_playwright
 
 RESULTS = []
 REPO = 'tori103/stock-journal--data'
+KST = timezone(timedelta(hours=9))
+TODAY = datetime.now(KST).strftime('%Y-%m-%d')
 
 
 def check(name, ok, detail=''):
@@ -226,7 +229,7 @@ def run():
         pg.wait_for_timeout(400)
         check('잠금 화면이 먼저 보인다', pg.is_visible('#lock-form') and not pg.is_visible('#app'))
         lock_ui = pg.evaluate("""() => ({
-            logo: document.querySelector('.lock-logo').getBoundingClientRect().width,
+            logo: document.querySelector('.lock-logo').offsetWidth,
             sub: !!document.querySelector('.lock-sub'), note: !!document.querySelector('.lock-note'),
             label: document.querySelector('.lock-keep span').textContent,
             btn: document.querySelector('#lock-submit').innerText.trim(),
@@ -386,7 +389,10 @@ def run():
         with pm.expect_file_chooser() as fc:
             pm.click('#block-good [data-act="pick"]')
         fc.value.set_files([os.path.join(ASSETS, 'chart-portrait.png')] * 8)
-        pm.wait_for_timeout(1600)
+        try:
+            pm.wait_for_function("() => document.querySelectorAll('#block-good .thumb').length === 8", timeout=15000)
+        except Exception:
+            pass
         check('세로형 차트 8장이 Good-T에 올라간다',
               pm.evaluate("() => document.querySelectorAll('#block-good .thumb').length") == 8)
         pm.click('#block-good .thumb .t-open')
@@ -1141,6 +1147,220 @@ def run():
         sp.wait_for_timeout(600)
         check('바꾼 새 비밀번호로 열린다', sp.evaluate("() => !document.documentElement.hasAttribute('data-locked')"))
         cs.close()
+
+        # ---------------------------------------------------------------- 12b. 토리 모션·말풍선 · 로그인=오늘 · 월간 모아보기
+        print('\n[12b] 토리 모션·말풍선 · 로그인은 오늘(KST) · 월간 매매일지 모아보기')
+
+        BUBBLE = """() => {
+            const box = (s) => { const e = document.querySelector(s); if (!e) return null;
+                const r = e.getBoundingClientRect();
+                return {x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom}; };
+            const first = document.querySelector('.tori-bubble');
+            const cs = first ? getComputedStyle(first) : null;
+            return {
+                lock: box('.tori-bubble.is-lock'), header: box('.tori-bubble.is-header'),
+                card: box('.lock-card'), field: box('.lock-field'), h1: box('.lock-card h1'),
+                topbar: box('.topbar'), actions: box('.top-actions'), brand: box('.brand'),
+                win: [innerWidth, innerHeight], scrollW: document.documentElement.scrollWidth,
+                textLock: (document.querySelector('.tori-bubble.is-lock') || {}).textContent,
+                textHeader: (document.querySelector('.tori-bubble.is-header') || {}).textContent,
+                anim: cs ? [cs.animationName, cs.animationDuration, cs.animationIterationCount] : null,
+                ringAnim: document.querySelector('.brand-ring') ? getComputedStyle(document.querySelector('.brand-ring')).animationName : ''
+            };
+        }"""
+
+        def inside(box, outer):
+            return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
+                        and box['y'] >= outer['y'] - 0.5 and box['bottom'] <= outer['bottom'] + 0.5)
+
+        c6 = browser.new_context(viewport={'width': 1440, 'height': 900})
+        p8 = c6.new_page()
+        collect_errors(p8, errs)
+        p8.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        p8.wait_for_timeout(1200)
+        st = p8.evaluate(BUBBLE)
+        check('잠금 화면 말풍선 문구 “Hi, 난 토리야”', (st['textLock'] or '').strip() == 'Hi, 난 토리야', st['textLock'])
+        check('말풍선은 5초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '5s', 'infinite'], st['anim'])
+        check('화면에는 5초 중 약 3초만 보인다(투명도 키프레임)',
+              p8.evaluate("""() => {
+                  const rules = Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules || []));
+                  const k = rules.filter((r) => r.type === 7 && r.name === 'toriBubble')[0];
+                  if (!k) return false;
+                  const t = k.cssText;
+                  return t.indexOf('58%') > 0 && t.indexOf('68%') > 0;
+              }"""), 'toriBubble keyframes')
+        check('잠금 사진에도 둥실 모션(toriFloat)',
+              'toriFloat' in (p8.evaluate("() => getComputedStyle(document.querySelector('.lock-logo')).animationName") or ''),)
+        check('잠금 말풍선은 카드 안·비밀번호 입력창과 겹치지 않는다',
+              inside(st['lock'], st['card']) and st['lock']['bottom'] <= st['field']['y'] + 0.5,
+              (st['lock'], st['card'], st['field']))
+        check('1440 잠금 화면 가로 넘침 없음', st['scrollW'] <= st['win'][0] + 1, (st['scrollW'], st['win']))
+        arrows = p8.evaluate("""() => {
+            const l = document.querySelector('.lock-bg-arrows');
+            if (!l) return null;
+            const card = document.querySelector('.lock-card');
+            const a = l.querySelector('.arr');
+            const mid = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+            return { n: l.querySelectorAll('.arr').length, z: getComputedStyle(l).zIndex,
+                     pe: getComputedStyle(l).pointerEvents, anim: getComputedStyle(a).animationName,
+                     dur: getComputedStyle(a).animationDuration, cardZ: getComputedStyle(card).zIndex,
+                     cardHit: !!(mid && mid.closest && mid.closest('.lock-card')) };
+        }""")
+        check('잠금 배경에 빨간 상승 화살표 16개 이상', arrows and arrows['n'] >= 16, arrows and arrows['n'])
+        check('화살표는 카드 뒤(z 0 < 1)·클릭 방해 없음',
+              arrows and arrows['z'] == '0' and arrows['cardZ'] == '1' and arrows['pe'] == 'none' and arrows['cardHit'], arrows)
+        check('화살표가 위로 솟는 애니메이션', arrows and arrows['anim'] == 'arrowRise' and arrows['dur'] not in ('0s', ''), arrows)
+
+        # 로그인하면 언제나 오늘(KST) 화면
+        unlock(p8)
+        p8.wait_for_timeout(900)
+        p8.evaluate("() => { TT.setDate('2026-11-15'); }")
+        p8.wait_for_timeout(200)
+        check('시험용으로 11월 15일을 보는 중', p8.evaluate("() => TT.state.ui.date + '/' + TT.state.ui.month") == '2026-11-15/2026-11')
+        p8.click('#btn-lock')
+        p8.wait_for_timeout(300)
+        check('잠금 버튼을 누르면 잠금 화면', p8.evaluate("() => document.documentElement.hasAttribute('data-locked')"))
+        p8.fill('#lock-input', '1119')
+        p8.click('#lock-submit')
+        p8.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+        p8.wait_for_timeout(900)
+        after = p8.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month,
+            input: document.querySelector('#date-input').value,
+            cal: document.querySelector('#calendar .cal-title').textContent,
+            today: TT.todayKst()})""")
+        check('로그인하면 오늘(KST) 날짜로 연다', after['date'] == TODAY and after['today'] == TODAY, after)
+        check('달력 월도 오늘 달로 맞춘다', after['month'] == TODAY[:7]
+              and (TODAY[:4] + '년 ' + str(int(TODAY[5:7])) + '월') in after['cal'], (after['month'], after['cal']))
+        check('날짜 입력칸도 오늘 날짜', after['input'] == TODAY, after['input'])
+
+        hb = p8.evaluate(BUBBLE)
+        check('1440 헤더 말풍선 문구 “Hi, 난 토리야”', (hb['textHeader'] or '').strip() == 'Hi, 난 토리야', hb['textHeader'])
+        check('1440 헤더 말풍선 — 제목·버튼과 겹치지 않고 헤더 안에 있다',
+              hb['header'] and hb['topbar'] and hb['actions'] and inside(hb['header'], hb['topbar'])
+              and hb['header']['x'] >= hb['brand']['right'] - 0.5 and hb['header']['right'] <= hb['actions']['x'] + 0.5,
+              (hb['header'], hb['brand'], hb['actions'], hb['topbar']))
+        check('1440 가로 넘침 없음', hb['scrollW'] <= hb['win'][0] + 1, (hb['scrollW'], hb['win']))
+        check('헤더 로고 사진 둥실 모션(toriFloat)', 'toriFloat' in (hb['ringAnim'] or ''), hb['ringAnim'])
+
+        # 월간 매매일지 모아보기 (12월 → 11월)
+        img_b64 = base64.b64encode(open(os.path.join(ASSETS, 'chart.png'), 'rb').read()).decode()
+        p8.evaluate("""(b64) => {
+            const src = 'data:image/png;base64,' + b64;
+            ['2026-12-01','2026-12-02','2026-11-20'].forEach(function (d) {
+                const e = TT.entryOf(d); e.journal.good = []; e.journal.bad = []; e.journal.legacy = [];
+                e.journal.review = ''; e.journal.study = '';
+            });
+            const a = TT.entryOf('2026-12-01');
+            a.journal.good = [{id: 'mg1', name: '익절 차트', src: src, w: 640, h: 400, ts: 1}];
+            a.journal.bad = [{id: 'mb1', name: '손절 차트', src: src, w: 640, h: 400, ts: 2}];
+            a.journal.review = '눌림에서 진입해 절반 익절.';
+            const b = TT.entryOf('2026-12-02');
+            b.journal.good = [{id: 'mg2', name: '차트2', src: src, w: 640, h: 400, ts: 3}];
+            b.journal.review = '오늘은 관망.';
+            TT.entryOf('2026-11-20').journal.review = '11월 복기 메모';
+            TT.setDate('2026-12-02'); TT.renderAll();
+        }""", img_b64)
+        p8.wait_for_timeout(300)
+        kpi_card = p8.evaluate("""() => {
+            const c = document.querySelector('#kpis [data-act=\"open-monthlog\"]');
+            if (!c) return null;
+            return { label: c.querySelector('.kpi-label').textContent.trim(),
+                     more: (c.querySelector('.kpi-more') || {}).textContent || '',
+                     cursor: getComputedStyle(c).cursor };
+        }""")
+        check('첫 KPI “12월 매매일지”는 누를 수 있는 카드',
+              bool(kpi_card) and kpi_card['label'].startswith('12월 매매일지') and '전체 보기' in kpi_card['more']
+              and kpi_card['cursor'] == 'pointer', kpi_card)
+        p8.click('#kpis [data-act="open-monthlog"]')
+        p8.wait_for_timeout(500)
+        ml = p8.evaluate("""() => {
+            const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
+                return {x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom}; };
+            return { open: !document.querySelector('#monthlog').hidden,
+                     title: document.querySelector('#monthlog-title').textContent,
+                     sub: document.querySelector('#monthlog-sub').textContent,
+                     days: Array.from(document.querySelectorAll('#monthlog .ml-day')).map(e => e.dataset.date),
+                     thumbs: document.querySelectorAll('#monthlog .ml-thumb').length,
+                     badges: Array.from(document.querySelectorAll('#monthlog .ml-badge')).map(e => e.textContent),
+                     review: document.querySelector('#monthlog .ml-review') ? document.querySelector('#monthlog .ml-review').textContent : '',
+                     card: box('.monthlog-card'), win: [innerWidth, innerHeight],
+                     scrollW: document.documentElement.scrollWidth };
+        }""")
+        check('12월 매매일지 클릭 → 모달이 열린다', ml['open'] and '12월 매매일지' in ml['title'], ml['title'])
+        check('12월 기록 날짜가 최신순으로 모인다', ml['days'] == ['2026-12-02', '2026-12-01'], ml['days'])
+        check('12월 차트 3장(G·B 배지)과 복기가 보인다',
+              ml['thumbs'] == 3 and 'Good-T' in ml['badges'] and 'Bad-T' in ml['badges'] and '관망' in ml['review'],
+              (ml['thumbs'], ml['badges'], ml['review']))
+        check('모달이 화면 안에 들어온다', inside(ml['card'], {'x': 0, 'y': 0, 'right': ml['win'][0], 'bottom': ml['win'][1]})
+              and ml['scrollW'] <= ml['win'][0] + 1, (ml['card'], ml['win']))
+        p8.screenshot(path=os.path.join(OUT, 'monthlog-desktop.png'))
+        p8.click('#monthlog .ml-thumb')
+        p8.wait_for_timeout(500)
+        check('모아보기 썸네일 → 기존 라이트박스로 크게 보기',
+              p8.is_visible('#viewer') and '12.02' in text(p8, '#viewer-title'), text(p8, '#viewer-title'))
+        p8.keyboard.press('Escape')
+        p8.wait_for_timeout(300)
+        check('Escape는 라이트박스만 닫고 모아보기는 남는다',
+              not p8.is_visible('#viewer') and p8.evaluate("() => !document.querySelector('#monthlog').hidden"))
+        p8.click('#monthlog .ml-day[data-date="2026-12-01"] .ml-date')
+        p8.wait_for_timeout(600)
+        jump = p8.evaluate("() => ({date: TT.state.ui.date, tab: TT.state.ui.tab, ml: document.querySelector('#monthlog').hidden})")
+        check('날짜 제목 클릭 → 그 날짜 일지로 이동',
+              jump['date'] == '2026-12-01' and jump['tab'] == 'journal' and jump['ml'], jump)
+
+        p8.click('[data-act="month-prev"]')
+        p8.wait_for_timeout(300)
+        check('달력을 11월로 넘기면 KPI도 11월', '11월 매매일지' in text(p8, '#kpis'), text(p8, '#kpis')[:60])
+        p8.click('#kpis [data-act="open-monthlog"]')
+        p8.wait_for_timeout(400)
+        ml2 = p8.evaluate("""() => ({open: !document.querySelector('#monthlog').hidden,
+            title: document.querySelector('#monthlog-title').textContent,
+            days: Array.from(document.querySelectorAll('#monthlog .ml-day')).map(e => e.dataset.date),
+            review: document.querySelector('#monthlog .ml-review') ? document.querySelector('#monthlog .ml-review').textContent : ''})""")
+        check('11월로 넘긴 뒤 “11월 매매일지” 클릭 → 11월 모아보기',
+              ml2['open'] and '11월 매매일지' in ml2['title'] and ml2['days'] == ['2026-11-20'] and '11월 복기' in ml2['review'], ml2)
+        p8.click('[data-act="monthlog-close"]')
+        p8.wait_for_timeout(200)
+        check('모아보기 닫기', p8.evaluate("() => document.querySelector('#monthlog').hidden"))
+        c6.close()
+
+        # 모바일 390 × 844 — 말풍선이 잘리거나 겹치지 않는다
+        c7 = new_context(browser, mobile=True)
+        p9 = c7.new_page()
+        collect_errors(p9, errs)
+        p9.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        p9.wait_for_timeout(1200)
+        mlock = p9.evaluate(BUBBLE)
+        p9.screenshot(path=os.path.join(OUT, 'motion-lock-mobile.png'))
+        check('390 잠금 말풍선이 카드·화면 안에 있다',
+              inside(mlock['lock'], mlock['card']) and mlock['lock']['bottom'] <= mlock['field']['y'] + 0.5,
+              (mlock['lock'], mlock['card']))
+        unlock(p9)
+        p9.wait_for_timeout(1400)
+        mh = p9.evaluate(BUBBLE)
+        p9.screenshot(path=os.path.join(OUT, 'motion-header-mobile.png'))
+        check('390 헤더 말풍선 — 제목·버튼과 겹치지 않고 화면 안에 있다',
+              mh['header'] and mh['topbar'] and inside(mh['header'], mh['topbar'])
+              and mh['header']['x'] >= mh['brand']['right'] - 0.5
+              and mh['header']['right'] <= mh['win'][0] + 0.5 and mh['scrollW'] <= mh['win'][0] + 1,
+              (mh['header'], mh['brand'], mh['win']))
+        check('390에서도 5초 주기 말풍선', mh['anim'] == ['toriBubble', '5s', 'infinite'], mh['anim'])
+        c7.close()
+
+        # reduced motion — 움직임·화살표를 멈춘다
+        c8 = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+        p10 = c8.new_page()
+        collect_errors(p10, errs)
+        p10.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        p10.wait_for_timeout(500)
+        rm = p10.evaluate("""() => ({ arrow: getComputedStyle(document.querySelector('.lock-bg-arrows')).display,
+            ring: getComputedStyle(document.querySelector('.lock-logo')).animationName,
+            bubble: getComputedStyle(document.querySelector('.tori-bubble.is-lock')).animationName,
+            opacity: getComputedStyle(document.querySelector('.tori-bubble.is-lock')).opacity })""")
+        check('prefers-reduced-motion: 화살표·둥실·말풍선 애니메이션 정지',
+              rm['arrow'] == 'none' and rm['ring'] == 'none' and rm['bubble'] == 'none', rm)
+        check('reduced motion에서도 말풍선 문구는 보인다', rm['opacity'] == '1', rm['opacity'])
+        c8.close()
 
         # ---------------------------------------------------------------- 13. 미리보기 스크린샷
         print('\n[13] 미리보기 스크린샷')
