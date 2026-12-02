@@ -901,6 +901,31 @@ def run():
         except Exception:
             mig_shown = False
         check('이전 버전 이미지도 화면에 그대로 보인다', mig_shown)
+
+        # JSON 백업을 불러올 때도 base64는 캐시가 아니라 IndexedDB로 간다
+        imp = json.loads(json.dumps(mig_doc))
+        imp['entries'] = {'2026-11-28': {'updatedAt': 2, 'scenario': {},
+                                        'journal': {'good': [{'id': 'imp%d' % i, 'name': '가져온 차트 %d' % i,
+                                                              'src': mig_srcs[i], 'w': 1100, 'h': 680, 'ts': i}
+                                                             for i in range(8)],
+                                                    'bad': [], 'legacy': [], 'review': '가져온 복기', 'study': ''}}}
+        imp_path = os.path.join(OUT, 'storage_import.json')
+        with open(imp_path, 'w', encoding='utf-8') as fh:
+            json.dump(imp, fh, ensure_ascii=False)
+        p11.on('dialog', lambda d: d.accept())
+        with p11.expect_file_chooser() as fc:
+            p11.click('#btn-import')
+        fc.value.set_files(imp_path)
+        p11.wait_for_timeout(3000)
+        got_imp = p11.evaluate("""async () => {
+            const raw = localStorage.getItem('ttsl.v3.data') || '';
+            let d = {}; try { d = JSON.parse(raw); } catch (e) {}
+            const good = ((((d.entries || {})['2026-11-28'] || {}).journal) || {}).good || [];
+            const db = await new Promise((res) => { const q = indexedDB.open('tori_img_cache'); q.onsuccess = () => res(q.result); });
+            const n = await new Promise((res) => { const q = db.transaction('images', 'readonly').objectStore('images').count(); q.onsuccess = () => res(q.result); });
+            return { chars: raw.length, saved: good.length, withSrc: good.filter(x => x.src).length, idb: n };
+        }""")
+        check('백업 불러오기의 base64도 IndexedDB로 옮긴다', got_imp['saved'] == 8 and got_imp['withSrc'] == 0 and got_imp['idb'] >= 16 and got_imp['chars'] < 200 * 1024, got_imp)
         c9.close()
 
         # 동기화 파일(비공개 저장소 월 기록)에도 base64를 싣지 않는다 — 원본은 images/ 로만
