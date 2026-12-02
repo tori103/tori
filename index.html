@@ -247,8 +247,15 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
   background:rgba(255,255,255,.03);color:var(--muted);font-size:17px;line-height:1;transition:all .15s}
 .nav-btn:hover{color:var(--text);background:var(--panel-3);border-color:rgba(255,255,255,.18)}
 .db-date{min-width:0;display:flex;flex-direction:column;gap:2px}
-.db-line{display:flex;align-items:center;gap:8px}
-.db-line b{font-size:18px;font-weight:850;letter-spacing:-0.045em;white-space:nowrap}
+.db-line{display:flex;align-items:center;gap:10px}
+.db-day{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;font-size:21px;font-weight:850;letter-spacing:-0.05em;
+  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);flex:none;transition:all .2s}
+.db-day.is-today{border-color:rgba(255,154,77,.55);color:#ffcf9e;
+  box-shadow:0 14px 28px -20px rgba(255,120,60,.95), inset 0 1px 0 rgba(255,255,255,.10)}
+html[data-theme="light"] .db-day.is-today{color:#9a3412}
+.db-meta{display:flex;align-items:center;gap:7px;min-width:0}
+.db-meta b{font-size:14.5px;font-weight:850;letter-spacing:-0.035em;white-space:nowrap}
 .dow{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--panel-3);border-radius:7px;padding:2px 7px;letter-spacing:.02em}
 .dow.sun{color:#ff8da1;background:var(--loss-soft)}
 .dow.sat{color:#7fb6ff;background:rgba(89,165,255,.12)}
@@ -295,7 +302,7 @@ html[data-theme="light"] .btn-pick.worst b{color:#a41330}
 .kpi.kpi-btn{cursor:pointer}
 .kpi.kpi-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
 .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.kpi-label{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.kpi-label{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .kpi-tag{font-size:9.5px;font-weight:750;color:var(--faint);border:1px solid var(--line-2);border-radius:7px;padding:2px 7px;white-space:nowrap;letter-spacing:.03em}
 .kpi-value{margin-top:10px;font-size:32px;font-weight:850;letter-spacing:-0.055em;line-height:1;display:flex;align-items:baseline;gap:4px}
 .kpi-value .unit{font-size:12px;font-weight:750;color:var(--muted);letter-spacing:0}
@@ -311,6 +318,8 @@ html[data-theme="light"] .btn-pick.worst b{color:#a41330}
 .kpi-bar.split>span{background:linear-gradient(90deg,var(--gain-2),var(--gain))}
 .kpi-bar.split>span.b{background:linear-gradient(90deg,var(--loss-2),var(--loss))}
 .kpi-bar.split>span:only-child{width:100%!important}
+.kpi-bar.with-donut{margin-right:64px}
+@media (max-width:560px){.kpi-donut{display:none}.kpi-bar.with-donut{margin-right:0}}
 .kpi-donut{position:absolute;right:15px;bottom:15px;width:54px;height:54px;border-radius:50%;
   background:conic-gradient(from -90deg, var(--gain) calc(var(--v,0) * 1%), rgba(255,255,255,.075) 0);
   -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
@@ -437,7 +446,8 @@ textarea.memo{width:100%;min-height:100px;padding:12px 13px 24px;border-radius:1
 textarea.memo:focus{outline:none;border-color:rgba(255,140,90,.55);box-shadow:0 0 0 4px rgba(255,120,80,.10)}
 textarea.memo::placeholder{color:var(--faint)}
 .memo-meta{position:absolute;right:11px;bottom:7px;display:flex;gap:7px;font-size:9px;color:var(--faint);pointer-events:none;letter-spacing:.04em}
-.empty{padding:18px 12px;text-align:center;font-size:11.5px;color:var(--faint);line-height:1.75}
+.empty{padding:22px 14px;text-align:center;font-size:11.5px;color:var(--faint);line-height:1.75;
+  border-radius:12px;border:1.5px dashed var(--line);background:rgba(255,255,255,.014)}
 .empty b{color:var(--muted)}
 
 /* ============================================================ 관심종목 */
@@ -475,7 +485,14 @@ details.kiwoom .body{margin-top:9px}
   border:1px solid var(--line-2);font-size:12px;transition:border-color .15s, background .15s}
 .rule:hover{border-color:rgba(255,255,255,.12)}
 .rule.done{border-color:var(--gain-line);background:var(--gain-soft)}
-.rule input[type=checkbox]{width:17px;height:17px;flex:none;cursor:pointer;accent-color:var(--gain)}
+.rule input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:18px;height:18px;flex:none;cursor:pointer;
+  border-radius:6px;border:1.5px solid rgba(255,255,255,.20);background:rgba(255,255,255,.035);transition:all .15s}
+.rule input[type=checkbox]:hover{border-color:var(--gain-line)}
+.rule input[type=checkbox]:checked{background:linear-gradient(180deg,#63f0bf,var(--gain-2));border-color:transparent;
+  box-shadow:0 6px 14px -8px rgba(62,224,161,.9)}
+.rule input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:12px;font-weight:900;color:#04180f;line-height:1}
+html[data-theme="light"] .rule input[type=checkbox]{border-color:rgba(15,23,42,.22);background:rgba(15,23,42,.03)}
 .rule .txt{flex:1;line-height:1.5}
 .rule.done .txt{color:var(--gain);text-decoration:line-through;text-decoration-color:rgba(62,224,161,.45)}
 
@@ -634,7 +651,6 @@ html[data-theme="light"] .jt-block.bad .jt-title .badge{color:#fff;background:va
   border:1px solid var(--line);box-shadow:0 40px 80px -40px #000;overflow:hidden}
 .gallery-head{position:relative;display:flex;align-items:center;gap:9px;padding:15px 17px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;flex:none}
 .gallery-head::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.gallery-card:has(.gallery-head.g-worst)::before,
 #gallery[data-mark="worst"] .gallery-head::before{background:linear-gradient(90deg,transparent,var(--loss),transparent)}
 .gallery-head h3{font-size:15px;font-weight:850;letter-spacing:-0.035em;display:flex;align-items:center;gap:7px}
 .gallery-head .sub{font-size:10px;font-weight:750;color:var(--muted);letter-spacing:.03em;padding:3px 9px;border-radius:7px;
@@ -766,7 +782,11 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .btn-sm{height:28px;padding:0 8px;font-size:10.5px}
   .btn-icon{width:30px;height:30px;font-size:13px}
   .datebar{padding:10px 11px;gap:9px}
-  .db-line b{font-size:15px}
+  .kpi-tag{display:none}
+  .date-status .pill-sc,.date-status .pill-jn{display:none}
+  .date-status{order:2}
+  .db-meta b{font-size:12.5px}
+  .db-day{width:40px;height:40px;font-size:18px;border-radius:11px}
   .db-right{margin-left:0;width:100%;justify-content:space-between}
   .btn-pick{flex:1;justify-content:center;height:34px}
   .kpis{gap:9px;margin-top:11px}
@@ -850,7 +870,9 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
       <div class="db-left">
         <button type="button" class="nav-btn" data-act="prev-day" aria-label="이전 날">‹</button>
         <div class="db-date">
-          <div class="db-line"><b id="date-label">날짜</b><span class="dow" id="date-dow">월</span></div>
+          <div class="db-line"><span class="db-day num" id="date-day">--</span>
+            <span class="db-meta"><b id="date-label">날짜</b><span class="dow" id="date-dow">월</span></span>
+          </div>
           <div class="date-sub" id="date-sub">기록을 불러오는 중…</div>
         </div>
         <button type="button" class="nav-btn" data-act="next-day" aria-label="다음 날">›</button>
@@ -2289,7 +2311,12 @@ function renderDateBar() {
   const ds = state.ui.date;
   const d = parseYmd(ds);
   const todayStr = ymd(new Date());
-  $('#date-label').textContent = dateLong(ds);
+  $('#date-label').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';
+  const dayEl = $('#date-day');
+  if (dayEl) {
+    dayEl.textContent = String(d.getDate()).padStart(2, '0');
+    dayEl.classList.toggle('is-today', ds === todayStr);
+  }
   const dow = $('#date-dow');
   dow.textContent = DAYS[d.getDay()];
   dow.className = 'dow' + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '');
@@ -2308,11 +2335,11 @@ function renderDateBar() {
   const good = e ? (e.journal.good || []).length : 0;
   const bad = e ? (e.journal.bad || []).length : 0;
   let html = '';
-  html += '<span class="pill ' + (sc ? 'on' : '') + '"><span class="led"></span>🌅 ' + (sc ? '시나리오 완료' : '시나리오 미작성') + '</span>';
-  html += '<span class="pill ' + (jn ? 'on' : '') + '"><span class="led"></span>🌆 ' + (jn ? '일지 완료' : '일지 미작성') + '</span>';
+  html += '<span class="pill pill-sc ' + (sc ? 'on' : '') + '"><span class="led"></span>🌅 ' + (sc ? '시나리오 완료' : '시나리오 미작성') + '</span>';
+  html += '<span class="pill pill-jn ' + (jn ? 'on' : '') + '"><span class="led"></span>🌆 ' + (jn ? '일지 완료' : '일지 미작성') + '</span>';
   if (good || bad) {
-    html += '<span class="pill on"><span class="led" style="background:var(--gain)"></span>Good-T <b style="color:var(--text)">' + good + '</b></span>';
-    html += '<span class="pill on"><span class="led" style="background:var(--loss)"></span>Bad-T <b style="color:var(--text)">' + bad + '</b></span>';
+    html += '<span class="pill pill-good on"><span class="led" style="background:var(--gain)"></span>Good-T <b style="color:var(--text)">' + good + '</b></span>';
+    html += '<span class="pill pill-bad on"><span class="led" style="background:var(--loss)"></span>Bad-T <b style="color:var(--text)">' + bad + '</b></span>';
   }
   $('#date-status').innerHTML = html;
 
@@ -2330,20 +2357,21 @@ function renderKPIs() {
   const monthNum = Number(m.slice(5, 7));
   const rateTxt = g.rate == null ? '—' : g.rate.toFixed(1);
   const totalPct = g.total ? Math.max(2, (g.good / g.total) * 100) : 0;
+  const totalPctB = g.total ? (100 - totalPct) : 0;
 
   const html = [
     '<article class="kpi">',
     '  <div class="kpi-top"><span class="kpi-label">' + monthNum + '월 매매일지</span><span class="kpi-tag">' + (isCur ? '이번 달' : '기록') + '</span></div>',
     '  <div class="kpi-value num">' + g.total + '<span class="unit">장</span></div>',
     '  <div class="kpi-foot"><span>Good-T <b class="gain">' + g.good + '</b></span><span class="sep">|</span><span>Bad-T <b class="loss">' + g.bad + '</b></span></div>',
-    '  <div class="kpi-bar split"><span style="width:' + totalPct.toFixed(1) + '%"></span><span class="b" style="width:' + (100 - totalPct).toFixed(1) + '%"></span></div>',
+    '  <div class="kpi-bar split"><span style="width:' + totalPct.toFixed(1) + '%"></span><span class="b" style="width:' + totalPctB.toFixed(1) + '%"></span></div>',
     '</article>',
 
     '<article class="kpi">',
     '  <div class="kpi-top"><span class="kpi-label">승률</span><span class="kpi-tag">' + (g.total ? 'Good-T ÷ (Good-T + Bad-T)' : '기록 없음') + '</span></div>',
     '  <div class="kpi-value num ' + (g.total ? (g.rate >= 50 ? 'gain' : 'loss') : 'flat') + '">' + rateTxt + '<span class="unit">%</span></div>',
     '  <div class="kpi-foot"><span>총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
-    '  <div class="kpi-bar"' + (g.rate == null ? '' : ' style="margin-right:64px"') + '><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
+    '  <div class="kpi-bar' + (g.rate == null ? '' : ' with-donut') + '"><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
     (g.rate == null ? '' : '<span class="kpi-donut' + (g.rate < 50 ? ' low' : '') + '" style="--v:' + clamp(g.rate, 0, 100).toFixed(1) + '" aria-hidden="true"></span>'),
     '</article>',
 
