@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""market.json — 코스피 · 코스닥 · 코스피200 선물 · 미국 3대 지수 수집기.
+"""market.json — 코스피 · 코스닥 · 코스피200 선물 · 미국 3대 지수 · 오늘 날씨 수집기.
 
 대시보드(`index.html`)의 `📡 현재 지수 불러오기`가 이 파일을 읽습니다.
   · 코스피 · 코스닥 · 코스피200 선물 : 네이버 금융 모바일 API (m.stock.naver.com)
   · 나스닥 · 다우 · S&P 500         : 야후 파이낸스 차트 API
   · 관심종목 현재가                  : watchlist.txt 의 이름 → 네이버 자동완성/시세
+  · 오늘 날씨 한 줄(광교)            : Open-Meteo 현재 날씨 (API 키 없음)
 
 원칙
   · 조회하지 못한 지수는 파일에 넣지 않습니다. 수치를 지어내지 않습니다.
@@ -12,6 +13,8 @@
   · us_summary 의 핵심 이슈·상승/하락 섹터·한 줄 요약은 사람이 적는 값이라,
     기존 market.json 에 있으면 그대로 보존하고 없을 때만 빈 목록으로 둡니다.
   · 관심종목 시세(watchlist_quotes)도 기존 값을 보존하고, 새로 읽은 것만 덮어씁니다.
+  · 날씨는 지수를 모두 읽은 뒤에 5초 타임아웃으로 조회합니다 — 날씨가 늦거나 실패해도
+    지수 수집을 막지 않고, 실패하면 기존 weather 값을 그대로 둡니다.
   · 표준 라이브러리만 사용합니다(워크플로에서 pip 설치 불필요).
 
 사용 예
@@ -19,6 +22,7 @@
   python3 scripts/fetch_market.py --dry-run      # 파일을 쓰지 않고 결과만 출력
   python3 scripts/fetch_market.py --out a.json   # 다른 경로에 저장
   python3 scripts/fetch_market.py --watchlist "삼성전자,SK하이닉스"
+  python3 scripts/fetch_market.py --no-weather   # 날씨 조회는 건너뛴다
 """
 import argparse
 import datetime
@@ -62,6 +66,18 @@ US_SECTORS = [
 
 NEWS_RSS = 'https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko'
 NEWS_QUERY = '미국 증시 나스닥'
+
+# 오늘 날씨 — 광교(수원 영통) 좌표. API 키가 필요 없는 Open-Meteo.
+WEATHER_URL = ('https://api.open-meteo.com/v1/forecast'
+               '?latitude=37.2860&longitude=127.0470'
+               '&current=temperature_2m,weather_code'
+               '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+               '&timezone=Asia%2FSeoul&forecast_days=1')
+WEATHER_PLACE = '광교'
+WEATHER_TIMEOUT = 5          # 초 — 날씨가 지수 수집을 막지 않게 짧게 끊는다
+WMO_RAIN = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
+WMO_SNOW = {71, 73, 75, 77, 85, 86}
+WMO_FOG = {45, 48}
 
 
 def http_json(url, timeout=15, tries=2):
@@ -276,6 +292,78 @@ def us_summary(existing):
     }
 
 
+def weather_phrase(code, temp, prob):
+    """WMO 코드 → 대시보드 말풍선에 넣을 짧은 한 줄(18자 이내 — 390px 모바일에서도 한 줄)."""
+    place = WEATHER_PLACE
+    t = None if temp is None else int(round(float(temp)))
+    temp_txt = ('' if t is None else ' · %d°C' % t)
+    if code in WMO_SNOW:
+        return '오늘 %s 눈 · 길 조심!' % place
+    if code in WMO_RAIN:
+        return '오늘 %s 비 · 우산 챙겨!' % place
+    if code in WMO_FOG:
+        return '오늘 %s 안개 · 서행!' % place
+    if code == 0:
+        return '오늘 %s 맑음%s' % (place, temp_txt)
+    if code in (1, 2):
+        return '오늘 %s 구름조금%s' % (place, temp_txt)
+    if code == 3:
+        return '오늘 %s 흐림%s' % (place, temp_txt)
+    if prob is not None and prob >= 60:
+        return '오늘 %s 비 · 우산 챙겨!' % place
+    return '오늘 %s 구름조금%s' % (place, temp_txt)
+
+
+def today_weather():
+    """오늘 광교 날씨 한 줄. 읽지 못하면 예외를 그대로 올린다(가짜 값 금지)."""
+    data = http_json(WEATHER_URL, timeout=WEATHER_TIMEOUT, tries=1)
+    cur = data.get('current') or {}
+    daily = data.get('daily') or {}
+    code = cur.get('weather_code')
+    if code is None:
+        codes = daily.get('weather_code') or []
+        code = codes[0] if codes else None
+    if code is None:
+        raise ValueError('날씨: weather_code 없음')
+    code = int(code)
+    temp = cur.get('temperature_2m')
+    if temp is None:
+        highs = daily.get('temperature_2m_max') or []
+        temp = highs[0] if highs else None
+    probs = daily.get('precipitation_probability_max') or []
+    prob = probs[0] if probs else None
+    line = weather_phrase(code, temp, prob)
+    if len(line) > 22:
+        line = line[:21].rstrip() + '…'
+    return {
+        'weather': line,
+        'weather_date': datetime.datetime.now(KST).strftime('%Y-%m-%d'),
+        'weather_place': WEATHER_PLACE,
+        'weather_source': 'open-meteo',
+        'weather_code': code,
+        'weather_temp': None if temp is None else round(float(temp), 1),
+    }
+
+
+def apply_weather(doc, existing, enabled):
+    """지수를 다 읽은 뒤 날씨를 붙인다. 실패하면 기존 값을 그대로 둔다."""
+    old = {k: existing[k] for k in ('weather', 'weather_date', 'weather_place', 'weather_source')
+           if existing.get(k)}
+    if not enabled:
+        doc.update(old)
+        if old:
+            print('  · 날씨  건너뜀 (--no-weather) — 기존 값 유지')
+        return
+    try:
+        w = today_weather()
+        doc.update(w)
+        print('  ✓ 날씨  %s' % w['weather'])
+    except Exception as exc:                          # noqa: BLE001 — 날씨는 참고값
+        doc.update(old)
+        print('  ✗ 날씨  조회 실패 — %s: %s%s' % (type(exc).__name__, exc,
+              ' (기존 값 유지)' if old else ' (생략)'), file=sys.stderr)
+
+
 def read_watchlist(path):
     """watchlist.txt — 한 줄에 종목명 하나, '#'은 주석."""
     if not path or not os.path.exists(path):
@@ -340,13 +428,13 @@ def load_existing(out_path):
         return {}
 
 
-def build(out_path, watch_names):
+def build(out_path, watch_names, weather=True):
     now = datetime.datetime.now(KST)
     existing = load_existing(out_path)
     doc = {
         'app': 'stock-journal-market',
         'schema': 2,
-        'source': '네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수)',
+        'source': '네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)',
         'generated_at': now.replace(microsecond=0).isoformat(),
         'generated_at_kst': now.strftime('%Y-%m-%d %H:%M'),
         'stamp': now.strftime('%m/%d %H:%M'),
@@ -391,6 +479,8 @@ def build(out_path, watch_names):
     elif existing.get('watchlist_quotes'):
         doc['watchlist_quotes'] = existing['watchlist_quotes']   # 이름 목록이 없으면 지난 시세 보존
 
+    apply_weather(doc, existing, weather)                    # 지수를 다 읽은 뒤에 붙인다
+
     doc['missing'] = missing
     return doc, missing
 
@@ -424,6 +514,7 @@ def main(argv=None):
     ap.add_argument('--watchlist-file', default=os.path.join(root, 'watchlist.txt'),
                     help='관심종목 이름 목록 파일 (기본: watchlist.txt)')
     ap.add_argument('--no-watchlist', action='store_true', help='관심종목 시세는 건너뛴다')
+    ap.add_argument('--no-weather', action='store_true', help='오늘 날씨 한 줄은 조회하지 않는다')
     ap.add_argument('--dry-run', action='store_true', help='파일을 쓰지 않고 결과만 출력')
     args = ap.parse_args(argv)
 
@@ -435,7 +526,7 @@ def main(argv=None):
             names = read_watchlist(args.watchlist_file)
 
     print('지수 조회 — %s' % datetime.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST'))
-    doc, missing = build(args.out, names)
+    doc, missing = build(args.out, names, weather=not args.no_weather)
     if doc is None:
         return 2
 

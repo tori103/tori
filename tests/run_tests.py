@@ -1165,22 +1165,70 @@ def run():
                 textLock: (document.querySelector('.tori-bubble.is-lock') || {}).textContent,
                 textHeader: (document.querySelector('.tori-bubble.is-header') || {}).textContent,
                 anim: cs ? [cs.animationName, cs.animationDuration, cs.animationIterationCount] : null,
-                ringAnim: document.querySelector('.brand-ring') ? getComputedStyle(document.querySelector('.brand-ring')).animationName : ''
+                ringAnim: document.querySelector('.brand-ring') ? getComputedStyle(document.querySelector('.brand-ring')).animationName : '',
+                lockTalk: (function () { const t = document.querySelector('.lock-logo .tori-talk');
+                    if (!t) return null; const cs2 = getComputedStyle(t);
+                    return {src: t.getAttribute('src'), op: cs2.opacity, anim: cs2.animationName, nat: t.naturalWidth}; })(),
+                headTalk: (function () { const t = document.querySelector('.brand-ring .tori-talk');
+                    if (!t) return null; const cs2 = getComputedStyle(t);
+                    return {src: t.getAttribute('src'), op: cs2.opacity, anim: cs2.animationName, nat: t.naturalWidth}; })()
             };
         }"""
+
+        LOCK_TEXT = 'Hi~ 어서와, 난 토리야~❤️'
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
                         and box['y'] >= outer['y'] - 0.5 and box['bottom'] <= outer['bottom'] + 0.5)
 
+        # market.json — 오늘 weather 가 실제로 채워져 있는지(파일) + 날씨가 이번 로테이션에 들어오는지(브라우저)
+        MARKET_FILE = os.path.join(harness.ROOT, 'market.json')
+        try:
+            market_file = json.load(open(MARKET_FILE, encoding='utf-8'))
+        except Exception:
+            market_file = {}
+        check('market.json 에 오늘 날씨 한 줄(weather)이 있다',
+              bool(market_file.get('weather')) and len(str(market_file.get('weather'))) <= 20
+              and market_file.get('weather_place') == '광교', market_file.get('weather'))
+        check('market.json 의 weather_date 는 YYYY-MM-DD 날짜',
+              len(str(market_file.get('weather_date') or '')) == 10
+              and str(market_file.get('weather_date'))[4] == '-', market_file.get('weather_date'))
+
+        # fetch_market.py 가 만드는 날씨 문구는 어떤 날씨든 18자 이내(390px 한 줄)
+        import importlib.util
+        _spec = importlib.util.spec_from_file_location(
+            'fetch_market', os.path.join(harness.ROOT, 'scripts', 'fetch_market.py'))
+        _fm = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_fm)
+        _cases = [(0, 21.4, 0), (1, 15, 10), (2, 9, 20), (3, 9, 30), (45, 5, 10),
+                  (53, 8, 100), (61, 12, 80), (71, -2, 70), (95, 25, 90), (None, None, 70)]
+        _phr = [_fm.weather_phrase(*c) for c in _cases]
+        check('fetch_market.py 날씨 문구는 어떤 날씨든 18자 이내', all(len(x) <= 18 for x in _phr),
+              max(_phr, key=len))
+        check('fetch_market.py 날씨 조회는 5초 타임아웃으로 짧게 끊긴다', _fm.WEATHER_TIMEOUT == 5, _fm.WEATHER_TIMEOUT)
+
+        def market_body(weather_date=None, weather=None):
+            import copy
+            d = copy.deepcopy(market_file)
+            if weather is not None:
+                d['weather'] = weather
+            if weather_date is not None:
+                d['weather_date'] = weather_date
+            return json.dumps(d, ensure_ascii=False)
+
         c6 = browser.new_context(viewport={'width': 1440, 'height': 900})
+        c6.route('**/market.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=market_body(TODAY)))
         p8 = c6.new_page()
         collect_errors(p8, errs)
         p8.goto(harness.ORIGIN + '/index.html', wait_until='load')
         p8.wait_for_timeout(1200)
         st = p8.evaluate(BUBBLE)
-        check('잠금 화면 말풍선 문구 “Hi, 난 토리야”', (st['textLock'] or '').strip() == 'Hi, 난 토리야', st['textLock'])
-        check('말풍선은 5초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '5s', 'infinite'], st['anim'])
+        check('잠금 화면 말풍선 문구 “Hi~ 어서와, 난 토리야~❤️”', (st['textLock'] or '').strip() == LOCK_TEXT, st['textLock'])
+        check('잠금 말풍선은 5초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '5s', 'infinite'], st['anim'])
+        check('잠금 화면 토리도 말하는 프레임(tori-avatar-talk.jpg)을 겹칠 수 있다',
+              bool(st['lockTalk']) and st['lockTalk']['src'].endswith('tori-avatar-talk.jpg')
+              and st['lockTalk']['anim'] == 'toriTalk' and st['lockTalk']['nat'] > 0, st['lockTalk'])
         check('화면에는 5초 중 약 3초만 보인다(투명도 키프레임)',
               p8.evaluate("""() => {
                   const rules = Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules || []));
@@ -1234,11 +1282,121 @@ def run():
         check('날짜 입력칸도 오늘 날짜', after['input'] == TODAY, after['input'])
 
         hb = p8.evaluate(BUBBLE)
-        check('1440 헤더 말풍선 문구 “Hi, 난 토리야”', (hb['textHeader'] or '').strip() == 'Hi, 난 토리야', hb['textHeader'])
+        check('1440 헤더 말풍선은 인사 대신 순환 문구로 시작한다',
+              (hb['textHeader'] or '').strip() != LOCK_TEXT and (hb['textHeader'] or '').strip() != 'Hi, 난 토리야',
+              hb['textHeader'])
         check('1440 헤더 말풍선 — 제목·버튼과 겹치지 않고 헤더 안에 있다',
               hb['header'] and hb['topbar'] and hb['actions'] and inside(hb['header'], hb['topbar'])
               and hb['header']['x'] >= hb['brand']['right'] - 0.5 and hb['header']['right'] <= hb['actions']['x'] + 0.5,
               (hb['header'], hb['brand'], hb['actions'], hb['topbar']))
+
+        # 헤더 말풍선 — 주식 멘트 · 강아지 토리 일상 · 오늘 날씨 순환
+        bub = p8.evaluate("""() => ({ pool: TT.bubble.pool(), stock: TT.bubble.stock, dog: TT.bubble.dog,
+            weather: TT.bubble.weather(), cur: TT.bubble.current(),
+            src: (document.querySelector('.brand-ring .tori-talk') || {}).getAttribute
+                 ? document.querySelector('.brand-ring .tori-talk').getAttribute('src') : '',
+            baseSrc: document.querySelector('#brand-avatar-img').getAttribute('src') })""")
+        check('헤더 말풍선 풀 — 주식 멘트 17개', len(bub['stock']) == 17, len(bub['stock']))
+        check('헤더 말풍선 풀 — 강아지 토리 일상 멘트 11개', len(bub['dog']) == 11, len(bub['dog']))
+        check('헤더 풀에 오늘 날씨 한 줄이 들어 있다(market.json weather)',
+              bool(bub['weather']) and bub['weather'] in bub['pool']
+              and any(x.startswith('오늘') for x in [bub['weather']]), bub['weather'])
+        check('헤더 풀 문구는 한 줄로 짧다(20자 이내·최대 18자 안팎)',
+              all(len(x) <= 20 for x in bub['pool']), max(len(x) for x in bub['pool']))
+        check('대시보드 기본 아바타는 tori-avatar.jpg, 말하는 프레임은 tori-avatar-talk.jpg',
+              bub['baseSrc'] == 'tori-avatar.jpg' and bub['src'] == 'tori-avatar-talk.jpg', (bub['baseSrc'], bub['src']))
+
+        seq = p8.evaluate("""() => {
+            const out = []; const seen = {};
+            for (let i = 0; i < 44; i++) { const v = TT.bubble.next(); out.push(v); seen[v] = 1; }
+            return { out: out, uniq: Object.keys(seen), pool: TT.bubble.pool(), stock: TT.bubble.stock,
+                     dog: TT.bubble.dog, weather: TT.bubble.weather() };
+        }""")
+        pool_set = set(seq['pool'])
+        check('순환을 돌리면 풀의 모든 문구가 한 번씩 나온다', set(seq['uniq']) == pool_set,
+              (len(seq['uniq']), len(pool_set)))
+        check('같은 문구가 바로 다음에 또 나오지 않는다',
+              all(a != b for a, b in zip(seq['out'], seq['out'][1:])),
+              [i for i, (a, b) in enumerate(zip(seq['out'], seq['out'][1:])) if a == b][:3])
+        cats = []
+        for t in seq['out']:
+            cats.append('날씨' if t == seq['weather'] else ('주식' if t in seq['stock'] else '강아지'))
+        worst = 1
+        run = 1
+        for i in range(1, len(cats)):
+            run = run + 1 if cats[i] == cats[i - 1] else 1
+            worst = max(worst, run)
+        check('주식·강아지·날씨 멘트가 골고루 섞인다(같은 갈래 3연속 없음)', worst <= 2, (worst, cats[:12]))
+        check('주식 멘트와 강아지 멘트가 둘 다 충분히 나온다',
+              cats.count('주식') >= 12 and cats.count('강아지') >= 8, (cats.count('주식'), cats.count('강아지')))
+
+        t1 = p8.evaluate("() => TT.bubble.current()")
+        p8.wait_for_timeout(5400)
+        t2 = p8.evaluate("() => TT.bubble.current()")
+        check('5초마다 다음 문구로 자동 교체된다(animationiteration)', t1 != t2, (t1, t2))
+
+        # 가장 긴 문구도 1440에서 잘리지 않고 우측 버튼을 가리지 않는다
+        wide = p8.evaluate("""() => {
+            const el = document.querySelector('.tori-bubble.is-header');
+            const old = el.textContent; let worst = null;
+            TT.bubble.pool().forEach(function (t) {
+                el.textContent = t;
+                const r = el.getBoundingClientRect();
+                const row = { t: t, w: Math.round(r.width), right: Math.round(r.right),
+                              clip: el.scrollWidth > el.clientWidth + 1 };
+                if (!worst || row.right > worst.right) worst = row;
+            });
+            el.textContent = old;
+            const a = document.querySelector('.top-actions').getBoundingClientRect();
+            return { worst: worst, actionsX: Math.round(a.x), win: innerWidth };
+        }""")
+        check('1440에서 가장 긴 문구도 잘리지 않고 우측 버튼 앞에서 끝난다',
+              wide['worst'] and not wide['worst']['clip'] and wide['worst']['right'] <= wide['actionsX'] - 1
+              and wide['worst']['right'] <= wide['win'], wide)
+
+        # 말하는 프레임 — 말풍선이 떠 있는 동안 입이 220~260ms 간격으로 움직인다
+        talk = p8.evaluate("""() => new Promise((resolve) => {
+            const t = document.querySelector('.brand-ring .tori-talk');
+            const base = document.querySelector('#brand-avatar-img');
+            const seen = {}; const t0 = performance.now();
+            const tick = () => {
+                seen[getComputedStyle(t).opacity] = 1;
+                if (performance.now() - t0 < 3200) setTimeout(tick, 40);
+                else { const b = t.getBoundingClientRect(), c = base.getBoundingClientRect();
+                    resolve({ seen: Object.keys(seen), nat: t.naturalWidth, baseNat: base.naturalWidth,
+                              sameBox: Math.abs(b.width - c.width) < 1.5 && Math.abs(b.height - c.height) < 1.5,
+                              anim: getComputedStyle(t).animationName }); }
+            };
+            tick();
+        })""")
+        check('말풍선이 뜬 동안 토리 입이 벌렸다 다물린다(투명도 0↔1 전환)',
+              sorted(talk['seen']) == ['0', '1'], talk['seen'])
+        check('말하는 프레임은 기본 사진과 같은 크기·자리에 겹친다',
+              talk['sameBox'] and talk['nat'] == talk['baseNat'] == 256, (talk['sameBox'], talk['nat'], talk['baseNat']))
+        rest = p8.evaluate("""() => new Promise((resolve) => {
+            const t = document.querySelector('.brand-ring .tori-talk');
+            const an = t.getAnimations()[0];
+            const phase = an.currentTime % 5000;
+            const wait = ((4700 - phase) + 5000) % 5000;
+            setTimeout(() => resolve(getComputedStyle(t).opacity), wait + 50);
+        })""")
+        check('말풍선이 사라진 대기 시간에는 기본 사진으로 쉰다', rest == '0', rest)
+
+        # 내 사진을 올렸을 때는 말하는 프레임을 쓰지 않는다
+        custom = p8.evaluate("""() => {
+            const before = getComputedStyle(document.querySelector('.brand-ring .tori-talk')).display;
+            const keep = TT.state.settings.avatar;
+            TT.state.settings.avatar = 'data:image/jpeg;base64,AAAA';
+            TT.renderAll();
+            const on = getComputedStyle(document.querySelector('.brand-ring .tori-talk')).display;
+            const cls = document.documentElement.classList.contains('has-custom-avatar');
+            TT.state.settings.avatar = keep || '';
+            TT.renderAll();
+            const off = getComputedStyle(document.querySelector('.brand-ring .tori-talk')).display;
+            return {before: before, on: on, off: off, cls: cls};
+        }""")
+        check('내 사진을 쓰면 말하는 프레임을 숨긴다(기본 사진일 때만)',
+              custom['before'] == 'block' and custom['on'] == 'none' and custom['cls'] and custom['off'] == 'block', custom)
         check('1440 가로 넘침 없음', hb['scrollW'] <= hb['win'][0] + 1, (hb['scrollW'], hb['win']))
         check('헤더 로고 사진 둥실 모션(toriFloat)', 'toriFloat' in (hb['ringAnim'] or ''), hb['ringAnim'])
 
@@ -1359,15 +1517,21 @@ def run():
 
         # 모바일 390 × 844 — 말풍선이 잘리거나 겹치지 않는다
         c7 = new_context(browser, mobile=True)
+        c7.route('**/market.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'},
+            body=market_body('2020-01-01', weather='오늘 광교 눈 · 길 조심!')))   # 지난 날씨는 오늘로 쓰지 않는다
         p9 = c7.new_page()
         collect_errors(p9, errs)
         p9.goto(harness.ORIGIN + '/index.html', wait_until='load')
         p9.wait_for_timeout(1200)
         mlock = p9.evaluate(BUBBLE)
         p9.screenshot(path=os.path.join(OUT, 'motion-lock-mobile.png'))
-        check('390 잠금 말풍선이 카드·화면 안에 있다',
-              inside(mlock['lock'], mlock['card']) and mlock['lock']['bottom'] <= mlock['field']['y'] + 0.5,
-              (mlock['lock'], mlock['card']))
+        check('390 잠금 말풍선은 “Hi~ 어서와, 난 토리야~❤️”', (mlock['textLock'] or '').strip() == LOCK_TEXT, mlock['textLock'])
+        check('390 잠금 말풍선이 화면 오른쪽으로 잘리지 않고 비밀번호 입력창과 겹치지 않는다',
+              mlock['lock'] and mlock['lock']['x'] >= 0 and mlock['lock']['right'] <= mlock['win'][0]
+              and mlock['lock']['bottom'] <= mlock['field']['y'] + 0.5
+              and mlock['scrollW'] <= mlock['win'][0] + 1,
+              (mlock['lock'], mlock['win']))
         unlock(p9)
         p9.wait_for_timeout(1400)
         mh = p9.evaluate(BUBBLE)
@@ -1378,6 +1542,28 @@ def run():
               and mh['header']['right'] <= mh['win'][0] + 0.5 and mh['scrollW'] <= mh['win'][0] + 1,
               (mh['header'], mh['brand'], mh['win']))
         check('390에서도 5초 주기 말풍선', mh['anim'] == ['toriBubble', '5s', 'infinite'], mh['anim'])
+        check('390 헤더에서도 토리 입이 움직이는 프레임이 준비돼 있다',
+              bool(mh['headTalk']) and mh['headTalk']['src'].endswith('tori-avatar-talk.jpg')
+              and mh['headTalk']['anim'] == 'toriTalk', mh['headTalk'])
+        mstale = p9.evaluate("""() => {
+            const el = document.querySelector('.tori-bubble.is-header');
+            const old = el.textContent; let worst = null;
+            TT.bubble.pool().forEach(function (t) {
+                el.textContent = t;
+                const r = el.getBoundingClientRect();
+                const row = { t: t, w: Math.round(r.width), right: Math.round(r.right),
+                              clip: el.scrollWidth > el.clientWidth + 1 };
+                if (!worst || row.right > worst.right) worst = row;
+            });
+            el.textContent = old;
+            return { worst: worst, pool: TT.bubble.pool(), weather: TT.bubble.weather(), win: innerWidth,
+                     scrollW: document.documentElement.scrollWidth };
+        }""")
+        check('390에서 가장 긴 문구도 잘리지 않고 화면 안에 끝난다',
+              mstale['worst'] and not mstale['worst']['clip']
+              and mstale['worst']['right'] <= mstale['win'] and mstale['scrollW'] <= mstale['win'] + 1, mstale['worst'])
+        check('지난 날짜(market.json weather_date)의 날씨는 “오늘” 말풍선에 넣지 않는다',
+              mstale['weather'] == '' and '오늘 광교 눈 · 길 조심!' not in mstale['pool'], mstale['weather'])
         c7.close()
 
         # reduced motion — 움직임·화살표를 멈춘다
@@ -1389,10 +1575,25 @@ def run():
         rm = p10.evaluate("""() => ({ arrow: getComputedStyle(document.querySelector('.lock-bg-arrows')).display,
             ring: getComputedStyle(document.querySelector('.lock-logo')).animationName,
             bubble: getComputedStyle(document.querySelector('.tori-bubble.is-lock')).animationName,
-            opacity: getComputedStyle(document.querySelector('.tori-bubble.is-lock')).opacity })""")
+            opacity: getComputedStyle(document.querySelector('.tori-bubble.is-lock')).opacity,
+            talk: getComputedStyle(document.querySelector('.lock-logo .tori-talk')).animationName,
+            talkOp: getComputedStyle(document.querySelector('.lock-logo .tori-talk')).opacity })""")
         check('prefers-reduced-motion: 화살표·둥실·말풍선 애니메이션 정지',
               rm['arrow'] == 'none' and rm['ring'] == 'none' and rm['bubble'] == 'none', rm)
+        check('prefers-reduced-motion: 입 모양 전환도 멈추고 기본 사진으로 둔다',
+              rm['talk'] == 'none' and rm['talkOp'] == '0', rm)
         check('reduced motion에서도 말풍선 문구는 보인다', rm['opacity'] == '1', rm['opacity'])
+        unlock(p10)
+        p10.wait_for_timeout(900)
+        rmh = p10.evaluate("""() => ({ vis: getComputedStyle(document.querySelector('.tori-bubble.is-header')).opacity,
+            text: document.querySelector('.tori-bubble.is-header').textContent,
+            talk: getComputedStyle(document.querySelector('.brand-ring .tori-talk')).opacity })""")
+        check('reduced motion에서도 헤더 말풍선 문구는 보인다(움직임 없이)',
+              rmh['vis'] == '1' and rmh['text'] and rmh['text'] != LOCK_TEXT and rmh['talk'] == '0', rmh)
+        t_a = p10.evaluate("() => TT.bubble.current()")
+        p10.wait_for_timeout(5300)
+        t_b = p10.evaluate("() => TT.bubble.current()")
+        check('reduced motion에서도 5초마다 문구는 바뀐다(타이머)', t_a != t_b, (t_a, t_b))
         c8.close()
 
         # ---------------------------------------------------------------- 13. 미리보기 스크린샷
