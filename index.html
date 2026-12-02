@@ -1319,6 +1319,10 @@ function blankEntry() {
   };
 }
 
+/* src(base64)는 IndexedDB에 있고 localStorage에는 목록만 남으므로,
+   src·remote가 없어도 id가 있는 이미지는 버리지 않고 그대로 살린다. */
+function keepImg(i) { return !!(i && typeof i === 'object' && (i.src || i.remote || i.id)); }
+
 function normalizeImage(i, origin) {
   const out = {
     id: i.id || uid(),
@@ -1395,11 +1399,11 @@ function normalizeEntry(src) {
   out.scenario.memo = String(sc.memo || '');
   out.scenario.watchlist = normWatch(sc.watchlist);
   out.scenario.watchImages = (Array.isArray(sc.watchImages) ? sc.watchImages : [])
-    .filter(i => i && (i.src || i.remote)).map(i => normalizeImage(i));
+    .filter(keepImg).map(i => normalizeImage(i));
   out.scenario.rules = normRules(sc.rules);
-  out.journal.good = (Array.isArray(jn.good) ? jn.good : []).filter(i => i && (i.src || i.remote)).map(i => normalizeImage(i));
-  out.journal.bad = (Array.isArray(jn.bad) ? jn.bad : []).filter(i => i && (i.src || i.remote)).map(i => normalizeImage(i));
-  out.journal.legacy = (Array.isArray(jn.legacy) ? jn.legacy : []).filter(i => i && (i.src || i.remote)).map(i => normalizeImage(i));
+  out.journal.good = (Array.isArray(jn.good) ? jn.good : []).filter(keepImg).map(i => normalizeImage(i));
+  out.journal.bad = (Array.isArray(jn.bad) ? jn.bad : []).filter(keepImg).map(i => normalizeImage(i));
+  out.journal.legacy = (Array.isArray(jn.legacy) ? jn.legacy : []).filter(keepImg).map(i => normalizeImage(i));
   out.journal.review = String(jn.review || '');
   out.journal.study = String(jn.study || '');
   out.archive = (e.archive && typeof e.archive === 'object') ? e.archive : null;
@@ -1429,7 +1433,7 @@ function migrateOldEntry(old) {
     if (w && w.stop) bits.push('손절 ' + w.stop);
     return { name: w && w.name, memo: bits.join(' · ') };
   }));
-  e.scenario.watchImages = (sc.watchImages || []).filter(i => i && (i.src || i.remote)).map(i => normalizeImage(i, '관심종목 캡처'));
+  e.scenario.watchImages = (sc.watchImages || []).filter(keepImg).map(i => normalizeImage(i, '관심종목 캡처'));
   const oldRules = (sc.rules && sc.rules.length) ? sc.rules : null;
   if (oldRules) {
     const allOld = oldRules.every(function (r) { return OLD_RULES.indexOf(String((r && r.text) || '').trim()) >= 0; });
@@ -1468,8 +1472,8 @@ function normalizeGallery(g) {
     if (!/^\d{4}-\d{2}$/.test(m)) return;
     const v = g[m] || {};
     out[m] = {
-      best: (Array.isArray(v.best) ? v.best : []).filter(i => i && (i.src || i.remote)).map(normalizeGalleryItem).slice(0, BEST_MAX),
-      worst: (Array.isArray(v.worst) ? v.worst : []).filter(i => i && (i.src || i.remote)).map(normalizeGalleryItem).slice(0, WORST_MAX)
+      best: (Array.isArray(v.best) ? v.best : []).filter(i => keepImg(i) || !!(i && i.imageId)).map(normalizeGalleryItem).slice(0, BEST_MAX),
+      worst: (Array.isArray(v.worst) ? v.worst : []).filter(i => keepImg(i) || !!(i && i.imageId)).map(normalizeGalleryItem).slice(0, WORST_MAX)
     };
   });
   return out;
@@ -1539,6 +1543,110 @@ function hasAuthored(e) {
    ============================================================ */
 let saveTimer = null;
 let savePending = false;
+let serialDropSrc = false;   // 저장 직전, 이미지 base64를 빼고 쓸지(공간이 부족할 때 한 번 더 시도)
+
+/* ---------- 이미지 캐시(IndexedDB) ----------
+   차트 base64는 localStorage(브라우저당 5MB)에 넣지 않고 IndexedDB에 둔다.
+   localStorage에는 id·이름·크기·remote 경로 같은 목록만 남겨 늘 수백 KB 이내로 유지한다.
+   IndexedDB를 쓰지 못하는 브라우저에서는 메모리 캐시로 넘어간다(그때만 base64를 캐시에 둔다). */
+const IMG_DB = 'tori_img_cache';
+const IMG_STORE = 'images';
+const imgMem = new Map();      // IndexedDB를 못 쓸 때의 메모리 폴백(새로고침하면 사라진다)
+const imgSaved = new Set();    // IndexedDB에 확실히 들어간 이미지 키
+let idbPromise = null;
+
+function imgKey(im) {
+  if (!im) return '';
+  const k = im.remote || im.id;
+  return k ? String(k) : '';
+}
+function imgCached(im) { return !!imgKey(im) && imgSaved.has(imgKey(im)); }
+
+function idbOpen() {
+  if (idbPromise) return idbPromise;
+  idbPromise = new Promise(function (resolve) {
+    let req = null;
+    try {
+      if (!window.indexedDB) return resolve(null);
+      req = window.indexedDB.open(IMG_DB, 1);
+    } catch (e) { return resolve(null); }
+    req.onupgradeneeded = function () {
+      try { if (!req.result.objectStoreNames.contains(IMG_STORE)) req.result.createObjectStore(IMG_STORE); } catch (e) {}
+    };
+    req.onsuccess = function () { resolve(req.result); };
+    req.onerror = function () { resolve(null); };
+    req.onblocked = function () { resolve(null); };
+  });
+  return idbPromise;
+}
+
+function idbImgPut(im) {
+  const key = imgKey(im);
+  const src = im && im.src;
+  if (!key || !src) return Promise.resolve(false);
+  if (imgSaved.has(key)) { imgMem.delete(key); return Promise.resolve(true); }
+  return idbOpen().then(function (db) {
+    if (!db) { imgMem.set(key, src); return false; }
+    return new Promise(function (resolve) {
+      let tx = null;
+      try {
+        tx = db.transaction(IMG_STORE, 'readwrite');
+        tx.objectStore(IMG_STORE).put({ src: src, w: im.w || 0, h: im.h || 0, ts: im.ts || 0, remote: im.remote || '' }, key);
+      } catch (e) { imgMem.set(key, src); return resolve(false); }
+      tx.oncomplete = function () { imgSaved.add(key); imgMem.delete(key); resolve(true); };
+      tx.onerror = function () { imgMem.set(key, src); resolve(false); };
+      tx.onabort = function () { imgMem.set(key, src); resolve(false); };
+    });
+  });
+}
+
+function idbImgGet(key) {
+  if (!key) return Promise.resolve(null);
+  if (imgMem.has(key)) return Promise.resolve({ src: imgMem.get(key) });
+  return idbOpen().then(function (db) {
+    if (!db) return null;
+    return new Promise(function (resolve) {
+      let req = null;
+      try { req = db.transaction(IMG_STORE, 'readonly').objectStore(IMG_STORE).get(key); } catch (e) { return resolve(null); }
+      req.onsuccess = function () { resolve(req.result || null); };
+      req.onerror = function () { resolve(null); };
+    });
+  });
+}
+
+function idbImgDel(key) {
+  if (!key) return Promise.resolve();
+  imgMem.delete(key);
+  imgSaved.delete(key);
+  return idbOpen().then(function (db) {
+    if (!db) return;
+    try { db.transaction(IMG_STORE, 'readwrite').objectStore(IMG_STORE).delete(key); } catch (e) {}
+  });
+}
+
+/* 페이지를 열 때: 
+   ① 캐시에 남아 있던 base64(src)를 IndexedDB로 옮기고 캐시는 가볍게 다시 쓴다(이전 버전 마이그레이션)
+   ② src 없이 저장된 이미지는 IndexedDB에서 즉시 채워 GitHub에 다시 묻지 않고 바로 그린다. */
+async function initImageCache() {
+  if (state.mode === 'guest') return;
+  const imgs = [];
+  eachImage(function (im) { imgs.push(im); });
+  let moved = 0, filled = 0;
+  for (let i = 0; i < imgs.length; i++) {
+    const im = imgs[i];
+    const key = imgKey(im);
+    if (!key) continue;
+    if (im.src) {
+      if (await idbImgPut(im)) moved++;
+    } else {
+      const v = await idbImgGet(key);
+      if (v && v.src) { im.src = v.src; imgSaved.add(key); filled++; }
+    }
+  }
+  if (moved) save({ skipCloud: true });          // base64를 캐시에서 덜어 낸다
+  if (filled) paintImageSrcs();                  // IndexedDB에서 채운 이미지로 다시 그린다
+  return { moved: moved, filled: filled };
+}
 
 function loadLocal() {
   let raw = null;
@@ -1597,7 +1705,9 @@ function stripSrc(im) {
 function serialImage(im) {
   const o = { id: im.id, name: im.name || '', w: im.w || 0, h: im.h || 0, ts: im.ts || 0 };
   if (im.remote) o.remote = im.remote;
-  if (im.src) o.src = im.src;
+  /* base64(src)는 IndexedDB·GitHub에 있으므로 localStorage 문서에는 넣지 않는다.
+     IndexedDB에도 못 넣은 이미지(폴백 환경)만 캐시에 함께 둔다. */
+  if (im.src && !serialDropSrc && !im.remote && !imgCached(im)) o.src = im.src;
   if (im.bytes) o.bytes = im.bytes;
   if (im.origin) o.origin = im.origin;
   return o;
@@ -1638,20 +1748,30 @@ function save(opts) {
   opts = opts || {};
   clearTimeout(saveTimer);
   saveTimer = null;
-  const doc = {
-    app: APP_ID, schema: SCHEMA, savedAt: new Date().toISOString(),
-    settings: state.settings,
-    entries: {}, deleted: state.deleted,
-    gallery: serialGallery(state.gallery),
-    pub: state.pub
+  const write = function (dropSrc) {
+    serialDropSrc = !!dropSrc;
+    const doc = {
+      app: APP_ID, schema: SCHEMA, savedAt: new Date().toISOString(),
+      settings: state.settings,
+      entries: {}, deleted: state.deleted,
+      gallery: serialGallery(state.gallery),
+      pub: state.pub
+    };
+    Object.keys(pruneEntries()).forEach(function (d) { doc.entries[d] = serialEntry(state.entries[d]); });
+    serialDropSrc = false;
+    return JSON.stringify(doc);
   };
-  Object.keys(pruneEntries()).forEach(function (d) { doc.entries[d] = serialEntry(state.entries[d]); });
   try {
-    localStorage.setItem(LS_KEY, JSON.stringify(doc));
+    localStorage.setItem(LS_KEY, write(false));
     savePending = false;
   } catch (e) {
-    savePending = true;
-    toast('이 브라우저 저장 공간이 부족해요 · 동기화로 백업해 주세요');
+    /* 공간이 부족하면 이미지 원본을 모두 뺀 목록만으로 한 번 더 쓴다.
+       (원본은 IndexedDB·GitHub에 있으므로 화면에는 그대로 보인다) */
+    let light = false;
+    try { localStorage.setItem(LS_KEY, write(true)); light = true; } catch (e2) { light = false; }
+    savePending = !light;
+    if (light) console.warn('[ttsl] 저장 공간이 부족해 이미지 원본 없이 목록만 저장했습니다');
+    else toast('이 브라우저 저장 공간이 부족해요 · 동기화로 백업해 주세요');
   }
   paintSaveState();
   if (!opts.skipCloud) scheduleSync(opts.immediate ? 400 : SYNC_DELAY);
@@ -1845,6 +1965,11 @@ function findImageByRemote(path) {
   eachImage(function (im) { if (!found && im.remote === path) found = im; });
   return found;
 }
+function findImageById(id) {
+  let found = null;
+  eachImage(function (im) { if (!found && im.id === id) found = im; });
+  return found;
+}
 async function ensureRemoteImage(im) {
   if (state.mode === 'guest') return;
   if (!im || im.src || !im.remote) return;
@@ -1879,6 +2004,13 @@ function paintImageSrcs() {
       const u = imageUrlCache.get(p);
       if (el.getAttribute('src') !== u) el.setAttribute('src', u);
     }
+  });
+  /* IndexedDB에서 늦게 채운 base64도 자리표시자 없이 바로 보이게 한다 */
+  $$('img[data-img]').forEach(function (el) {
+    const im = findImageById(el.getAttribute('data-img'));
+    if (!im) return;
+    const u = imgSrc(im);
+    if (u && el.getAttribute('src') !== u) el.setAttribute('src', u);
   });
   if (state.ui.viewer) renderViewer();
   if (state.ui.gal) renderGallery();
@@ -2112,10 +2244,28 @@ function canonicalMonth(o) {
   return JSON.stringify({ entries: ents, deleted: del, gallery: { best: g.best || [], worst: g.worst || [] } });
 }
 
+/* 월 기록 JSON에는 이미지 원본(base64)을 넣지 않는다 — 원본은 images/ 경로에 있고,
+   목록만 옮기면 저장소·동기화 파일이 가볍다. remote가 없는 이미지는 그대로 둔다. */
+function stripRemoteSrc(monthDoc) {
+  const clean = function (im) { if (im && im.remote && im.src) delete im.src; return im; };
+  const doc = monthDoc || {};
+  Object.keys(doc.entries || {}).forEach(function (d) {
+    const e = doc.entries[d];
+    if (!e) return;
+    const j = e.journal || {};
+    const s = e.scenario || {};
+    (j.good || []).forEach(clean); (j.bad || []).forEach(clean); (j.legacy || []).forEach(clean);
+    (s.watchImages || []).forEach(clean);
+  });
+  const g = doc.gallery || {};
+  ['best', 'worst'].forEach(function (k) { (g[k] || []).forEach(clean); });
+  return doc;
+}
+
 function mergeGalleryList(a, b, max) {
   const out = [], seen = {};
   (a || []).concat(b || []).forEach(function (it) {
-    if (!it || !(it.src || it.remote)) return;
+    if (!keepImg(it) && !(it && it.imageId)) return;
     const key = it.remote || ((it.imageId || it.id || '') + '@' + (it.date || ''));
     if (seen[key]) return;
     seen[key] = 1;
@@ -2139,8 +2289,11 @@ async function uploadImage(im, folder) {
       } else throw err;
     }
   }
+  const oldKey = imgKey(im);
   im.remote = path;
   im.bytes = bytes.length;
+  await idbImgPut(im);                        // 키가 remote 경로로 바뀐다
+  if (oldKey && oldKey !== imgKey(im)) idbImgDel(oldKey);
   return path;
 }
 
@@ -2170,7 +2323,7 @@ async function pushMonth(m, attempt) {
   let remote = null;
   if (cur) { try { remote = JSON.parse(cur.text); } catch (e) { remote = null; } }
   /* 내 기기에 없는 날짜를 지우지 않도록, 방금 받아온 같은 달 기록과 합쳐서 올린다 */
-  const text = JSON.stringify(mergeMonthPayload(m, monthPayload(m), remote));
+  const text = JSON.stringify(stripRemoteSrc(mergeMonthPayload(m, monthPayload(m), remote)));
   if (cur && canonicalMonth(remote) === canonicalMonth(JSON.parse(text))) return;
   try {
     await ghPutFileIn('journal/v3/' + m + '.json', textToB64(text), 'journal v3: ' + m + ' · ' + dates.length + '일', cur ? cur.sha : null);
@@ -2745,7 +2898,7 @@ function thumbsHTML(kind, images, mark) {
       '<button type="button" class="lg-btn bad" data-act="move-img" data-to="bad" data-id="' + im.id + '">Bad-T</button>' +
       '</div>') : '';
     return '<div class="thumb">' +
-      '<img src="' + esc(imgSrc(im)) + '"' + remote + ' alt="' + esc(im.name || '차트 이미지') + '" loading="lazy">' +
+      '<img src="' + esc(imgSrc(im)) + '" data-img="' + esc(im.id) + '"' + remote + ' alt="' + esc(im.name || '차트 이미지') + '" loading="lazy">' +
       '<button type="button" class="t-open" data-act="open-img" data-kind="' + kind + '" data-id="' + im.id + '" aria-label="' + esc(im.name || '차트 이미지') + ' 크게 보기"></button>' +
       markBtn + moveBtn +
       '<button type="button" class="t-del admin-only" data-act="del-img" data-kind="' + kind + '" data-id="' + im.id + '" aria-label="이미지 삭제">✕</button>' +
@@ -3095,6 +3248,7 @@ async function addImages(kind, files) {
     try {
       const item = await processImage(files[i]);
       if (month) item.addedAt = Date.now();
+      await idbImgPut(item);          // base64는 IndexedDB에 두고 localStorage에는 목록만
       list.push(item);
       added++;
     } catch (err) { failed++; console.warn('[ttsl] 이미지 처리 실패', files[i] && files[i].name, err); }
@@ -3122,7 +3276,8 @@ function deleteImage(kind, id) {
   const list = imageListOf(kind, e);
   const idx = list.findIndex(function (x) { return x.id === id; });
   if (idx < 0) return;
-  list.splice(idx, 1);
+  const gone = list.splice(idx, 1)[0];
+  if (gone) idbImgDel(imgKey(gone));
   const m = monthOf(date);
   if (state.gallery[m]) {
     ['best', 'worst'].forEach(function (k) {
@@ -4464,6 +4619,7 @@ function init() {
   bindLock();
   wireButtons();
   renderAll();          // localStorage에 캐시된 내 기록을 첫 프레임에 바로 그린다
+  initImageCache();     // 이미지 base64는 IndexedDB에서 채우고, 캐시는 목록만 남게 정리한다
   setSync(!ghReady() ? 'off' : (Object.keys(pruneEntries()).length || isLocked() ? 'ok' : 'syncing'));
 
   loadMarketDoc(true).then(function (doc) {
@@ -4490,6 +4646,8 @@ function init() {
     viewerStep: viewerStep, viewerItems: viewerItems, loadGuestData: loadGuestData,
     publishGuest: publishGuest, publishSummary: publishSummary, applyModeChrome: applyModeChrome,
     renderAll: renderAll, hash: hashText, enterMode: enterMode, save: save,
+    imgdb: { put: idbImgPut, get: idbImgGet, del: idbImgDel, saved: function () { return Array.from(imgSaved); },
+             mem: function () { return imgMem.size; }, hydrate: initImageCache },
     HASH: { admin: HASH_ADMIN, guest: HASH_GUEST }, defaultTabForHour: defaultTab
   };
 }
