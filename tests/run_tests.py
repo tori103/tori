@@ -5,6 +5,7 @@
 Best 10 / Worst 5 · 라이트박스 스와이프 · 공부방 검색 · 시간대별 기본 탭 ·
 게스트 발행 · v2 기록 이전 · 콘솔 오류 0건을 확인하고 스크린샷을 남긴다.
 """
+import base64
 import json
 import os
 import sys
@@ -128,6 +129,86 @@ def add_image(pg, block_selector, asset='chart.png'):
     with pg.expect_file_chooser() as fc:
         pg.click(block_selector)
     fc.value.set_files(os.path.join(ASSETS, asset))
+
+
+def make_big_charts(n, out_dir, w=1100, h=680, seed=3):
+    """차트 스크린샷만큼 무거운 PNG(노이즈 + 캔들) n장을 만든다."""
+    os.makedirs(out_dir, exist_ok=True)
+    paths = []
+    try:
+        import numpy as np
+        from PIL import Image, ImageDraw
+    except Exception:
+        return _make_big_charts_stdlib(n, out_dir, w, h)
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        base = np.zeros((h, w, 3), dtype=np.int16)
+        base[:, :, 0] = 10
+        base[:, :, 1] = 14
+        base[:, :, 2] = 22
+        noise = rng.integers(-9, 13, size=(h // 4, w // 4, 3), dtype=np.int16)
+        base = np.clip(base + np.repeat(np.repeat(noise, 4, axis=0), 4, axis=1)[:h, :w], 0, 255).astype(np.uint8)
+        im = Image.fromarray(base)
+        d = ImageDraw.Draw(im)
+        price = 450.0
+        for x in range(30, w - 30, 22):
+            o = price
+            c = o + float(rng.integers(-16, 16))
+            hi, lo = max(o, c) + 8, min(o, c) - 8
+            col = (232, 74, 104) if c >= o else (66, 132, 226)
+            d.line([(x, h - 40 - hi), (x, h - 40 - lo)], fill=col, width=6)
+            d.rectangle([x - 9, h - 40 - max(o, c), x + 9, h - 40 - min(o, c)], fill=col)
+            price = c
+        d.text((24, 16), 'CHART %02d' % (i + 1), fill=(220, 230, 245))
+        p = os.path.join(out_dir, 'big-%02d.png' % i)
+        im.save(p, 'PNG')
+        paths.append(p)
+    return paths
+
+
+def _make_big_charts_stdlib(n, out_dir, w=900, h=560):
+    """PIL이 없을 때: 표준 라이브러리로 노이즈 PNG를 만들어 n장으로 복제한다."""
+    import random
+    import struct
+    import zlib
+    rnd = random.Random(11)
+    rows = []
+    for _y in range(h):
+        row = bytearray([0])
+        for _x in range(w):
+            row += bytes(((rnd.randrange(60) + 20) & 0xFF, (rnd.randrange(60) + 30) & 0xFF, (rnd.randrange(40) + 40) & 0xFF))
+        rows.append(bytes(row))
+
+    def chunk(t, data):
+        body = struct.pack('>I', len(data)) + t + data
+        return body + struct.pack('>I', zlib.crc32(t + data) & 0xffffffff)
+
+    png = (b'\x89PNG\r\n\x1a\n'
+           + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+           + chunk(b'IDAT', zlib.compress(b''.join(rows), 6))
+           + chunk(b'IEND', b''))
+    paths = []
+    for i in range(n):
+        p = os.path.join(out_dir, 'big-%02d.png' % i)
+        with open(p, 'wb') as fh:
+            fh.write(png)
+        paths.append(p)
+    return paths
+
+
+def spy_toast(pg):
+    """토스트 문구를 모두 기록한다(‘저장 공간이 부족해요’가 떴는지 확인)."""
+    pg.evaluate("""() => {
+        const el = document.querySelector('#toast');
+        window.__toasts = [];
+        if (!el || el.__spied) return;
+        let v = el.textContent;
+        Object.defineProperty(el, 'textContent', {
+            configurable: true, get() { return v; },
+            set(x) { v = String(x); window.__toasts.push(v); }
+        });
+        el.__spied = true;
+    }""")
 
 
 def run():
@@ -662,7 +743,12 @@ def run():
         unlock(p9)
         p9.wait_for_function("""() => TT.state.entries['2026-12-01'] &&
             TT.state.entries['2026-12-01'].journal.review === '내 실제 복기 12-01'""", timeout=30000)
-        p9.wait_for_timeout(1200)
+        try:
+            p9.wait_for_function("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
+                return (((((d.entries || {})['2026-12-01'] || {}).journal) || {}).review) === '내 실제 복기 12-01'; }""", timeout=20000)
+        except Exception:
+            pass
+        p9.wait_for_timeout(300)
         check('(전제) 원격 기록이 이 기기에 캐시된다',
               p9.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
                   return ((d.entries || {})['2026-12-01'] || {}).journal ? (d.entries['2026-12-01'].journal.review) : ''; }""") == '내 실제 복기 12-01')
@@ -706,6 +792,149 @@ def run():
         left = [k for k in gone if k in src]
         check('데모 시드·생성·판별·비우기 코드가 모두 제거됐다', not left, left)
         check('예전 예시 잔여 청소만 남아 있다', "isLegacyDemo" in src and "demo-v1" in src)
+
+        # ---------------------------------------------------------------- 10h. 저장 공간 — IndexedDB 이미지 분리
+        print('\n[10h] 저장 공간 — 차트 50장을 올려도 localStorage(5MB)가 넘지 않고, 새로고침 뒤에도 그대로 보인다')
+        big_dir = os.path.join(OUT, 'big')
+        big_paths = make_big_charts(50, big_dir)
+        info('무거운 차트 50장 준비 — 1장 %dKB' % round(os.path.getsize(big_paths[0]) / 1024))
+        c8 = new_context(browser)
+        p10 = c8.new_page()
+        collect_errors(p10, errs)
+        p10.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p10)
+        p10.wait_for_timeout(500)
+        spy_toast(p10)
+        p10.evaluate("""() => { TT.state.entries = {}; TT.state.gallery = {}; TT.state.deleted = {};
+            TT.setDate('2026-12-02'); TT.setTab('journal'); TT.state.ui.pendingKind = 'good'; TT.renderAll(); }""")
+        p10.wait_for_timeout(200)
+        p10.set_input_files('#file-input', big_paths)
+        try:
+            p10.wait_for_function("() => ((TT.state.entries['2026-12-02'] || {}).journal || {}).good && TT.state.entries['2026-12-02'].journal.good.length >= 50", timeout=240000)
+        except Exception as exc:
+            info('50장 추가 대기 실패 — ' + str(exc)[:120])
+        p10.wait_for_timeout(1200)
+        store = p10.evaluate("""() => {
+            const raw = localStorage.getItem('ttsl.v3.data') || '';
+            let d = {}; try { d = JSON.parse(raw); } catch (e) {}
+            const good = ((((d.entries || {})['2026-12-02'] || {}).journal) || {}).good || [];
+            return { chars: raw.length, imgs: good.length, withSrc: good.filter(x => x.src).length,
+                     state: (document.querySelector('#save-state') || {}).textContent || '',
+                     toasts: window.__toasts || [] };
+        }""")
+        check('차트 50장이 매매일지에 들어간다', store['imgs'] == 50, store['imgs'])
+        check('localStorage에 이미지 base64(src)를 저장하지 않는다', store['withSrc'] == 0, store['withSrc'])
+        check('localStorage 크기가 가볍다(200KB 미만)', store['chars'] < 200 * 1024, store['chars'])
+        check('저장 실패로 표시되지 않는다', store['state'] == '자동 저장', store['state'])
+        check('“저장 공간이 부족해요” 토스트가 없다', not any('저장 공간' in t for t in store['toasts']), store['toasts'][-3:])
+        idb = p10.evaluate("""async () => {
+            const db = await new Promise((res, rej) => { const q = indexedDB.open('tori_img_cache'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+            const n = await new Promise((res) => { const q = db.transaction('images', 'readonly').objectStore('images').count(); q.onsuccess = () => res(q.result); });
+            return n; }""")
+        check('이미지 원본은 IndexedDB(tori_img_cache/images)에 50장', idb == 50, idb)
+        p10.screenshot(path=os.path.join(OUT, 'storage-50-before-reload.png'))
+        # 새로고침 — GitHub에 다시 묻지 않고 IndexedDB에서 즉시 복원
+        p10.reload(wait_until='load')
+        p10.wait_for_timeout(300)
+        if p10.is_visible('#lock-form'):
+            unlock(p10)
+        p10.wait_for_timeout(300)
+        p10.evaluate("() => { TT.setDate('2026-12-02'); TT.setTab('journal'); TT.renderAll(); }")
+        p10.wait_for_timeout(200)
+        try:
+            p10.wait_for_function("""() => { const imgs = Array.from(document.querySelectorAll('#block-good .thumb img'));
+                return imgs.length === 50 && imgs.every(i => (i.getAttribute('src') || '').indexOf('data:image/') === 0); }""", timeout=30000)
+            restored = True
+        except Exception:
+            restored = False
+        after = p10.evaluate("""() => { const imgs = Array.from(document.querySelectorAll('#block-good .thumb img'));
+            return { thumbs: imgs.length,
+                     data: imgs.filter(i => (i.getAttribute('src') || '').indexOf('data:image/') === 0).length,
+                     placeholder: imgs.filter(i => (i.getAttribute('src') || '').indexOf('svg+xml') >= 0).length,
+                     chars: (localStorage.getItem('ttsl.v3.data') || '').length }; }""")
+        check('새로고침 뒤 50장이 모두 IndexedDB에서 복원된다', restored and after['thumbs'] == 50 and after['data'] == 50 and after['placeholder'] == 0, after)
+        check('새로고침 뒤에도 localStorage는 가볍다', after['chars'] < 200 * 1024, after['chars'])
+        p10.screenshot(path=os.path.join(OUT, 'storage-50-after-reload.png'))
+        c8.close()
+
+        # 예전 버전이 localStorage에 쌓아 둔 base64를 이번 코드로 열자마자 옮기는지
+        mig_srcs = []
+        for i in range(8):
+            with open(big_paths[i], 'rb') as fh:
+                mig_srcs.append('data:image/png;base64,' + base64.b64encode(fh.read()).decode())
+        mig_doc = {'app': 'tori-trade-setup-log', 'schema': 3, 'settings': {'rules': ['예전 원칙']},
+                   'entries': {'2026-12-01': {'updatedAt': 1, 'scenario': {'memo': '이전 버전에 쌓인 기록'},
+                                              'journal': {'good': [{'id': 'mig%d' % i, 'name': '옛 차트 %d' % i,
+                                                                    'src': mig_srcs[i], 'w': 1100, 'h': 680, 'ts': i}
+                                                                   for i in range(8)],
+                                                          'bad': [], 'legacy': [], 'review': '', 'study': ''}}},
+                   'deleted': {}}
+        c9 = new_context(browser)
+        c9.add_init_script("try{localStorage.setItem('ttsl.v3.data', " + json.dumps(json.dumps(mig_doc, ensure_ascii=False)) + ");window.__lsBefore=(localStorage.getItem('ttsl.v3.data')||'').length;}catch(e){}")
+        p11 = c9.new_page()
+        collect_errors(p11, errs)
+        p11.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p11)
+        before_len = p11.evaluate("() => window.__lsBefore || 0")
+        try:
+            p11.wait_for_function("() => (localStorage.getItem('ttsl.v3.data') || '').length < 200000", timeout=20000)
+        except Exception:
+            pass
+        p11.wait_for_timeout(500)
+        mig = p11.evaluate("""async () => {
+            const raw = localStorage.getItem('ttsl.v3.data') || '';
+            let d = {}; try { d = JSON.parse(raw); } catch (e) {}
+            const good = ((((d.entries || {})['2026-12-01'] || {}).journal) || {}).good || [];
+            const db = await new Promise((res) => { const q = indexedDB.open('tori_img_cache'); q.onsuccess = () => res(q.result); });
+            const n = await new Promise((res) => { const q = db.transaction('images', 'readonly').objectStore('images').count(); q.onsuccess = () => res(q.result); });
+            return { chars: raw.length, saved: good.length, withSrc: good.filter(x => x.src).length, idb: n };
+        }""")
+        check('(전제) 예전 캐시는 base64 8장으로 200KB를 넘는다', before_len > 200 * 1024, before_len)
+        check('열자마자 base64를 IndexedDB로 옮긴다', mig['idb'] == 8, mig['idb'])
+        check('localStorage에서 base64를 걷어 낸다', mig['withSrc'] == 0 and mig['chars'] < 100 * 1024, mig)
+        check('옮긴 뒤에도 이미지 8장이 그대로 있다', mig['saved'] == 8, mig['saved'])
+        p11.evaluate("() => { TT.setDate('2026-12-01'); TT.setTab('journal'); TT.renderAll(); }")
+        try:
+            p11.wait_for_function("""() => { const imgs = Array.from(document.querySelectorAll('#block-good .thumb img'));
+                return imgs.length === 8 && imgs.every(i => (i.getAttribute('src') || '').indexOf('data:image/') === 0); }""", timeout=15000)
+            mig_shown = True
+        except Exception:
+            mig_shown = False
+        check('이전 버전 이미지도 화면에 그대로 보인다', mig_shown)
+        c9.close()
+
+        # 동기화 파일(비공개 저장소 월 기록)에도 base64를 싣지 않는다 — 원본은 images/ 로만
+        print('\n[10i] 동기화 파일에는 이미지 원본(base64)을 넣지 않는다')
+        f8 = FakeGitHub()
+        c10 = new_context(browser, gh=True)
+        f8.route(c10)
+        p12 = c10.new_page()
+        collect_errors(p12, errs)
+        p12.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p12)
+        p12.wait_for_timeout(1500)
+        p12.evaluate("""() => { TT.state.entries = {}; TT.state.gallery = {}; TT.state.deleted = {};
+            TT.setDate('2026-12-02'); TT.setTab('journal'); TT.state.ui.pendingKind = 'good'; TT.renderAll(); }""")
+        p12.wait_for_timeout(200)
+        p12.set_input_files('#file-input', big_paths[:2])
+        try:
+            p12.wait_for_function("() => (TT.entryOf('2026-12-02').journal.good || []).length >= 2", timeout=30000)
+        except Exception:
+            pass
+        deadline = time.time() + 25
+        pushed = None
+        while time.time() < deadline:
+            pushed = f8.read_json(REPO, 'journal/v3/2026-12.json')
+            if pushed and ((pushed.get('entries') or {}).get('2026-12-02') or {}).get('journal'):
+                good = pushed['entries']['2026-12-02']['journal'].get('good') or []
+                if good and all(g.get('remote') for g in good):
+                    break
+            p12.wait_for_timeout(500)
+        raw_json = json.dumps(pushed or {}, ensure_ascii=False)
+        check('동기화한 월 기록에 원격 경로(remote)만 있고 base64(src)는 없다', '"src"' not in raw_json, raw_json.count('"src"'))
+        blobs = [k for k in f8.files(REPO) if k.startswith('images/')]
+        check('이미지 원본은 images/ 파일로 올라간다', len(blobs) >= 2, blobs[:3])
+        c10.close()
 
         # ---------------------------------------------------------------- 11. 게스트 발행
         print('\n[11] 게스트 발행')
