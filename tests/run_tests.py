@@ -1,0 +1,561 @@
+#!/usr/bin/env python3
+"""Tori Trade Setup & Log — 기능 테스트.
+
+잠금(관리자 1119 / 게스트 2027) · 게스트 읽기 전용 · Good-T/Bad-T 이미지와 승률 ·
+Best 10 / Worst 5 · 라이트박스 스와이프 · 공부방 검색 · 시간대별 기본 탭 ·
+게스트 발행 · v2 기록 이전 · 콘솔 오류 0건을 확인하고 스크린샷을 남긴다.
+"""
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import harness
+from harness import (serve, new_context, collect_errors, unlock, OUT, ASSETS, FakeGitHub)
+from playwright.sync_api import sync_playwright
+
+RESULTS = []
+
+
+def check(name, ok, detail=''):
+    RESULTS.append((name, bool(ok), detail))
+    print(('  OK   ' if ok else '  FAIL ') + name + (' — ' + str(detail) if detail else ''))
+
+
+def info(msg):
+    print('  · ' + msg)
+
+
+def text(pg, sel):
+    el = pg.query_selector(sel)
+    return el.inner_text().strip() if el else ''
+
+
+def wait_sync_idle(pg, timeout=15000):
+    try:
+        pg.wait_for_function("() => window.TT && TT.state.ready", timeout=timeout)
+    except Exception:
+        pass
+
+
+GUEST_PAYLOAD = {
+    'app': 'tori-guest', 'schema': 1, 'publishedAt': '2026-12-02T12:00:00+09:00',
+    'settings': {'avatar': ''},
+    'entries': {
+        '2026-12-01': {
+            'demo': False, 'updatedAt': 1764560000000,
+            'scenario': {
+                'kospi': {'value': '5,348.86', 'pct': 1.22, 'trend': 'up', 'asOf': '12/02 장 마감', 'status': 'CLOSE'},
+                'kosdaq': {'value': '732.20', 'pct': 0.07, 'trend': 'up', 'asOf': '12/02 장 마감', 'status': 'CLOSE'},
+                'futures': {'value': '830.80', 'pct': 1.26, 'trend': 'up', 'asOf': '12/02 장 마감', 'status': 'CLOSE'},
+                'stamp': '12/02 15:42', 'at': '', 'source': 'naver',
+                'us': {'note': '게스트용 나스닥 요약', 'issues': ['엔비디아 강세'], 'up': ['반도체'], 'down': ['에너지'],
+                       'indices': [{'name': '나스닥', 'value': '24,800.05', 'pct': 1.31}], 'edited': True, 'asOf': '12/01 마감'},
+                'memo': '게스트 시나리오 메모입니다',
+                'watchlist': [{'name': '삼성전자', 'memo': '관찰'}],
+                'watchImages': [],
+                'rules': [{'text': '침착하게!! 눌림 한번 더 기달리기!!', 'done': True}]
+            },
+            'journal': {
+                'good': [{'id': 'g1', 'name': '게스트 익절 차트', 'remote': 'images/2026-12-01/g1.jpg', 'w': 640, 'h': 400, 'ts': 1}],
+                'bad': [{'id': 'b1', 'name': '게스트 손절 차트', 'remote': 'images/2026-12-01/b1.jpg', 'w': 640, 'h': 400, 'ts': 2}],
+                'legacy': [], 'review': '게스트 복기 내용', 'study': '게스트 공부방 기준봉 메모'
+            }
+        }
+    },
+    'gallery': {'2026-12': {'best': [{'id': 'gb', 'date': '2026-12-01', 'imageId': 'g1', 'name': '게스트 익절 차트',
+                                     'remote': 'images/2026-12-01/g1.jpg', 'w': 640, 'h': 400, 'ts': 1}], 'worst': []}}
+}
+
+V2_INDEX = {
+    'app': 'stock-journal', 'schema': 2, 'updatedAt': '2026-12-02T09:44:53.737Z',
+    'settingsUpdatedAt': '2026-11-30T17:32:59.923Z',
+    'settings': {'capital': 50000000, 'rules': [
+        '시초가 5분봉 마감 확인 후 진입한다', '손절가 이탈 시 즉시 청산 · 물타기 금지',
+        '1회 손실은 계좌의 1% 이내로 제한', '계획에 없는 종목은 진입하지 않는다', '장 마감 전 미체결 주문을 정리한다'],
+        'customTags': [], 'avatar': ''},
+    'months': ['2026-12']
+}
+V2_MONTH = {
+    'app': 'stock-journal', 'schema': 2, 'month': '2026-12', 'updatedAt': '2026-12-02T09:44:53.737Z',
+    'entries': {
+        '2026-12-01': {
+            'demo': False, 'updatedAt': 1796127842937,
+            'scenario': {
+                'kospi': {'value': '5,285', 'trend': 'up', 'pct': 1.21, 'asOf': '12/01 장 마감', 'status': 'CLOSE'},
+                'kosdaq': {'value': '732', 'trend': 'down', 'pct': -0.66, 'asOf': '12/01 장 마감', 'status': 'CLOSE'},
+                'nextrade': '', 'market': None,
+                'memo': '예전 시장뷰 메모',
+                'watchlist': [{'name': '알테오젠', 'entry': '318,500', 'target': '332,000', 'stop': '309,000'}],
+                'rules': [{'text': '시초가 5분봉 마감 확인 후 진입한다', 'done': True}],
+                'images': [{'id': 's1', 'name': '시장뷰 캡처', 'w': 720, 'h': 400, 'ts': 1, 'remote': 'images/2026-12-01/s1.jpg'}]
+            },
+            'journal': {
+                'trades': [{'id': 't1', 'name': '알테오젠', 'type': '단타', 'pnl': 380000, 'pct': 3.1, 'tags': []}],
+                'compliance': '준수', 'marketView': '마감 시장뷰 텍스트',
+                'images': [{'id': 'j1', 'name': 'B/S 차트', 'w': 720, 'h': 400, 'ts': 2, 'remote': 'images/2026-12-01/j1.jpg'},
+                           {'id': 'j2', 'name': 'B/S 차트2', 'w': 720, 'h': 400, 'ts': 3, 'remote': 'images/2026-12-01/j2.jpg'}],
+                'review': '예전 복기 텍스트', 'study': '예전 공부방 기준봉 메모',
+                'closeBet': {'name': '', 'entry': '', 'weight': '', 'memo': '', 'images': []}
+            }
+        }
+    },
+    'deleted': {}
+}
+
+FAKE_CLOCK = """
+(() => {
+  const R = Date;
+  const F = new R('%s').getTime();
+  class FDate extends R {
+    constructor(...a) { if (!a.length) super(F); else super(...a); }
+    static now() { return F; }
+  }
+  window.Date = FDate;
+})();
+"""
+
+
+def fresh(pg, date='2026-12-02'):
+    """예시 데이터를 비우고 테스트용 날짜로 이동."""
+    pg.evaluate("(d) => { TT.state.entries = {}; TT.state.gallery = {}; TT.state.deleted = {}; TT.setDate(d); TT.renderAll(); }", date)
+    pg.wait_for_timeout(120)
+
+
+def add_image(pg, block_selector, asset='chart.png'):
+    with pg.expect_file_chooser() as fc:
+        pg.click(block_selector)
+    fc.value.set_files(os.path.join(ASSETS, asset))
+
+
+def run():
+    httpd = serve()
+    errs = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+
+        # ---------------------------------------------------------------- 1. 잠금 · 관리자
+        print('\n[1] 잠금 화면 · 관리자 모드')
+        ctx = new_context(browser)
+        pg = ctx.new_page()
+        collect_errors(pg, errs)
+        pg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        pg.wait_for_timeout(400)
+        check('잠금 화면이 먼저 보인다', pg.is_visible('#lock-form') and not pg.is_visible('#app'))
+        pg.fill('#lock-input', '9999')
+        pg.click('#lock-submit')
+        pg.wait_for_timeout(400)
+        check('틀린 비밀번호는 거부된다', '올바르지 않습니다' in text(pg, '#lock-msg'), text(pg, '#lock-msg'))
+        pg.fill('#lock-input', '1119')
+        pg.click('#lock-submit')
+        pg.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+        pg.wait_for_timeout(900)
+        check('1119 → 관리자 모드로 열린다', pg.evaluate("() => document.documentElement.getAttribute('data-mode')") == 'admin')
+        check('관리자 화면에 게스트 배지가 없다', pg.evaluate("() => document.querySelector('#mode-badge').hidden"))
+        check('설정·게스트 발행 버튼이 보인다', pg.is_visible('#btn-settings') and pg.is_visible('#btn-publish'))
+        check('부제가 “장전 시나리오 & 매매일지”', '장전 시나리오 & 매매일지' in pg.inner_text('.brand-text'))
+        anim = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('.topbar'), '::before'); return [s.animationName, s.animationDuration, s.backgroundImage.slice(0, 60)]; }")
+        check('상단 그라데이션 애니메이션 적용', anim[0] == 'ttAurora' and anim[1] != '0s' and 'gradient' in anim[2], anim)
+
+        # ---------------------------------------------------------------- 2. 구조(요구사항 삭제/추가)
+        print('\n[2] 화면 구조')
+        fresh(pg)
+        pg.click('#tab-scenario')
+        pg.wait_for_timeout(200)
+        panel = pg.inner_text('#panel')
+        check('시나리오 탭에 관심종목·시나리오 설정·매매원칙', all(k in panel for k in ['오늘의 관심종목', '오늘 시나리오 설정', '매매원칙 체크']))
+        check('“시장뷰 차트 · 지수 캡처” 박스 삭제됨', '시장뷰 차트' not in panel and '지수 캡처' not in panel)
+        check('넥스트레이드 칸이 없다', '넥스트레이드' not in pg.inner_text('#market-fixed'), pg.inner_text('#market-fixed')[:80])
+        mkt = pg.inner_text('#market-fixed')
+        check('시장뷰가 코스피·코스닥·선물지수', all(k in mkt for k in ['코스피', '코스닥', '선물지수']))
+        check('나스닥 아침 소식 박스가 있다', '나스닥 아침 소식' in mkt)
+        rules = pg.inner_text('#block-rules')
+        check('기본 매매원칙 5개 문구', all(t in rules for t in [
+            '침착하게!! 눌림 한번 더 기달리기!!', '급하면 계좌 박살난다', '손절가는 2% 이내 짧게한다',
+            '시가초 오전 매매 집중!! 장중매매는 소극적으로!!', '캔들 하나 더보고 기울기 MACD 한번 더 보고 진입한다']))
+
+        pg.click('#tab-journal')
+        pg.wait_for_timeout(200)
+        jnl = pg.inner_text('#panel')
+        check('매매거래내역 단락 삭제됨', '매매거래내역' not in jnl and '매매 추가' not in jnl)
+        check('종가배팅 섹션 삭제됨', '종가배팅' not in jnl)
+        check('“실현손익 합계” 대신 “매매일지”', '매매일지' in jnl and '실현손익' not in jnl)
+        check('Good-T / Bad-T 두 단', 'Good-T' in jnl and 'Bad-T' in jnl)
+        check('금일 매매복기 단일 칸', '금일 매매복기' in jnl and '마감 시장뷰' not in jnl and '일부 이탈' not in jnl)
+        check('공부방 메모 유지', '공부방 메모' in jnl)
+        right = pg.inner_text('.col-side')
+        check('패턴별 성적 삭제 → 공부방 검색 배치', '패턴별 성적' not in right and '공부방 검색' in right)
+        check('Best 10 / Worst 5 버튼이 날짜 바 오른쪽', pg.is_visible('[data-act="open-best"]') and pg.is_visible('[data-act="open-worst"]'))
+
+        # ---------------------------------------------------------------- 3. 이미지 · 승률
+        print('\n[3] Good-T / Bad-T 이미지와 승률')
+        add_image(pg, '#block-good [data-act="pick"]')
+        pg.wait_for_timeout(700)
+        add_image(pg, '#block-good [data-act="pick"]')
+        pg.wait_for_timeout(700)
+        add_image(pg, '#block-bad [data-act="pick"]')
+        pg.wait_for_timeout(700)
+        counts = pg.evaluate("() => [TT.entryOf(TT.state.ui.date).journal.good.length, TT.entryOf(TT.state.ui.date).journal.bad.length]")
+        check('Good-T 2장 · Bad-T 1장 저장', counts == [2, 1], counts)
+        kpi = pg.inner_text('#kpis')
+        check('승률 카드가 이미지 기준 66.7%', '66.7' in kpi, kpi.replace('\n', ' ')[:120])
+        check('총 3매매 · 익절 2 · 손절 1', '총 3매매' in kpi.replace('\n', ' ') and '익절 2' in kpi.replace('\n', ' '))
+        check('일지 헤더에 총 장수·승률', '총 3장' in pg.inner_text('.entry-head'))
+
+        ct = pg.evaluate("() => [document.querySelectorAll('#block-good .thumb').length, document.querySelectorAll('#block-bad .thumb').length]")
+        check('썸네일 그리드 렌더', ct == [2, 1], ct)
+
+        # ---------------------------------------------------------------- 4. Best 10 / Worst 5
+        print('\n[4] Best 10 / Worst 5')
+        pg.click('#block-good .t-mark')
+        pg.wait_for_timeout(400)
+        st = pg.evaluate("() => TT.galleryOf(TT.state.ui.month).best.length")
+        check('Good-T 썸네일 ★ Best 등록', st == 1, st)
+        check('날짜 바 Best 카운터 1', text(pg, '#cnt-best') == '1', text(pg, '#cnt-best'))
+        pg.click('#block-bad .t-mark')
+        pg.wait_for_timeout(300)
+        check('Bad-T 썸네일 ⚠ Worst 등록', pg.evaluate("() => TT.galleryOf(TT.state.ui.month).worst.length") == 1)
+        pg.click('[data-act="open-best"]')
+        pg.wait_for_timeout(300)
+        check('Best 10 모달이 열린다', pg.is_visible('#gallery') and 'Best 10' in text(pg, '#gallery-title'))
+        check('모달에 등록한 이미지가 보인다', pg.evaluate("() => document.querySelectorAll('#gallery-grid .g-thumb').length") == 1)
+        with pg.expect_file_chooser() as fc:
+            pg.click('[data-act="gallery-add"]')
+        fc.value.set_files(os.path.join(ASSETS, 'chart.png'))
+        pg.wait_for_timeout(700)
+        check('모달에서 + 이미지 첨부로 바로 등록', pg.evaluate("() => TT.galleryOf(TT.state.ui.month).best.length") == 2)
+        pg.click('[data-act="gallery-close"]')
+        pg.wait_for_timeout(200)
+
+        # 한도
+        pg.evaluate("""() => { const g = TT.galleryOf(TT.state.ui.month);
+            g.best = Array.from({length: 10}, (_, i) => ({id: 'lim' + i, name: 'n', remote: 'x/' + i}));
+            TT.renderAll(); }""")
+        pg.wait_for_timeout(200)
+        pg.click('#block-good .t-mark')
+        pg.wait_for_timeout(250)
+        check('Best 10 초과 시 안내', '최대 10장' in text(pg, '#toast'), text(pg, '#toast'))
+        pg.evaluate("() => { TT.galleryOf(TT.state.ui.month).best = []; TT.renderAll(); }")
+        pg.wait_for_timeout(150)
+
+        # ---------------------------------------------------------------- 5. 라이트박스
+        print('\n[5] 라이트박스 · 스와이프')
+        pg.click('#block-good .t-open')
+        pg.wait_for_timeout(300)
+        check('이미지 클릭 시 크게 보기', pg.is_visible('#viewer'))
+        t1 = text(pg, '#viewer-title')
+        pg.click('[data-act="viewer-next"]')
+        pg.wait_for_timeout(250)
+        t2 = text(pg, '#viewer-title')
+        check('화살표로 다음 이미지', '2 / 2' in t2 or t1 != t2, t2)
+        pg.evaluate("""() => {
+            const stage = document.querySelector('#viewer-stage');
+            const mk = (x) => new Touch({identifier: 1, target: stage, clientX: x, clientY: 300});
+            stage.dispatchEvent(new TouchEvent('touchstart', {touches: [mk(320)], bubbles: true, cancelable: true}));
+            stage.dispatchEvent(new TouchEvent('touchmove', {touches: [mk(140)], bubbles: true, cancelable: true}));
+            stage.dispatchEvent(new TouchEvent('touchend', {changedTouches: [mk(140)], bubbles: true, cancelable: true}));
+        }""")
+        pg.wait_for_timeout(300)
+        t3 = text(pg, '#viewer-title')
+        check('모바일 터치 스와이프로 넘어간다', '1 / 2' in t3 or t3 != t2, t3)
+        pg.keyboard.press('Escape')
+        pg.wait_for_timeout(200)
+        check('ESC로 닫힘', not pg.is_visible('#viewer'))
+
+        # ---------------------------------------------------------------- 6. 관심종목 · 시세
+        print('\n[6] 관심종목 최대 10 · 시세')
+        pg.click('#tab-scenario')
+        pg.wait_for_timeout(200)
+        for i in range(13):
+            pg.evaluate("() => { const b = document.querySelector('#block-watch [data-act=\"add-watch\"]'); if (b && !b.disabled) b.click(); }")
+            pg.wait_for_timeout(50)
+        n = pg.evaluate("() => TT.entryOf(TT.state.ui.date).scenario.watchlist.length")
+        check('관심종목은 최대 10개까지만 추가', n == 10, n)
+        check('10개에서 추가 버튼 비활성', pg.evaluate("() => document.querySelector('[data-act=\\'add-watch\\']').disabled"))
+        pg.evaluate("""() => { const e = TT.entryOf(TT.state.ui.date);
+            e.scenario.watchlist = [{name: '삼성전자', memo: '시세 확인'}, {name: '없는종목', memo: '시세 없음 확인'}];
+            TT.renderAll(); }""")
+        pg.wait_for_timeout(300)
+        q = pg.evaluate("() => Array.from(document.querySelectorAll('#block-watch .wl-quote')).map(e => e.innerText.replace(/\\n/g, ' '))")
+        info('시세 표시: ' + str(q))
+        check('market.json 시세를 이름으로 찾아 표시', len(q) == 2 and '192,000' in q[0], q)
+        check('시세 파일에 없으면 수치를 만들지 않는다', len(q) == 2 and ('—' in q[1] or '시세 없음' in q[1]), q)
+
+        # 시장뷰 · 나스닥 소식 자동 표시
+        pg.evaluate("() => { TT.state.ui.date = '2026-12-02'; TT.renderAll(); document.querySelector('[data-act=\"load-market\"]').click(); }")
+        pg.wait_for_timeout(1200)
+        mkt2 = pg.inner_text('#market-fixed')
+        vals = pg.evaluate("() => ['kospi','kosdaq','futures'].map(k => (document.querySelector('.mcard[data-key=\"' + k + '\"] input') || {}).value)")
+        check('불러오기로 코스피·코스닥·선포지수 채움', vals == ['5,348.86', '732.20', '830.80'], vals)
+        check('선물지수 카드에 등락률 표시', '+1.26%' in mkt2, mkt2.replace('\n', ' ')[:150])
+        check('나스닥 소식 요약 자동 표시', '나스닥 아침 소식' in mkt2 and ('반도체' in mkt2 or '지수' in mkt2), mkt2.replace('\n', ' ')[-160:])
+        pg.evaluate("() => { const e = TT.entryOf('2026-12-02'); e.scenario.watchlist = []; TT.renderAll(); }")
+        pg.wait_for_timeout(150)
+
+        # ---------------------------------------------------------------- 7. 공부방 검색
+        print('\n[7] 공부방 검색')
+        pg.evaluate("""() => { const d1 = '2026-12-01', d2 = '2026-11-28';
+            [d1, d2].forEach((d) => { const e = TT.entryOf(d); e.journal.study = d === d1 ? '기준봉 돌파 후 첫 눌림에서만 진입' : '고가놀이는 시초 10분만'; e.updatedAt = Date.now(); });
+            TT.setDate('2026-12-02'); TT.renderAll(); }""")
+        pg.wait_for_timeout(200)
+        pg.fill('#study-search-input', '기준봉')
+        pg.wait_for_timeout(300)
+        items = pg.evaluate("() => Array.from(document.querySelectorAll('#study-list .ss-item')).map(e => e.dataset.date)")
+        check('모든 날짜에서 단어 검색', items == ['2026-12-01'], items)
+        check('검색어 하이라이트', pg.evaluate("() => !!document.querySelector('#study-list mark')"))
+        pg.click('#study-list .ss-item')
+        pg.wait_for_timeout(400)
+        check('결과 클릭 → 해당 날짜로 이동', pg.evaluate("() => TT.state.ui.date") == '2026-12-01')
+        check('이동 시 장 마감 후 복기 탭', pg.evaluate("() => TT.state.ui.tab") == 'journal')
+
+        # ---------------------------------------------------------------- 8. 시간대별 기본 탭
+        print('\n[8] 시간대별 기본 탭')
+        check('07~12시 → 시나리오', pg.evaluate("() => TT.defaultTab(7) + TT.defaultTab(11)") == 'scenarioscenario')
+        check('12시 이후 → 복기', pg.evaluate("() => TT.defaultTab(12) + TT.defaultTab(23) + TT.defaultTab(6)") == 'journaljournaljournal')
+        ctx.close()
+
+        for hour, expect, label in [('2026-12-02T09:30:00+09:00', 'scenario', '오전 9시30분'),
+                                    ('2026-12-02T20:30:00+09:00', 'journal', '저녁 8시30분')]:
+            c = new_context(browser, init_script=FAKE_CLOCK % hour)
+            p2 = c.new_page()
+            collect_errors(p2, errs)
+            p2.goto(harness.ORIGIN + '/index.html', wait_until='load')
+            unlock(p2)
+            p2.wait_for_timeout(700)
+            tab = p2.evaluate("() => TT.state.ui.tab")
+            check(label + '에 열면 ' + expect + ' 탭이 먼저', tab == expect, tab)
+            c.close()
+
+        # ---------------------------------------------------------------- 9. 게스트 모드
+        print('\n[9] 게스트 모드 (읽기 전용)')
+        cg = new_context(browser, mobile=True)
+        cg.route('**/guest/data.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=json.dumps(GUEST_PAYLOAD, ensure_ascii=False)))
+        cg.route('**/guest/images/**', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'image/png'}, body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+        gp = cg.new_page()
+        collect_errors(gp, errs)
+        gp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(gp, '2027')
+        gp.wait_for_timeout(1000)
+        check('2027 → 게스트 모드', gp.evaluate("() => document.documentElement.getAttribute('data-mode')") == 'guest')
+        check('상단 게스트 배지', gp.is_visible('#mode-badge') and '게스트 보기 모드' in text(gp, '#mode-badge'))
+        gp.click('#tab-journal')
+        gp.wait_for_timeout(300)
+        body = gp.inner_text('#app')
+        vals = gp.evaluate("() => Array.from(document.querySelectorAll('#panel textarea')).map(t => t.value).join(' | ')")
+        check('토큰 없이 게시된 매매일지 표시', '게스트 복기 내용' in vals and '게스트 공부방 기준봉 메모' in vals, vals[:80])
+        check('게시된 이미지 표시', gp.evaluate("() => { const im = document.querySelector('#block-good img'); return im && im.src.indexOf('/guest/images/') > 0; }"))
+        check('모든 입력칸이 비활성', gp.evaluate("() => Array.from(document.querySelectorAll('#app textarea, #app input')).every(e => e.disabled || e.type === 'date')"))
+        check('“+ 이미지 추가”·삭제·설정 버튼 숨김', gp.evaluate("() => { const sel = ['#block-good .jt-tools .btn', '#btn-settings', '#btn-publish', '.t-del']; return sel.every(s => { const e = document.querySelector(s); return !e || e.offsetParent === null; }); }"))
+        gp.screenshot(path=os.path.join(OUT, 'guest-mobile.png'), full_page=True)
+        cg.close()
+
+        # ---------------------------------------------------------------- 10. v2 기록 이전
+        print('\n[10] 예전(schema 2) 기록 이전')
+        fake = FakeGitHub()
+        fake.store('tori103/stock-journal--data', 'journal/index.json', json.dumps(V2_INDEX))
+        fake.store('tori103/stock-journal--data', 'journal/2026-12.json', json.dumps(V2_MONTH))
+        cm = new_context(browser, gh=True)
+        fake.route(cm)
+        mp = cm.new_page()
+        collect_errors(mp, errs)
+        mp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(mp)
+        mp.wait_for_timeout(2500)
+        ent = mp.evaluate("() => { const e = TT.state.entries['2026-12-01']; return e ? {legacy: e.journal.legacy.length, study: e.journal.study, review: e.journal.review, memo: e.scenario.memo, rules: e.scenario.rules.map(r => r.text), watch: e.scenario.watchlist[0]} : null; }")
+        check('예전 날짜 기록을 옮겨온다', bool(ent), ent)
+        if ent:
+            check('예전 차트 3장은 미분류로 보존', ent['legacy'] == 3, ent['legacy'])
+            check('복기·공부방·시나리오 메모 보존', ent['study'].startswith('예전') and ent['review'].startswith('예전') and ent['memo'].startswith('예전'))
+            check('예전 기본 원칙 → 새 5개로 교체', ent['rules'][0].startswith('침착하게'), ent['rules'][:1])
+            check('관심종목 타점이 메모로 보존', '타점 318,500' in (ent['watch'] or {}).get('memo', ''), ent['watch'])
+        pushed = fake.read_json('tori103/stock-journal--data', 'journal/v3/2026-12.json')
+        check('v3 파일로 다시 올린다', bool(pushed) and '2026-12-01' in pushed.get('entries', {}))
+        cm.close()
+
+        # ---------------------------------------------------------------- 11. 게스트 발행
+        print('\n[11] 게스트 발행')
+        fake2 = FakeGitHub()
+        fake2.store('tori103/tori', 'index.html', b'<html></html>', 'gh-pages')
+        cp = new_context(browser, gh=True)
+        fake2.route(cp)
+        pp = cp.new_page()
+        collect_errors(pp, errs)
+        pp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(pp)
+        pp.wait_for_timeout(1500)
+        pp.evaluate("() => { TT.state.entries = {}; TT.state.gallery = {}; TT.setDate('2026-12-02'); TT.renderAll(); }")
+        pp.wait_for_timeout(200)
+        pp.click('#tab-journal')
+        pp.wait_for_timeout(200)
+        add_image(pp, '#block-good [data-act="pick"]')
+        pp.wait_for_timeout(1200)
+        pp.click('#block-good .t-mark')
+        pp.wait_for_timeout(300)
+        pp.click('#btn-publish')
+        pp.wait_for_timeout(300)
+        check('발행 창이 열리고 요약을 보여준다', pp.is_visible('#publish') and '이미지 1장' in pp.inner_text('#pub-summary'), pp.inner_text('#pub-summary').replace('\n', ' '))
+        pp.click('#btn-publish-go')
+        pp.wait_for_function("() => { const el = document.querySelector('#pub-log'); return el && el.innerText.indexOf('게스트(2027)') >= 0; }", timeout=45000)
+        log = pp.inner_text('#pub-log')
+        info(log.replace('\n', ' | ')[:200])
+        gf = fake2.files('tori103/tori', 'gh-pages')
+        check('공개 저장소 guest/data.json 생성', 'guest/data.json' in gf, [k for k in gf][:4])
+        check('차트 이미지도 guest/images/로 복사', any(k.startswith('guest/images/') for k in gf), [k for k in gf if k.startswith('guest/images/')][:3])
+        gdoc = fake2.read_json('tori103/tori', 'guest/data.json', 'gh-pages')
+        check('게스트 데이터에 기록·Best 포함', bool(gdoc) and '2026-12-02' in (gdoc or {}).get('entries', {}) and len((gdoc or {}).get('gallery', {}).get('2026-12', {}).get('best', [])) == 1,
+              list((gdoc or {}).get('entries', {}).keys()))
+        check('main 브랜치에도 같은 커밋', 'guest/data.json' in fake2.files('tori103/tori', 'main'))
+
+        # 발행 결과를 게스트로 열어 보기
+        cg2 = new_context(browser, mobile=True)
+        cg2.route('**/guest/data.json*', lambda route: route.fulfill(status=200, headers={'content-type': 'application/json'},
+                                                                     body=json.dumps(gdoc, ensure_ascii=False)))
+        for pth in [k for k in gf if k.startswith('guest/images/')]:
+            cg2.route('**/' + pth, lambda route: route.fulfill(status=200, headers={'content-type': 'image/jpeg'},
+                                                               body=fake2.files('tori103/tori', 'gh-pages')[pth]))
+        gp2 = cg2.new_page()
+        collect_errors(gp2, errs)
+        gp2.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(gp2, '2027')
+        gp2.wait_for_timeout(900)
+        gp2.click('#tab-journal')
+        gp2.wait_for_timeout(300)
+        check('발행한 내용이 게스트 화면에 보인다', gp2.evaluate("() => TT.entryOf('2026-12-02').journal.good.length") == 1)
+        gp2.screenshot(path=os.path.join(OUT, 'guest-published-mobile.png'), full_page=True)
+        cg2.close()
+
+        # ---------------------------------------------------------------- 12. 설정 · 백업 · 비밀번호
+        print('\n[12] 설정 · 백업 · 비밀번호')
+        cs = new_context(browser)
+        sp = cs.new_page()
+        collect_errors(sp, errs)
+        sp.on('dialog', lambda d: d.accept())
+        sp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(sp)
+        sp.wait_for_timeout(700)
+        with sp.expect_download() as dl:
+            sp.click('#btn-export')
+        d = dl.value
+        check('JSON 내보내기 파일명', d.suggested_filename.startswith('매매일지_백업_'), d.suggested_filename)
+
+        backup = {'app': 'tori-trade-setup-log', 'version': 3, 'settings': {'rules': ['내 원칙 하나']}, 'entries': {
+            '2026-12-05': {'updatedAt': 1, 'scenario': {'memo': '가져온 시나리오', 'watchlist': [{'name': '삼성전자', 'memo': '가져옴'}], 'rules': [{'text': '가져온 원칙', 'done': True}]},
+                            'journal': {'good': [{'id': 'i1', 'name': '가져온 차트', 'src': 'data:image/png;base64,iVBORw0KGgo='}], 'bad': [], 'review': '가져온 복기', 'study': '가져온 공부'}}}}
+        bp = os.path.join(OUT, 'backup_test.json')
+        with open(bp, 'w', encoding='utf-8') as fh:
+            json.dump(backup, fh, ensure_ascii=False)
+        with sp.expect_file_chooser() as fc:
+            sp.click('#btn-import')
+        fc.value.set_files(bp)
+        sp.wait_for_timeout(900)
+        got = sp.evaluate("() => { const e = TT.state.entries['2026-12-05']; return e ? [e.scenario.memo, e.journal.study, e.journal.good.length] : null; }")
+        check('JSON 불러오기(관리자)', got == ['가져온 시나리오', '가져온 공부', 1], got)
+
+        sp.click('#btn-settings')
+        sp.fill('#set-lock-cur', '1119')
+        sp.fill('#set-lock-new', '1234')
+        sp.fill('#set-lock-new2', '1234')
+        sp.click('#btn-lock-change')
+        sp.wait_for_timeout(500)
+        check('관리자 비밀번호 변경', '바꿨어요' in text(sp, '#lock-status'), text(sp, '#lock-status'))
+        sp.click('.sheet-head .s-close')
+        sp.click('#btn-lock')
+        sp.wait_for_timeout(300)
+        sp.fill('#lock-input', '1119')
+        sp.click('#lock-submit')
+        sp.wait_for_timeout(500)
+        check('바꾼 뒤 예전 비밀번호는 막힌다', sp.evaluate("() => document.documentElement.hasAttribute('data-locked')"))
+        sp.fill('#lock-input', '1234')
+        sp.click('#lock-submit')
+        sp.wait_for_timeout(600)
+        check('바꾼 새 비밀번호로 열린다', sp.evaluate("() => !document.documentElement.hasAttribute('data-locked')"))
+        cs.close()
+
+        # ---------------------------------------------------------------- 13. 미리보기 스크린샷
+        print('\n[13] 미리보기 스크린샷')
+        pv = new_context(browser)
+        p3 = pv.new_page()
+        collect_errors(p3, errs)
+        p3.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p3)
+        p3.wait_for_timeout(900)
+        p3.evaluate("() => { TT.setDate('2026-12-02'); TT.setTab('scenario'); TT.renderAll(); }")
+        p3.wait_for_timeout(300)
+        p3.screenshot(path=os.path.join(OUT, 'preview-desktop-scenario.png'), full_page=True)
+        p3.click('#tab-journal')
+        p3.wait_for_timeout(200)
+        add_image(p3, '#block-good [data-act="pick"]')
+        p3.wait_for_timeout(600)
+        add_image(p3, '#block-good [data-act="pick"]')
+        p3.wait_for_timeout(600)
+        add_image(p3, '#block-bad [data-act="pick"]')
+        p3.wait_for_timeout(700)
+        p3.evaluate("() => { document.querySelector('#block-good .t-mark').click(); }")
+        p3.wait_for_timeout(300)
+        p3.screenshot(path=os.path.join(OUT, 'preview-desktop-journal.png'), full_page=True)
+        p3.click('[data-act="open-best"]')
+        p3.wait_for_timeout(400)
+        p3.screenshot(path=os.path.join(OUT, 'preview-gallery.png'))
+        p3.click('[data-act="gallery-close"]')
+        p3.click('#block-good .t-open')
+        p3.wait_for_timeout(400)
+        p3.screenshot(path=os.path.join(OUT, 'preview-viewer.png'))
+        p3.keyboard.press('Escape')
+        p3.click('#btn-settings')
+        p3.wait_for_timeout(400)
+        p3.screenshot(path=os.path.join(OUT, 'preview-settings.png'))
+        p3.click('.sheet-head .s-close')
+        p3.wait_for_timeout(200)
+        p3.evaluate("() => { document.documentElement.setAttribute('data-theme', 'light'); }")
+        p3.wait_for_timeout(300)
+        p3.screenshot(path=os.path.join(OUT, 'preview-light.png'), full_page=True)
+        p3.evaluate("() => { document.documentElement.setAttribute('data-theme', 'dark'); }")
+
+        pv2 = new_context(browser, mobile=True)
+        p4 = pv2.new_page()
+        collect_errors(p4, errs)
+        p4.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p4)
+        p4.wait_for_timeout(900)
+        p4.evaluate("() => { TT.setDate('2026-12-02'); TT.setTab('scenario'); TT.renderAll(); }")
+        p4.wait_for_timeout(300)
+        p4.screenshot(path=os.path.join(OUT, 'preview-mobile-scenario.png'), full_page=True)
+        p4.click('#tab-journal')
+        p4.wait_for_timeout(200)
+        add_image(p4, '#block-good [data-act="pick"]')
+        p4.wait_for_timeout(600)
+        add_image(p4, '#block-bad [data-act="pick"]')
+        p4.wait_for_timeout(700)
+        p4.screenshot(path=os.path.join(OUT, 'preview-mobile-journal.png'), full_page=True)
+        hdr = p4.evaluate("() => { const r = document.querySelector('.top-actions').getBoundingClientRect(); return [Math.round(r.right), window.innerWidth]; }")
+        check('모바일 상단 버튼이 화면 밖으로 나가지 않음', hdr[0] <= hdr[1] + 1, hdr)
+        pv2.close()
+        pv.close()
+        ctx.close()
+        browser.close()
+
+    httpd.shutdown()
+
+    print('\n[14] 콘솔 오류')
+    js_errs = [e for e in errs if e[0] == 'pageerror']
+    net_errs = [e for e in errs if e[0] == 'error']
+    # 저장소에 아직 없는 파일(첫 동기화·이미지)을 조회할 때 나는 404는 정상 흐름이다.
+    expected = [e for e in net_errs if 'Failed to load resource' in e[1] and '404' in e[1] and 'api.github.com' in (e[2] or '')]
+    real = [e for e in net_errs if e not in expected]
+    check('JS 예외 0건', not js_errs, js_errs[:6])
+    check('콘솔 오류 0건 (신규 저장소 404 제외)', not real, real[:8])
+    check('예상 밖 4xx 없음', len(expected) <= 40, len(expected))
+
+    ok = sum(1 for _, o, _ in RESULTS if o)
+    print('\n결과: %d / %d 통과' % (ok, len(RESULTS)))
+    fails = [n for n, o, _ in RESULTS if not o]
+    if fails:
+        print('실패: ' + ', '.join(fails))
+    return 0 if ok == len(RESULTS) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(run())

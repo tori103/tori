@@ -1,0 +1,8 @@
+# 테스트 산출물(스크린샷·pycache)은 저장소에 올리지 않는다
+tests/out/
+tests/__pycache__/
+__pycache__/
+*.pyc
+
+# 관심종목 목록은 이 기기에서만 (공개 저장소에 이름을 올리지 않는다)
+watchlist.txt

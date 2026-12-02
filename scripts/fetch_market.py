@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""market.json — 코스피 · 코스닥 · 나스닥 최신 지수 수집기.
+"""market.json — 코스피 · 코스닥 · 코스피200 선물 · 미국 3대 지수 수집기.
 
 대시보드(`index.html`)의 `📡 현재 지수 불러오기`가 이 파일을 읽습니다.
-  · 코스피 · 코스닥 : 네이버 금융 모바일 API (m.stock.naver.com)
-  · 나스닥 종합     : 야후 파이낸스 차트 API
+  · 코스피 · 코스닥 · 코스피200 선물 : 네이버 금융 모바일 API (m.stock.naver.com)
+  · 나스닥 · 다우 · S&P 500         : 야후 파이낸스 차트 API
+  · 관심종목 현재가                  : watchlist.txt 의 이름 → 네이버 자동완성/시세
 
 원칙
   · 조회하지 못한 지수는 파일에 넣지 않습니다. 수치를 지어내지 않습니다.
-  · 코스피·코스닥이 둘 다 실패하면 기존 market.json 을 덮어쓰지 않습니다.
+  · 국내 지수(코스피·코스닥)를 둘 다 실패하면 기존 market.json 을 덮어쓰지 않습니다.
+  · us_summary 의 핵심 이슈·상승/하락 섹터·한 줄 요약은 사람이 적는 값이라,
+    기존 market.json 에 있으면 그대로 보존하고 없을 때만 빈 목록으로 둡니다.
+  · 관심종목 시세(watchlist_quotes)도 기존 값을 보존하고, 새로 읽은 것만 덮어씁니다.
   · 표준 라이브러리만 사용합니다(워크플로에서 pip 설치 불필요).
 
 사용 예
   python3 scripts/fetch_market.py                # 저장소 루트의 market.json 갱신
   python3 scripts/fetch_market.py --dry-run      # 파일을 쓰지 않고 결과만 출력
   python3 scripts/fetch_market.py --out a.json   # 다른 경로에 저장
+  python3 scripts/fetch_market.py --watchlist "삼성전자,SK하이닉스"
 """
 import argparse
 import datetime
@@ -23,13 +28,40 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 NAVER_INDEX = 'https://m.stock.naver.com/api/index/{code}/basic'
-YAHOO_NASDAQ = 'https://query1.finance.yahoo.com/v8/finance/chart/%5EIXIC?interval=1d&range=1d'
+NAVER_STOCK = 'https://m.stock.naver.com/api/stock/{code}/basic'
+NAVER_AC = 'https://ac.stock.naver.com/ac?q={q}&target=stock'
+YAHOO_CHART = 'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=1d'
 UA = 'Mozilla/5.0 (compatible; ToriTradeSetupLog/1.0; +https://tori103.github.io/tori/)'
+
+US_INDICES = [
+    ('^DJI', '다우'),
+    ('^IXIC', '나스닥'),
+    ('^GSPC', 'S&P 500'),
+]
+
+# 미국 섹터 ETF — 상승/하락 섹터를 자동으로 골라내는 데 쓴다.
+US_SECTORS = [
+    ('XLK', '반도체·기술'),
+    ('XLF', '금융'),
+    ('XLE', '에너지'),
+    ('XLV', '헬스케어'),
+    ('XLY', '경기소비재'),
+    ('XLP', '필수소비재'),
+    ('XLI', '산업재'),
+    ('XLB', '소재'),
+    ('XLRE', '부동산'),
+    ('XLU', '유틸리티'),
+    ('XLC', '커뮤니케이션'),
+]
+
+NEWS_RSS = 'https://news.google.com/rss/search?q={q}&hl=ko&gl=KR&ceid=KR:ko'
+NEWS_QUERY = '미국 증시 나스닥'
 
 
 def http_json(url, timeout=15, tries=2):
@@ -72,8 +104,11 @@ def to_float(v):
 
 
 def fmt_index(v):
-    """지수 표시용 — 소수 둘째 자리, 천 단위 쉼표."""
-    return '{:,.2f}'.format(float(v))
+    """지수 표시용 — 천 단위 쉼표, 소수 둘째 자리."""
+    try:
+        return '{:,.2f}'.format(float(v))
+    except (TypeError, ValueError):
+        return str(v)
 
 
 def status_label(status):
@@ -107,6 +142,7 @@ def as_of_label(traded_at, status):
 
 
 def naver_index(code, name):
+    """네이버 지수/선물 기본 정보 → 대시보드용 dict."""
     data = http_json(NAVER_INDEX.format(code=code))
     value = data.get('closePrice')
     if value in (None, ''):
@@ -127,15 +163,16 @@ def naver_index(code, name):
     }
 
 
-def yahoo_nasdaq():
-    data = http_json(YAHOO_NASDAQ)
+def yahoo_quote(symbol):
+    """야후 차트 → (현재가, 등락률, 기준시각 ISO, 읽기 좋은 기준일)."""
+    data = http_json(YAHOO_CHART.format(symbol=urllib.parse.quote(symbol)))
     result = ((data or {}).get('chart') or {}).get('result') or []
     if not result:
-        raise ValueError('야후: chart.result 없음')
+        raise ValueError('야후: chart.result 없음 (%s)' % symbol)
     meta = result[0].get('meta') or {}
     price = meta.get('regularMarketPrice')
     if price is None:
-        raise ValueError('야후: regularMarketPrice 없음')
+        raise ValueError('야후: regularMarketPrice 없음 (%s)' % symbol)
     pct = to_float(meta.get('regularMarketChangePercent'))
     ts = meta.get('regularMarketTime')
     offset = int(meta.get('gmtoffset') or 0)
@@ -145,6 +182,11 @@ def yahoo_nasdaq():
         local = datetime.datetime.fromtimestamp(int(ts), datetime.timezone.utc) + datetime.timedelta(seconds=offset)
         as_of = local.strftime('%m/%d') + ' 마감(미국)'
         traded_at = local.replace(tzinfo=datetime.timezone(datetime.timedelta(seconds=offset))).isoformat()
+    return price, pct, traded_at, as_of
+
+
+def yahoo_nasdaq():
+    price, pct, traded_at, as_of = yahoo_quote('^IXIC')
     return {
         'name': '나스닥 종합',
         'value': fmt_index(price),
@@ -158,12 +200,153 @@ def yahoo_nasdaq():
     }
 
 
-def build(out_path):
+def us_news(limit=3):
+    """구글 뉴스 RSS에서 미국 증시 헤드라인 3개 (제목만, 기사 내용은 가져오지 않는다)."""
+    import re
+    url = NEWS_RSS.format(q=urllib.parse.quote(NEWS_QUERY))
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9'})
+    with urllib.request.urlopen(req, timeout=15) as res:
+        xml = res.read().decode('utf-8', 'ignore')
+    raw = re.findall(r'<item>.*?<title>(.*?)</title>', xml, re.S)
+    out = []
+    for t in raw:
+        t = re.sub(r'<!\[CDATA\[(.*?)\]\]>', r'\1', t, flags=re.S)
+        t = re.sub(r'\s+-\s+[^-]{1,30}$', '', t).strip()   # “ - 연합뉴스” 꼬리 제거
+        if not t or t in out:
+            continue
+        out.append(t)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def us_sector_moves():
+    """섹터 ETF 등락률 → 상승 상위 3 / 하락 하위 3 섹터 이름."""
+    rows = []
+    for symbol, name in US_SECTORS:
+        try:
+            _price, pct, _t, _label = yahoo_quote(symbol)
+            if pct is not None:
+                rows.append((name, pct))
+        except Exception:                             # noqa: BLE001 — 섹터는 참고값
+            continue
+    if len(rows) < 4:
+        return [], []
+    rows.sort(key=lambda r: r[1], reverse=True)
+    up = ['%s %+.1f%%' % (n, p) for n, p in rows[:3] if p > 0]
+    down = ['%s %+.1f%%' % (n, p) for n, p in rows[-3:] if p < 0]
+    down.reverse()
+    return up, down
+
+
+def us_summary(existing):
+    """미국 3대 지수 · 핵심 이슈(헤드라인) · 상승/하락 섹터를 담는다."""
+    old = existing if isinstance(existing, dict) else {}
+    indices = []
+    as_of = ''
+    for symbol, name in US_INDICES:
+        try:
+            price, pct, _traded_at, label = yahoo_quote(symbol)
+            indices.append({
+                'name': name,
+                'value': fmt_index(price),
+                'change_pct': None if pct is None else round(pct, 2),
+            })
+            if symbol == '^IXIC' and label:
+                as_of = label
+        except Exception as exc:                      # noqa: BLE001
+            print('  ✗ %-8s 조회 실패 — %s: %s' % (name, type(exc).__name__, exc), file=sys.stderr)
+    if not indices:
+        return None
+
+    try:
+        issues = us_news(3)
+    except Exception as exc:                          # noqa: BLE001
+        issues = []
+        print('  ✗ 뉴스 헤드라인 조회 실패 — %s: %s' % (type(exc).__name__, exc), file=sys.stderr)
+    up, down = us_sector_moves()
+
+    return {
+        'as_of': as_of or str(old.get('as_of') or ''),
+        'indices': indices,
+        'issues': issues or [str(x) for x in (old.get('issues') or []) if str(x).strip()],
+        'sectors_up': up or [str(x) for x in (old.get('sectors_up') or []) if str(x).strip()],
+        'sectors_down': down or [str(x) for x in (old.get('sectors_down') or []) if str(x).strip()],
+        'note': str(old.get('note') or ''),
+    }
+
+
+def read_watchlist(path):
+    """watchlist.txt — 한 줄에 종목명 하나, '#'은 주석."""
+    if not path or not os.path.exists(path):
+        return []
+    out = []
+    with open(path, encoding='utf-8') as fh:
+        for line in fh:
+            name = line.split('#')[0].strip()
+            if name and name not in out:
+                out.append(name)
+    return out
+
+
+def stock_quote(name):
+    """이름 → 현재가·등락률 (네이버 자동완성으로 코드를 찾는다)."""
+    data = http_json(NAVER_AC.format(q=urllib.parse.quote(name)))
+    items = (data or {}).get('items') or []
+    pick = None
+    for it in items:
+        if it.get('name') == name and it.get('nationCode') == 'KOR':
+            pick = it
+            break
+    if pick is None and items:
+        pick = items[0]
+    if not pick or not pick.get('code'):
+        raise ValueError('%s: 종목 코드를 찾지 못함' % name)
+    basic = http_json(NAVER_STOCK.format(code=urllib.parse.quote(str(pick['code']))))
+    price = basic.get('closePrice')
+    if price in (None, ''):
+        raise ValueError('%s: closePrice 없음' % name)
+    pct = to_float(basic.get('fluctuationsRatio'))
+    return pick.get('name') or name, {
+        'name': pick.get('name') or name,
+        'code': str(pick.get('code')),
+        'value': str(price).strip(),
+        'change_pct': pct,
+        'trend': trend_of(pct),
+        'as_of': as_of_label(basic.get('localTradedAt'), basic.get('marketStatus')),
+    }
+
+
+def watchlist_quotes(names, existing):
+    out = dict(existing) if isinstance(existing, dict) else {}
+    got = 0
+    for name in names:
+        try:
+            key, quote = stock_quote(name)
+            out[key] = quote
+            got += 1
+            print('  ✓ %-12s %s (%s)' % (key, quote['value'],
+                  '—' if quote.get('change_pct') is None else '%+.2f%%' % quote['change_pct']))
+        except Exception as exc:                      # noqa: BLE001
+            print('  ✗ %-12s 시세 조회 실패 — %s: %s' % (name, type(exc).__name__, exc), file=sys.stderr)
+    return out if (got or out) else None
+
+
+def load_existing(out_path):
+    try:
+        with open(out_path, encoding='utf-8') as fh:
+            return json.load(fh)
+    except Exception:                                 # noqa: BLE001
+        return {}
+
+
+def build(out_path, watch_names):
     now = datetime.datetime.now(KST)
+    existing = load_existing(out_path)
     doc = {
         'app': 'stock-journal-market',
-        'schema': 1,
-        'source': '네이버 금융(코스피·코스닥) · 야후 파이낸스(나스닥)',
+        'schema': 2,
+        'source': '네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수)',
         'generated_at': now.replace(microsecond=0).isoformat(),
         'generated_at_kst': now.strftime('%Y-%m-%d %H:%M'),
         'stamp': now.strftime('%m/%d %H:%M'),
@@ -173,25 +356,40 @@ def build(out_path):
     for key, fn in (
         ('kospi', lambda: naver_index('KOSPI', '코스피')),
         ('kosdaq', lambda: naver_index('KOSDAQ', '코스닥')),
+        ('futures', lambda: naver_index('FUT', '코스피 200 선물')),
         ('nasdaq', yahoo_nasdaq),
     ):
         try:
             doc[key] = fn()
             item = doc[key]
-            print('  ✓ %-6s %s (%s) %s' % (key, item['value'],
+            print('  ✓ %-7s %s (%s) %s' % (key, item['value'],
                   '—' if item.get('change_pct') is None else '%+.2f%%' % item['change_pct'],
                   item.get('as_of') or ''))
         except Exception as exc:                      # noqa: BLE001
             missing.append(key)
-            print('  ✗ %-6s 조회 실패 — %s: %s' % (key, type(exc).__name__, exc), file=sys.stderr)
+            print('  ✗ %-7s 조회 실패 — %s: %s' % (key, type(exc).__name__, exc), file=sys.stderr)
 
     if 'kospi' in missing and 'kosdaq' in missing:
-        # 국내 지수를 하나도 못 읽었으면 기존 파일을 지키고 실패로 끝낸다.
         if os.path.exists(out_path):
             print('코스피·코스닥을 모두 읽지 못했습니다 — 기존 %s 을 그대로 둡니다.' % out_path, file=sys.stderr)
             return None, missing
         print('코스피·코스닥을 모두 읽지 못했습니다 — 파일을 만들지 않습니다.', file=sys.stderr)
         return None, missing
+
+    us = us_summary(existing.get('us_summary'))
+    if us:
+        doc['us_summary'] = us
+        print('  ✓ 미국 지수 %d개 · 이슈 %d · 섹터 %d/%d' % (
+            len(us['indices']), len(us['issues']), len(us['sectors_up']), len(us['sectors_down'])))
+    else:
+        missing.append('us_summary')
+
+    if watch_names:
+        quotes = watchlist_quotes(watch_names, existing.get('watchlist_quotes'))
+        if quotes:
+            doc['watchlist_quotes'] = quotes
+    elif existing.get('watchlist_quotes'):
+        doc['watchlist_quotes'] = existing['watchlist_quotes']   # 이름 목록이 없으면 지난 시세 보존
 
     doc['missing'] = missing
     return doc, missing
@@ -216,15 +414,28 @@ def write_atomic(path, doc):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description='코스피·코스닥·나스닥 최신 지수 → market.json')
     here = os.path.dirname(os.path.abspath(__file__))
-    ap.add_argument('--out', default=os.path.join(os.path.dirname(here), 'market.json'),
+    root = os.path.dirname(here)
+    ap = argparse.ArgumentParser(description='코스피·코스닥·코스피200 선물·미국 지수 → market.json')
+    ap.add_argument('--out', default=os.path.join(root, 'market.json'),
                     help='저장 경로 (기본: 저장소 루트 market.json)')
+    ap.add_argument('--watchlist', default='',
+                    help='관심종목 이름을 쉼표로 (없으면 watchlist.txt 사용)')
+    ap.add_argument('--watchlist-file', default=os.path.join(root, 'watchlist.txt'),
+                    help='관심종목 이름 목록 파일 (기본: watchlist.txt)')
+    ap.add_argument('--no-watchlist', action='store_true', help='관심종목 시세는 건너뛴다')
     ap.add_argument('--dry-run', action='store_true', help='파일을 쓰지 않고 결과만 출력')
     args = ap.parse_args(argv)
 
+    names = []
+    if not args.no_watchlist:
+        if args.watchlist.strip():
+            names = [x.strip() for x in args.watchlist.split(',') if x.strip()]
+        else:
+            names = read_watchlist(args.watchlist_file)
+
     print('지수 조회 — %s' % datetime.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST'))
-    doc, missing = build(args.out)
+    doc, missing = build(args.out, names)
     if doc is None:
         return 2
 
@@ -236,7 +447,7 @@ def main(argv=None):
         print('저장 — %s' % args.out)
 
     if missing:
-        print('일부 지수를 읽지 못했습니다: %s' % ', '.join(missing), file=sys.stderr)
+        print('일부 항목을 읽지 못했습니다: %s' % ', '.join(missing), file=sys.stderr)
     return 0
 
 
