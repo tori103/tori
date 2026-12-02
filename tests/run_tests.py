@@ -1324,6 +1324,39 @@ def run():
         check('모아보기 닫기', p8.evaluate("() => document.querySelector('#monthlog').hidden"))
         c6.close()
 
+        # 게스트 모드에서도 같은 모아보기
+        cg2 = new_context(browser, mobile=True)
+        cg2.route('**/guest/data.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=json.dumps(GUEST_PAYLOAD, ensure_ascii=False)))
+        cg2.route('**/guest/images/**', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'image/png'}, body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+        g2 = cg2.new_page()
+        collect_errors(g2, errs)
+        g2.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(g2, '2027')
+        g2.wait_for_timeout(1200)
+        check('게스트 모드 상단 KPI도 누를 수 있다',
+              g2.evaluate("() => getComputedStyle(document.querySelector('#kpis [data-act=\"open-monthlog\"]')).cursor") == 'pointer')
+        g2.click('#kpis [data-act="open-monthlog"]')
+        g2.wait_for_timeout(600)
+        gm = g2.evaluate("""() => ({ open: !document.querySelector('#monthlog').hidden,
+            title: document.querySelector('#monthlog-title').textContent,
+            days: Array.from(document.querySelectorAll('#monthlog .ml-day')).map(e => e.dataset.date),
+            thumbs: document.querySelectorAll('#monthlog .ml-thumb').length,
+            src: (document.querySelector('#monthlog .ml-thumb img') || {}).src || '',
+            review: document.querySelector('#monthlog .ml-review') ? document.querySelector('#monthlog .ml-review').textContent : '' })""")
+        check('게스트 모드에서도 모아보기가 열린다', gm['open'] and '12월 매매일지' in gm['title'] and gm['days'] == ['2026-12-01'], gm)
+        check('게스트 모아보기 썸네일은 공개 이미지로 뜬다', gm['thumbs'] == 2 and '/guest/images/' in gm['src'], (gm['thumbs'], gm['src']))
+        check('게스트 모아보기에 복기 글이 보인다', '게스트 복기 내용' in gm['review'], gm['review'])
+        g2.screenshot(path=os.path.join(OUT, 'monthlog-guest-mobile.png'))
+        g2.click('#monthlog .ml-thumb')
+        g2.wait_for_timeout(500)
+        check('게스트 모아보기 썸네일 → 라이트박스', g2.is_visible('#viewer') and '12.01' in text(g2, '#viewer-title'), text(g2, '#viewer-title'))
+        g2.keyboard.press('Escape')
+        g2.wait_for_timeout(200)
+        g2.click('[data-act="monthlog-close"]')
+        cg2.close()
+
         # 모바일 390 × 844 — 말풍선이 잘리거나 겹치지 않는다
         c7 = new_context(browser, mobile=True)
         p9 = c7.new_page()
