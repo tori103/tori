@@ -4099,6 +4099,7 @@ function importJSON(file) {
       state.ui.month = monthOf(state.ui.date);
       save();
       renderAll();
+      initImageCache();          // 백업에 들어 있던 base64도 IndexedDB로 옮긴다
       toast('불러왔어요 · ' + dates.length + '일 기록');
     } catch (err) {
       console.warn(err);
