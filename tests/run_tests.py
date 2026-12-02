@@ -276,6 +276,53 @@ def run():
         pg.wait_for_timeout(200)
         check('ESC로 닫힘', not pg.is_visible('#viewer'))
 
+        # ---------------------------------------------------------------- 5b. 모바일 라이트박스 정렬
+        print('\n[5b] 모바일 라이트박스 — 세로형 차트 8장이 정중앙에 다 보인다')
+        cm = new_context(browser, mobile=True)
+        pm = cm.new_page()
+        collect_errors(pm, errs)
+        pm.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(pm)
+        pm.wait_for_timeout(600)
+        fresh(pm, '2026-12-02')
+        pm.click('#tab-journal')
+        pm.wait_for_timeout(300)
+        with pm.expect_file_chooser() as fc:
+            pm.click('#block-good [data-act="pick"]')
+        fc.value.set_files([os.path.join(ASSETS, 'chart-portrait.png')] * 8)
+        pm.wait_for_timeout(1600)
+        check('세로형 차트 8장이 Good-T에 올라간다',
+              pm.evaluate("() => document.querySelectorAll('#block-good .thumb').length") == 8)
+        pm.click('#block-good .thumb .t-open')
+        pm.wait_for_timeout(700)
+        geo = pm.evaluate("""() => {
+            const box = (s) => { const r = document.querySelector(s).getBoundingClientRect();
+                return {x: r.x, y: r.y, w: r.width, h: r.height}; };
+            const st = box('#viewer-stage'), im = box('#viewer-img');
+            return {stage: st, img: im,
+                gapL: im.x - st.x, gapR: (st.x + st.w) - (im.x + im.w),
+                gapT: im.y - st.y, gapB: (st.y + st.h) - (im.y + im.h),
+                count: document.querySelectorAll('#viewer-strip .vstrip-item').length,
+                docW: document.documentElement.scrollWidth, win: window.innerWidth};
+        }""")
+        check('라이트박스에 8장이 모두 잡힌다', geo['count'] == 8, geo['count'])
+        inside = (geo['img']['w'] <= geo['stage']['w'] + 0.5 and geo['img']['h'] <= geo['stage']['h'] + 0.5
+                  and geo['gapL'] >= -0.5 and geo['gapR'] >= -0.5 and geo['gapT'] >= -0.5 and geo['gapB'] >= -0.5)
+        check('이미지가 무대 밖으로 잘리지 않는다', inside,
+              'stage %s / img %s' % (geo['stage'], geo['img']))
+        check('이미지가 좌우 정중앙', abs(geo['gapL'] - geo['gapR']) <= 1.5,
+              'L %.1f / R %.1f' % (geo['gapL'], geo['gapR']))
+        check('이미지가 상하 정중앙', abs(geo['gapT'] - geo['gapB']) <= 1.5,
+              'T %.1f / B %.1f' % (geo['gapT'], geo['gapB']))
+        check('모바일에서 가로 스크롤이 생기지 않는다', geo['docW'] <= geo['win'] + 1, [geo['docW'], geo['win']])
+        pm.screenshot(path=os.path.join(OUT, 'mobile-viewer-8.png'))
+        pm.click('[data-act="viewer-next"]')
+        pm.wait_for_timeout(350)
+        check('모바일 라이트박스 화살표로 다음 이미지',
+              pm.evaluate("() => (document.querySelector('#viewer-strip .vstrip-item.on') || {}).getAttribute('aria-label')") == '2번째 이미지')
+        pm.keyboard.press('Escape')
+        cm.close()
+
         # ---------------------------------------------------------------- 6. 관심종목 · 시세
         print('\n[6] 관심종목 최대 10 · 시세')
         pg.click('#tab-scenario')

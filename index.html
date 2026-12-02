@@ -615,10 +615,17 @@ html[data-theme="light"] .jt-block.bad .jt-title .badge{color:#fff;background:va
 .ss-empty{padding:18px 12px;text-align:center;font-size:10.5px;line-height:1.8;color:var(--faint)}
 
 /* ============================================================ 오버레이 공통 */
-.overlay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(3,5,9,.80);
+.overlay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;
+  padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+  background:rgba(3,5,9,.80);
   backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1)}
 .overlay[hidden]{display:none}
-.viewer-card{width:min(1100px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;gap:10px}
+/* 크게 보기 카드는 화면 높이를 꽉 채운다 — 이미지 칸 높이가 확정되어야 어떤 브라우저에서도
+   이미지가 칸을 넘지 않고 정중앙에 들어간다. (dvh: 아이폰 사파리 주소창이 떠 있어도 실제 보이는 높이) */
+.viewer-card{width:min(1100px,100%);max-width:100%;min-width:0;
+  height:calc(100vh - 36px);height:calc(100dvh - 36px);
+  max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);
+  display:flex;flex-direction:column;gap:10px}
 .viewer-bar{display:flex;align-items:center;gap:10px;color:#e5edf8;flex:none}
 .viewer-title{font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:.01em}
 .viewer-title b{font-size:13px;font-weight:850;letter-spacing:-0.02em}
@@ -626,20 +633,30 @@ html[data-theme="light"] .jt-block.bad .jt-title .badge{color:#fff;background:va
 .viewer-close{margin-left:auto;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e5edf8;font-size:15px;transition:all .15s}
 .viewer-close:hover{background:rgba(255,90,110,.85);border-color:transparent}
-.viewer-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:18px;touch-action:pan-y;
+.viewer-stage{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;border-radius:18px;touch-action:pan-y;
   background:radial-gradient(70% 60% at 50% 40%, rgba(255,255,255,.04), transparent 70%)}
-.viewer-stage img{max-width:100%;max-height:calc(100vh - 220px);object-fit:contain;border-radius:12px;background:#05080d;
+/* 이미지는 무대 위에 절대 배치해 inset:0 + margin:auto 로 정중앙에 둔다.
+   붙박이 아닌 배치(플렉스·그리드 아이템)에서는 사파리가 이미지 고유 너비를 최소값으로 잡아
+   무대 밖으로 밀어내고 오른쪽이 잘리는 문제가 있어, 흐름에서 빼내는 쪽이 확실하다. */
+.viewer-stage img{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;display:block;
+  width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;
+  border-radius:12px;background:#05080d;
   border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 80px -50px #000;
-  transition:transform .22s ease,opacity .22s ease;user-select:none;-webkit-user-drag:none}
+  transition:transform .22s ease,opacity .22s ease;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .viewer-stage img.swipe-left{transform:translateX(-46px);opacity:.2}
 .viewer-stage img.swipe-right{transform:translateX(46px);opacity:.2}
-.stage-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:68px;border-radius:14px;display:grid;place-items:center;
+.stage-nav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:44px;height:68px;border-radius:14px;display:grid;place-items:center;
   background:rgba(8,12,18,.55);border:1px solid rgba(255,255,255,.14);color:#e5edf8;font-size:23px;line-height:1;
-  backdrop-filter:blur(8px);transition:all .16s}
+  backdrop-filter:blur(8px);transition:all .16s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .stage-nav:hover{background:rgba(255,90,90,.75);border-color:transparent;transform:translateY(-50%) scale(1.04)}
 .stage-nav.prev{left:8px}
 .stage-nav.next{right:8px}
 .viewer-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#94a3b8;font-size:10.5px;flex:none}
+/* 크게 보기 오버레이는 테마와 상관없이 어두운 배경 — 라이트 테마에서도 버튼·안내 글자가 보이게 */
+html[data-theme="light"] #viewer .btn{color:#e5edf8;border-color:rgba(255,255,255,.16);
+  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02))}
+html[data-theme="light"] #viewer .btn-danger{color:#ffb4bf;border-color:rgba(255,122,148,.34);background:rgba(255,90,110,.10)}
+html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
 .swipe-hint{margin-left:auto;font-size:10px;color:#64748b;letter-spacing:.03em}
 .viewer-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:none}
 .vstrip-item{flex:none;width:58px;height:40px;border-radius:9px;overflow:hidden;border:2px solid transparent;opacity:.5;transition:opacity .15s,border-color .15s}
@@ -771,6 +788,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 }
 @media (max-width:760px){
   body{font-size:14.5px}
+  .overlay{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .viewer-card{gap:8px}
   .shell{padding:13px 13px 54px}
   .topbar-inner{padding:10px 13px;gap:10px;flex-wrap:wrap}
   .brand-ring{width:38px;height:38px;border-radius:13px}
@@ -809,8 +828,12 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .wl-row .wl-quote{grid-row:1;grid-column:2}
   .wl-row .icon-btn{grid-row:1;grid-column:3}
   .wl-row input.memo{grid-column:1/-1;grid-row:2}
-  .stage-nav{width:34px;height:54px;font-size:18px}
-  .viewer-stage img{max-height:calc(100vh - 260px)}
+  /* 모바일: 화살표는 이미지 위에 살짝 얹히는 반투명 버튼 — 이미지 폭을 밀어내지 않는다 */
+  .stage-nav{width:30px;height:50px;font-size:16px;border-radius:11px;
+    background:rgba(8,12,18,.30);border-color:rgba(255,255,255,.10);opacity:.82}
+  .stage-nav.prev{left:4px}
+  .stage-nav.next{right:4px}
+  .viewer-stage img{border-radius:8px}
   .gallery-grid{grid-template-columns:repeat(2,1fr)}
   .tabs{padding:4px}
   .tabs::before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px)}
