@@ -1157,10 +1157,15 @@ def run():
                 return {x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom}; };
             const first = document.querySelector('.tori-bubble');
             const cs = first ? getComputedStyle(first) : null;
+            const hb = document.querySelector('.tori-bubble.is-header');
+            const tail = hb ? getComputedStyle(hb, '::after') : null;
             return {
                 lock: box('.tori-bubble.is-lock'), header: box('.tori-bubble.is-header'),
                 card: box('.lock-card'), field: box('.lock-field'), h1: box('.lock-card h1'),
-                topbar: box('.topbar'), actions: box('.top-actions'), brand: box('.brand'),
+                topbar: box('.topbar'), inner: box('.topbar-inner'), actions: box('.top-actions'),
+                brand: box('.brand'), avatar: box('.brand-left'), title: box('.brand-text'),
+                titleAlign: document.querySelector('.brand-text') ? getComputedStyle(document.querySelector('.brand-text')).textAlign : '',
+                tail: tail ? {br: tail.borderRightColor, bt: tail.borderTopColor} : null,
                 win: [innerWidth, innerHeight], scrollW: document.documentElement.scrollWidth,
                 textLock: (document.querySelector('.tori-bubble.is-lock') || {}).textContent,
                 textHeader: (document.querySelector('.tori-bubble.is-header') || {}).textContent,
@@ -1225,18 +1230,30 @@ def run():
         p8.wait_for_timeout(1200)
         st = p8.evaluate(BUBBLE)
         check('잠금 화면 말풍선 문구 “Hi~ 어서와, 난 토리야~❤️”', (st['textLock'] or '').strip() == LOCK_TEXT, st['textLock'])
-        check('잠금 말풍선은 5초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '5s', 'infinite'], st['anim'])
+        check('잠금 말풍선은 8초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '8s', 'infinite'], st['anim'])
         check('잠금 화면 토리도 말하는 프레임(tori-avatar-talk.jpg)을 겹칠 수 있다',
               bool(st['lockTalk']) and st['lockTalk']['src'].endswith('tori-avatar-talk.jpg')
               and st['lockTalk']['anim'] == 'toriTalk' and st['lockTalk']['nat'] > 0, st['lockTalk'])
-        check('화면에는 5초 중 약 3초만 보인다(투명도 키프레임)',
-              p8.evaluate("""() => {
-                  const rules = Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules || []));
-                  const k = rules.filter((r) => r.type === 7 && r.name === 'toriBubble')[0];
-                  if (!k) return false;
-                  const t = k.cssText;
-                  return t.indexOf('58%') > 0 && t.indexOf('68%') > 0;
-              }"""), 'toriBubble keyframes')
+        bub_anim = p8.evaluate("""() => {
+            const el = document.querySelector('.tori-bubble.is-lock');
+            const an = el.getAnimations().filter((a) => a.animationName === 'toriBubble')[0];
+            if (!an) return null;
+            an.pause();
+            const at = (t) => { an.currentTime = t; const cs = getComputedStyle(el);
+                return { op: Math.round(parseFloat(cs.opacity) * 100) / 100, clip: cs.clipPath }; };
+            const out = { dur: an.effect.getTiming().duration,
+                          a: at(120), b: at(600), c: at(3000), d: at(5000), e: at(5900), f: at(7400) };
+            an.play();
+            return out;
+        }""")
+        check('말풍선은 8초 한 주기 — 0.6초에 다 펼쳐져 약 4.8초 보이고 2초쯤 쉰다',
+              bub_anim and bub_anim['dur'] == 8000 and bub_anim['b']['op'] == 1 and bub_anim['c']['op'] == 1
+              and bub_anim['d']['op'] == 1 and bub_anim['f']['op'] == 0, bub_anim)
+        check('말풍선이 왼쪽에서 오른쪽으로 펼쳐진다(clip-path inset)',
+              bub_anim and 'inset' in (bub_anim['a']['clip'] or '') and bub_anim['a']['op'] < 1
+              and bub_anim['c']['clip'] == 'inset(-28px)', bub_anim and (bub_anim['a'], bub_anim['c']))
+        check('사라질 때는 부드럽게 페이드아웃(중간 투명도)',
+              bub_anim and 0 < bub_anim['e']['op'] < 1, bub_anim and bub_anim['e'])
         check('잠금 사진에도 둥실 모션(toriFloat)',
               'toriFloat' in (p8.evaluate("() => getComputedStyle(document.querySelector('.lock-logo')).animationName") or ''),)
         check('잠금 말풍선은 카드 안·비밀번호 입력창과 겹치지 않는다',
@@ -1285,10 +1302,23 @@ def run():
         check('1440 헤더 말풍선은 인사 대신 순환 문구로 시작한다',
               (hb['textHeader'] or '').strip() != LOCK_TEXT and (hb['textHeader'] or '').strip() != 'Hi, 난 토리야',
               hb['textHeader'])
-        check('1440 헤더 말풍선 — 제목·버튼과 겹치지 않고 헤더 안에 있다',
-              hb['header'] and hb['topbar'] and hb['actions'] and inside(hb['header'], hb['topbar'])
-              and hb['header']['x'] >= hb['brand']['right'] - 0.5 and hb['header']['right'] <= hb['actions']['x'] + 0.5,
-              (hb['header'], hb['brand'], hb['actions'], hb['topbar']))
+        check('1440 헤더 말풍선 — 토리 사진 바로 오른쪽(왼쪽 꼬리)에 붙어 있다',
+              hb['header'] and hb['avatar'] and inside(hb['header'], hb['topbar'])
+              and hb['header']['x'] >= hb['avatar']['right'] - 0.5 and hb['header']['x'] - hb['avatar']['right'] <= 20
+              and hb['tail'] and hb['tail']['br'] != 'rgba(0, 0, 0, 0)' and hb['tail']['bt'] == 'rgba(0, 0, 0, 0)',
+              (hb['header'], hb['avatar'], hb['tail']))
+        check('1440 제목·부제는 헤더 맨 우측 끝에 우측 정렬',
+              hb['title'] and hb['inner'] and hb['titleAlign'] == 'right'
+              and abs(hb['title']['right'] - (hb['inner']['right'] - 20)) <= 1.5
+              and hb['title']['x'] >= hb['header']['right'] + 40,
+              (hb['title'], hb['inner'], hb['titleAlign'], hb['header']))
+        check('1440 액션 버튼은 제목 아래 줄에서 같은 오른쪽 끝에 맞춰진다',
+              hb['actions'] and hb['title'] and inside(hb['actions'], hb['topbar'])
+              and hb['actions']['y'] >= hb['title']['bottom'] - 0.5
+              and abs(hb['actions']['right'] - hb['title']['right']) <= 1.5,
+              (hb['actions'], hb['title']))
+        check('1440 왼쪽 토리 사진이 커졌다(62px급)',
+              hb['avatar'] and 60 <= hb['avatar']['w'] <= 70, hb['avatar'])
 
         # 헤더 말풍선 — 주식 멘트 · 강아지 토리 일상 · 오늘 날씨 순환
         bub = p8.evaluate("""() => ({ pool: TT.bubble.pool(), stock: TT.bubble.stock, dog: TT.bubble.dog,
@@ -1331,9 +1361,9 @@ def run():
               cats.count('주식') >= 12 and cats.count('강아지') >= 8, (cats.count('주식'), cats.count('강아지')))
 
         t1 = p8.evaluate("() => TT.bubble.current()")
-        p8.wait_for_timeout(5400)
+        p8.wait_for_timeout(8400)
         t2 = p8.evaluate("() => TT.bubble.current()")
-        check('5초마다 다음 문구로 자동 교체된다(animationiteration)', t1 != t2, (t1, t2))
+        check('8초마다 다음 문구로 자동 교체된다(animationiteration)', t1 != t2, (t1, t2))
 
         # 가장 긴 문구도 1440에서 잘리지 않고 우측 버튼을 가리지 않는다
         wide = p8.evaluate("""() => {
@@ -1347,11 +1377,11 @@ def run():
                 if (!worst || row.right > worst.right) worst = row;
             });
             el.textContent = old;
-            const a = document.querySelector('.top-actions').getBoundingClientRect();
-            return { worst: worst, actionsX: Math.round(a.x), win: innerWidth };
+            const a = document.querySelector('.brand-text').getBoundingClientRect();
+            return { worst: worst, titleX: Math.round(a.x), win: innerWidth };
         }""")
-        check('1440에서 가장 긴 문구도 잘리지 않고 우측 버튼 앞에서 끝난다',
-              wide['worst'] and not wide['worst']['clip'] and wide['worst']['right'] <= wide['actionsX'] - 1
+        check('1440에서 가장 긴 문구도 잘리지 않고 우측 제목 앞에서 끝난다',
+              wide['worst'] and not wide['worst']['clip'] and wide['worst']['right'] <= wide['titleX'] - 1
               and wide['worst']['right'] <= wide['win'], wide)
 
         # 말하는 프레임 — 말풍선이 떠 있는 동안 입이 220~260ms 간격으로 움직인다
@@ -1376,8 +1406,8 @@ def run():
         rest = p8.evaluate("""() => new Promise((resolve) => {
             const t = document.querySelector('.brand-ring .tori-talk');
             const an = t.getAnimations()[0];
-            const phase = an.currentTime % 5000;
-            const wait = ((4700 - phase) + 5000) % 5000;
+            const phase = an.currentTime % 8000;
+            const wait = ((7300 - phase) + 8000) % 8000;
             setTimeout(() => resolve(getComputedStyle(t).opacity), wait + 50);
         })""")
         check('말풍선이 사라진 대기 시간에는 기본 사진으로 쉰다', rest == '0', rest)
@@ -1536,12 +1566,24 @@ def run():
         p9.wait_for_timeout(1400)
         mh = p9.evaluate(BUBBLE)
         p9.screenshot(path=os.path.join(OUT, 'motion-header-mobile.png'))
-        check('390 헤더 말풍선 — 제목·버튼과 겹치지 않고 화면 안에 있다',
-              mh['header'] and mh['topbar'] and inside(mh['header'], mh['topbar'])
-              and mh['header']['x'] >= mh['brand']['right'] - 0.5
+        check('390 헤더 말풍선 — 토리 사진 바로 오른쪽에 붙어 화면 안에 있다',
+              mh['header'] and mh['topbar'] and mh['avatar'] and inside(mh['header'], mh['topbar'])
+              and mh['header']['x'] >= mh['avatar']['right'] - 0.5
               and mh['header']['right'] <= mh['win'][0] + 0.5 and mh['scrollW'] <= mh['win'][0] + 1,
-              (mh['header'], mh['brand'], mh['win']))
-        check('390에서도 5초 주기 말풍선', mh['anim'] == ['toriBubble', '5s', 'infinite'], mh['anim'])
+              (mh['header'], mh['avatar'], mh['win']))
+        check('390 제목·부제는 말풍선 아래 줄에서 화면 맨 우측에 우측 정렬',
+              mh['title'] and mh['titleAlign'] == 'right'
+              and abs(mh['title']['right'] - (mh['win'][0] - 13)) <= 1.5
+              and mh['title']['y'] >= mh['header']['bottom'] - 0.5
+              and mh['title']['y'] >= mh['avatar']['bottom'],
+              (mh['title'], mh['titleAlign'], mh['header'], mh['avatar']))
+        check('390 액션 버튼은 제목 아래 줄에 있다',
+              mh['actions'] and inside(mh['actions'], mh['topbar'])
+              and mh['actions']['y'] >= mh['title']['bottom'] - 0.5,
+              (mh['actions'], mh['title']))
+        check('390에서도 8초 주기 말풍선', mh['anim'] == ['toriBubble', '8s', 'infinite'], mh['anim'])
+        check('390 왼쪽 토리 사진이 커졌다(52px급)',
+              mh['avatar'] and 50 <= mh['avatar']['w'] <= 60, mh['avatar'])
         check('390 헤더에서도 토리 입이 움직이는 프레임이 준비돼 있다',
               bool(mh['headTalk']) and mh['headTalk']['src'].endswith('tori-avatar-talk.jpg')
               and mh['headTalk']['anim'] == 'toriTalk', mh['headTalk'])
@@ -1591,9 +1633,9 @@ def run():
         check('reduced motion에서도 헤더 말풍선 문구는 보인다(움직임 없이)',
               rmh['vis'] == '1' and rmh['text'] and rmh['text'] != LOCK_TEXT and rmh['talk'] == '0', rmh)
         t_a = p10.evaluate("() => TT.bubble.current()")
-        p10.wait_for_timeout(5300)
+        p10.wait_for_timeout(8300)
         t_b = p10.evaluate("() => TT.bubble.current()")
-        check('reduced motion에서도 5초마다 문구는 바뀐다(타이머)', t_a != t_b, (t_a, t_b))
+        check('reduced motion에서도 8초마다 문구는 바뀐다(타이머)', t_a != t_b, (t_a, t_b))
         c8.close()
 
         # ---------------------------------------------------------------- 13. 미리보기 스크린샷
