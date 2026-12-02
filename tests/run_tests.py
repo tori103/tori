@@ -143,13 +143,27 @@ def run():
         pg.goto(harness.ORIGIN + '/index.html', wait_until='load')
         pg.wait_for_timeout(400)
         check('잠금 화면이 먼저 보인다', pg.is_visible('#lock-form') and not pg.is_visible('#app'))
+        lock_ui = pg.evaluate("""() => ({
+            logo: document.querySelector('.lock-logo').getBoundingClientRect().width,
+            sub: !!document.querySelector('.lock-sub'), note: !!document.querySelector('.lock-note'),
+            label: document.querySelector('.lock-keep span').textContent,
+            btn: document.querySelector('#lock-submit').innerText.trim(),
+            aria: document.querySelector('#lock-submit').getAttribute('aria-label') })""")
+        check('잠금 화면 로고가 100px', round(lock_ui['logo']) == 100, lock_ui['logo'])
+        check('잠금 화면 부제 “장전 시나리오 & 매매일지” 삭제', not lock_ui['sub'])
+        check('잠금 화면 하단 안내 문구 삭제', not lock_ui['note'])
+        check('“이 브라우저에서 24시간 유지” 라벨', '24시간' in lock_ui['label'], lock_ui['label'])
+        check('버튼에는 자물쇠만 · aria-label 유지', lock_ui['btn'] == '🔓' and lock_ui['aria'] == '잠금 해제', (lock_ui['btn'], lock_ui['aria']))
         pg.fill('#lock-input', '9999')
         pg.click('#lock-submit')
         pg.wait_for_timeout(400)
         check('틀린 비밀번호는 거부된다', '올바르지 않습니다' in text(pg, '#lock-msg'), text(pg, '#lock-msg'))
+        pg.check('#lock-keep')
         pg.fill('#lock-input', '1119')
         pg.click('#lock-submit')
         pg.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+        keep_h = pg.evaluate("() => Math.round((parseInt(localStorage.getItem('tori.stockjournal.lockuntil')||'0',10) - Date.now()) / 3600000)")
+        check('24시간 유지 — 만료 시각이 24시간 뒤', keep_h == 24, keep_h)
         pg.wait_for_timeout(900)
         check('1119 → 관리자 모드로 열린다', pg.evaluate("() => document.documentElement.getAttribute('data-mode')") == 'admin')
         check('관리자 화면에 게스트 배지가 없다', pg.evaluate("() => document.querySelector('#mode-badge').hidden"))

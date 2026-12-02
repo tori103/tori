@@ -151,14 +151,13 @@ html:not([data-locked]) .lock-screen{display:none}
   background:radial-gradient(closest-side, rgba(255,90,90,.30), transparent 72%);filter:blur(18px)}
 .lock-card.shake{animation:shake .42s}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
-.lock-logo{position:relative;width:74px;height:74px;margin:0 auto 16px;border-radius:26px;padding:3px;
+.lock-logo{position:relative;width:100px;height:100px;margin:0 auto 18px;border-radius:32px;padding:4px;
   background:conic-gradient(from 200deg, #ff4d4d, #ff6ea9, #ff9a4d, #ff4d4d);
   box-shadow:0 0 0 6px rgba(255,90,90,.10), 0 20px 40px -20px rgba(255,77,77,.8);
   animation:ringShift 9s linear infinite}
 @keyframes ringShift{to{filter:hue-rotate(24deg)}}
-.lock-logo img{width:100%;height:100%;object-fit:cover;border-radius:22px}
+.lock-logo img{width:100%;height:100%;object-fit:cover;border-radius:28px}
 .lock-card h1{font-size:20px;letter-spacing:-0.04em;font-weight:850}
-.lock-sub{margin-top:4px;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
 .lock-form{margin-top:22px}
 .lock-field{position:relative;display:flex;align-items:center}
 .lock-field input{width:100%;height:50px;padding:0 46px 0 16px;border-radius:14px;border:1px solid var(--line);
@@ -177,8 +176,7 @@ html:not([data-locked]) .lock-screen{display:none}
 .lock-btn:hover{filter:brightness(1.05)}
 .lock-btn:active{transform:translateY(1px)}
 .lock-btn:disabled{opacity:.6}
-.lock-note{margin-top:16px;font-size:10.5px;line-height:1.65;color:var(--faint)}
-.lock-note b{color:var(--muted)}
+.lock-btn .lock-ico{font-size:23px;line-height:1}
 
 /* ============================================================ 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:11px;
@@ -849,18 +847,16 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 <!-- ================= 잠금 화면 ================= -->
 <div class="lock-screen" id="lock-screen">
   <form class="lock-card" id="lock-form" autocomplete="off" novalidate>
-    <div class="lock-logo"><img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="64" height="64"></div>
+    <div class="lock-logo"><img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="100" height="100"></div>
     <h1>Tori Trade Setup &amp; Log</h1>
-    <p class="lock-sub">장전 시나리오 &amp; 매매일지</p>
     <div class="lock-form">
       <div class="lock-field" id="lock-field">
         <input type="password" id="lock-input" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="비밀번호" aria-label="비밀번호" maxlength="32">
         <button type="button" class="lock-eye" id="lock-eye" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">👁</button>
       </div>
       <div class="lock-msg" id="lock-msg" role="alert" aria-live="assertive"></div>
-      <label class="lock-keep" for="lock-keep"><input type="checkbox" id="lock-keep"><span>이 브라우저에서 12시간 유지</span></label>
-      <button type="submit" class="lock-btn" id="lock-submit"><span aria-hidden="true">🔓</span>잠금 해제</button>
-      <p class="lock-note">관리자 비밀번호는 쓰기·수정, 게스트 비밀번호는 <b>읽기 전용</b>으로 열립니다.</p>
+      <label class="lock-keep" for="lock-keep"><input type="checkbox" id="lock-keep"><span>이 브라우저에서 24시간 유지</span></label>
+      <button type="submit" class="lock-btn" id="lock-submit" aria-label="잠금 해제"><span class="lock-ico" aria-hidden="true">🔓</span></button>
     </div>
   </form>
 </div>
@@ -3999,7 +3995,7 @@ async function publishGuest() {
 /* ============================================================
    17. 잠금 · 모드 (관리자 / 게스트)
    ============================================================ */
-const KEEP_MS = 12 * 60 * 60 * 1000;
+const KEEP_MS = 24 * 60 * 60 * 1000;
 let lockBusy = false;
 let errTimer = 0;
 
