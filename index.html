@@ -181,49 +181,55 @@ html:not([data-locked]) .lock-screen{display:none}
 }
 .lock-logo img{width:100%;height:100%;object-fit:cover;border-radius:28px}
 
-/* 토리 말풍선 — 5초마다 뿅 나타났다 스르륵 사라진다 */
+/* 토리 말풍선 — 8초마다 토리 입(왼쪽)에서 오른쪽으로 펼쳐졌다가 스르륵 사라진다 */
 @keyframes toriBubble{
-  0%{opacity:0;transform:translateY(5px) scale(.84)}
-  8%{opacity:1;transform:translateY(0) scale(1.05)}
-  13%{transform:translateY(-1px) scale(1)}
-  58%{opacity:1;transform:translateY(-3px) scale(1)}
-  68%{opacity:0;transform:translateY(-7px) scale(.97)}
-  100%{opacity:0;transform:translateY(-7px) scale(.97)}
+  0%{opacity:0;clip-path:inset(-28px 100% -28px -28px);transform:translateX(-4px)}
+  1.4%{opacity:.55}
+  6.9%{opacity:1;clip-path:inset(-28px -28px -28px -28px);transform:translateX(0)}
+  66.9%{opacity:1;clip-path:inset(-28px -28px -28px -28px);transform:translateX(0)}
+  77.5%{opacity:0;clip-path:inset(-28px -28px -28px -28px);transform:translateX(2px)}
+  100%{opacity:0;clip-path:inset(-28px 100% -28px -28px);transform:translateX(-4px)}
 }
 .tori-bubble{position:absolute;z-index:6;pointer-events:none;white-space:nowrap;display:inline-block;
   padding:4px 9px 5px;border-radius:11px;
-  max-width:min(320px, calc(100vw - 205px));overflow:hidden;text-overflow:ellipsis;
+  max-width:min(320px, calc(100vw - 205px));overflow:visible;
   font-size:10.5px;font-weight:850;letter-spacing:-0.01em;line-height:1.3;color:#341318;
   background:linear-gradient(180deg,#fffdf8,#ffe9dc);
   box-shadow:0 10px 22px -12px rgba(255,77,77,.95), 0 0 0 1px rgba(255,255,255,.5), 0 0 20px rgba(255,120,90,.35);
-  opacity:0;will-change:transform,opacity;
-  animation:toriBubble 5s cubic-bezier(.22,.9,.3,1) infinite}
-.tori-bubble.is-lock{left:calc(50% + 54px);top:34px}
-.tori-bubble.is-lock::after{content:"";position:absolute;left:9px;bottom:-5px;width:0;height:0;
-  border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #ffe9dc}
+  opacity:0;will-change:transform,opacity,clip-path;
+  animation:toriBubble 8s cubic-bezier(.22,.9,.3,1) infinite}
+/* 꼬리는 말풍선 밖으로 나가야 해서 overflow 는 열어 두고, 긴 글자만 안쪽에서 자른다 */
+.tori-bubble .tb-txt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tori-bubble.is-lock{left:calc(50% + 52px);top:96px;max-width:min(320px, calc(50% - 52px))}
+.tori-bubble.is-lock::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
+  border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #ffe9dc}
 html[data-theme="light"] .lock-bg-arrows .arr{color:rgba(228,62,62,.6);text-shadow:0 0 10px rgba(255,90,90,.35)}
 html[data-theme="light"] .tori-bubble{background:linear-gradient(180deg,#fffdfb,#ffe8da);color:#7a1a1f;
   box-shadow:0 8px 18px -10px rgba(226,60,60,.55), 0 0 0 1px rgba(230,86,86,.32)}
 html[data-theme="light"] .tori-bubble.is-header::after{border-right-color:#fff2e7}
-html[data-theme="light"] .tori-bubble.is-lock::after{border-top-color:#ffe8da}
-/* 토리 입 뻐끔 — 말풍선이 떠 있는 동안(5초 중 8~52%) 기본 사진 위에 말하는 프레임을 겹친다 */
+html[data-theme="light"] .tori-bubble.is-lock::after{border-right-color:#ffe8da}
+/* 토리 입 뻐끔 — 말풍선이 떠 있는 동안(8초 중 7.5~64%) 기본 사진 위에 말하는 프레임을 겹친다 */
 .tori-talk{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
   border-radius:28px;opacity:0;pointer-events:none;
-  animation:toriTalk 5s steps(1,end) infinite}
+  animation:toriTalk 8s steps(1,end) infinite}
 .lock-logo .tori-talk{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}   /* 테두리 링(패딩 4px)은 가리지 않고 사진 위에만 */
-.brand-ring .tori-talk{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:13px}
+.brand-ring .tori-talk{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:19px}
 @keyframes toriTalk{
   0%,7%{opacity:0}
-  8%,12%{opacity:1}
-  13%,17%{opacity:0}
-  18%,22%{opacity:1}
-  23%,27%{opacity:0}
-  28%,32%{opacity:1}
-  33%,37%{opacity:0}
-  38%,42%{opacity:1}
-  43%,47%{opacity:0}
-  48%,52%{opacity:1}
-  53%,100%{opacity:0}
+  7.5%,11%{opacity:1}
+  11.5%,15%{opacity:0}
+  15.5%,19%{opacity:1}
+  19.5%,23%{opacity:0}
+  23.5%,27.5%{opacity:1}
+  28%,32%{opacity:0}
+  32.5%,36.5%{opacity:1}
+  37%,41%{opacity:0}
+  41.5%,45.5%{opacity:1}
+  46%,50%{opacity:0}
+  50.5%,54.5%{opacity:1}
+  55%,59%{opacity:0}
+  59.5%,63.5%{opacity:1}
+  64%,100%{opacity:0}
 }
 /* 직접 올린 내 사진을 쓰는 동안에는 말하는 프레임을 보여 주지 않는다 */
 html.has-custom-avatar .tori-talk{display:none}
@@ -289,21 +295,26 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 @keyframes auroraDrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes emberBreath{0%,100%{opacity:.42;filter:blur(28px) saturate(1)}50%{opacity:.60;filter:blur(30px) saturate(1.35) brightness(1.10)}}
 @media (prefers-reduced-motion:reduce){.topbar::before,.lock-logo{animation:none}}
-.topbar-inner{position:relative;max-width:1240px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:14px}
-.brand{position:relative;display:flex;align-items:center;gap:12px;text-align:left;min-width:0}
-.brand-ring{position:relative;width:44px;height:44px;flex:none;border-radius:15px;padding:2px;
+.topbar-inner{position:relative;max-width:1240px;margin:0 auto;padding:12px 20px 11px;display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;row-gap:7px}
+/* 왼쪽 — 커진 토리 사진 + 입에서 나오는 말꼬리 풍선 */
+.brand-left{position:relative;display:flex;align-items:center;flex:none}
+.brand{position:relative;display:flex;align-items:center;text-align:left;flex:none}
+.brand-ring{position:relative;width:62px;height:62px;flex:none;border-radius:21px;padding:2px;
   background:conic-gradient(from 200deg,#ff4d4d,#ff6ea9,#ff9a4d,#ff4d4d);
   box-shadow:0 0 0 4px rgba(255,90,90,.10), 0 14px 28px -18px rgba(255,77,77,.9);
   transform-origin:50% 86%;animation:toriFloat 3.8s ease-in-out infinite}
-.tori-bubble.is-header{left:calc(100% + 13px);top:50%;margin-top:-11px}
+.tori-bubble.is-header{left:calc(100% + 11px);top:50%;margin-top:3px}
 .tori-bubble.is-header::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #fff4ea}
-.brand-ring img{width:100%;height:100%;object-fit:cover;border-radius:13px}
-.brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.18}
-.brand-text b{font-size:17px;letter-spacing:-0.045em;font-weight:850;white-space:nowrap}
-.brand-text small{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;margin-top:3px}
+.brand-ring img{width:100%;height:100%;object-fit:cover;border-radius:19px}
+/* 오른쪽 끝 — 제목·부제는 헤더 맨 우측에 우측 정렬 */
+.brand-text{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0;line-height:1.18;
+  margin-left:auto;padding-left:16px}
+.brand-text b{font-size:18px;letter-spacing:-0.045em;font-weight:850;white-space:nowrap}
+.brand-text small{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:10.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;margin-top:3px}
 .brand-text small::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gain);box-shadow:0 0 0 3px rgba(62,224,161,.15)}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+/* 액션 버튼은 다음 줄 우측 정렬 */
+.top-actions{margin-left:auto;flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap}
 .sync-badge{display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 12px;border-radius:999px;
   border:1px solid var(--line);font-size:11.5px;font-weight:750;background:rgba(255,255,255,.03);color:var(--muted);white-space:nowrap;transition:all .16s}
 .sync-badge:hover{border-color:rgba(255,255,255,.18)}
@@ -908,9 +919,9 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 .guest-empty b{color:var(--text)}
 
 /**
- * (덧붙임) 761~1000px는 상단 버튼이 한 줄에 남아 제목과 버튼 사이 틈이 말풍선보다 좁다 — 겹치지 않게 숨긴다.
+ * (덧붙임) 헤더는 [토리 사진 + 말풍선] 좌측 · [제목] 우측 끝 · [버튼] 다음 줄이라
+ * 761~1000px에서도 말풍선이 제목을 가리지 않는다 — 숨기지 않고 그대로 보여 준다.
  */
-@media (min-width:761px) and (max-width:1000px){.tori-bubble.is-header{display:none}}
 
 /* ============================================================ 반응형 */
 @media (max-width:1080px){
@@ -921,19 +932,23 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 @media (max-width:760px){
   body{font-size:14.5px}
   .overlay{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+  .lock-screen{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
   .viewer-card{gap:8px;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
   .gallery-card,.sheet{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
   .shell{padding:13px 13px 54px}
-  .topbar-inner{padding:10px 13px;gap:10px;flex-wrap:wrap}
-  .brand-ring{width:38px;height:38px;border-radius:13px}
+  .topbar-inner{padding:9px 13px 8px;column-gap:10px;row-gap:6px;flex-wrap:wrap}
+  .brand-ring{width:52px;height:52px;border-radius:18px}
+  .brand-ring img{border-radius:16px}
+  .brand-ring .tori-talk{border-radius:16px}
   .tori-bubble{font-size:9.5px;padding:3px 8px 4px;border-radius:10px}
-  .tori-bubble.is-header{left:calc(100% + 10px);margin-top:-10px}
-  .tori-bubble.is-lock{left:calc(50% + 52px);top:30px}
+  .tori-bubble.is-header{left:calc(100% + 9px);margin-top:2px}
+  .tori-bubble.is-lock{left:calc(50% + 54px);top:90px;max-width:min(320px, calc(50% - 54px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
-  .brand-text b{font-size:14.5px}
-  .brand-text small{font-size:9.5px}
-  .top-actions{gap:4px;width:100%;justify-content:space-between}
+  .brand-text{flex:1 0 100%;padding-left:0;margin-top:1px}
+  .brand-text b{font-size:15px}
+  .brand-text small{font-size:9.5px;margin-top:2px}
+  .top-actions{gap:4px;width:100%;flex:1 0 100%;justify-content:space-between}
   .top-actions .lbl{display:none}
   .sync-badge .sy-txt{display:none}
   .sync-badge{padding:0 8px}
@@ -1014,7 +1029,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   </div>
   <form class="lock-card" id="lock-form" autocomplete="off" novalidate>
     <div class="lock-logo"><img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="100" height="100"><img class="tori-talk" src="tori-avatar-talk.jpg" alt="" aria-hidden="true" width="100" height="100"></div>
-    <span class="tori-bubble is-lock" aria-hidden="true">Hi~ 어서와, 난 토리야~❤️</span>
+    <span class="tori-bubble is-lock" aria-hidden="true"><span class="tb-txt">Hi~ 어서와, 난 토리야~❤️</span></span>
     <h1>Tori Trade Setup &amp; Log</h1>
     <div class="lock-form">
       <div class="lock-field" id="lock-field">
@@ -1032,13 +1047,15 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 <div class="app" id="app">
   <header class="topbar">
     <div class="topbar-inner">
-      <button type="button" class="brand" id="brand-avatar" data-act="avatar-pick" title="로고 사진 바꾸기" aria-label="로고 사진 바꾸기">
-        <span class="brand-ring"><img id="brand-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="42" height="42"><img class="tori-talk" src="tori-avatar-talk.jpg" alt="" aria-hidden="true" width="42" height="42"></span>
-        <span class="tori-bubble is-header" aria-hidden="true">Hi, 난 토리야</span>
-        <span class="brand-text"><b>Tori Trade Setup &amp; Log</b><small>장전 시나리오 &amp; 매매일지</small></span>
-      </button>
-      <span class="mode-badge" id="mode-badge" hidden>👁️ 게스트 보기 모드</span>
+      <div class="brand-left">
+        <button type="button" class="brand" id="brand-avatar" data-act="avatar-pick" title="로고 사진 바꾸기" aria-label="로고 사진 바꾸기">
+          <span class="brand-ring"><img id="brand-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="58" height="58"><img class="tori-talk" src="tori-avatar-talk.jpg" alt="" aria-hidden="true" width="58" height="58"></span>
+        </button>
+        <span class="tori-bubble is-header" aria-hidden="true"><span class="tb-txt">Hi, 난 토리야</span></span>
+      </div>
+      <span class="brand-text"><b>Tori Trade Setup &amp; Log</b><small>장전 시나리오 &amp; 매매일지</small></span>
       <div class="top-actions">
+        <span class="mode-badge" id="mode-badge" hidden>👁️ 게스트 보기 모드</span>
         <button type="button" class="sync-badge is-off" id="sync-badge" title="GitHub 동기화 상태 · 누르면 지금 동기화">
           <span class="sy" aria-hidden="true">💾</span><span class="sy-txt">로컬 전용</span>
         </button>
@@ -2926,11 +2943,12 @@ function toriHeaderNext() {
   /* 같은 문구가 연속으로 두 번 나오지 않게 한 칸 미룬다 */
   if (line === toriLastLine && toriDeck.length) { toriDeck.push(line); line = toriDeck.shift(); }
   toriLastLine = line;
-  el.textContent = line;
+  const txt = el.querySelector('.tb-txt');
+  if (txt) txt.textContent = line; else el.textContent = line;
   return line;
 }
 
-/* 로그인 뒤 첫 문구로 시작하고, CSS 말풍선 애니메이션 1사이클이 끝날 때마다 다음 문구로 */
+/* 로그인 뒤 첫 문구로 시작하고, CSS 말풍선 애니메이션(8초) 1사이클이 끝날 때마다 다음 문구로 */
 function startToriBubble() {
   const el = toriHeaderEl();
   if (!el || el.dataset.toriOn) return;
@@ -2939,7 +2957,7 @@ function startToriBubble() {
   toriHeaderNext();
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     clearInterval(toriHeaderTimer);
-    toriHeaderTimer = setInterval(toriHeaderNext, 5000);
+    toriHeaderTimer = setInterval(toriHeaderNext, 8000);
   }
 }
 
