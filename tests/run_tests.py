@@ -156,7 +156,7 @@ def run():
         check('설정·게스트 발행 버튼이 보인다', pg.is_visible('#btn-settings') and pg.is_visible('#btn-publish'))
         check('부제가 “장전 시나리오 & 매매일지”', '장전 시나리오 & 매매일지' in pg.inner_text('.brand-text'))
         anim = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('.topbar'), '::before'); return [s.animationName, s.animationDuration, s.backgroundImage.slice(0, 60)]; }")
-        check('상단 그라데이션 애니메이션 적용', anim[0] == 'ttAurora' and anim[1] != '0s' and 'gradient' in anim[2], anim)
+        check('상단 그라데이션 애니메이션 적용', 'aurora' in anim[0].lower() and anim[1] != '0s' and 'gradient' in anim[2], anim)
 
         # ---------------------------------------------------------------- 2. 구조(요구사항 삭제/추가)
         print('\n[2] 화면 구조')
@@ -182,6 +182,16 @@ def run():
         check('종가배팅 섹션 삭제됨', '종가배팅' not in jnl)
         check('“실현손익 합계” 대신 “매매일지”', '매매일지' in jnl and '실현손익' not in jnl)
         check('Good-T / Bad-T 두 단', 'Good-T' in jnl and 'Bad-T' in jnl)
+        # 미분류 이미지 옮기기
+        pg.evaluate("""() => { const e = TT.entryOf(TT.state.ui.date);
+            e.journal.legacy.push({id: 'lg1', name: '이전 차트', src: 'data:image/png;base64,iVBORw0KGgo='});
+            e.updatedAt = Date.now(); TT.renderAll(); }""")
+        pg.wait_for_timeout(250)
+        if pg.query_selector('#panel .t-move .lg-btn.good'):
+            pg.evaluate("() => document.querySelector('#panel .t-move .lg-btn.good').click()")
+            pg.wait_for_timeout(300)
+        moved = pg.evaluate("() => [TT.entryOf(TT.state.ui.date).journal.legacy.length, TT.entryOf(TT.state.ui.date).journal.good.length]")
+        check('미분류 이미지를 Good-T로 옮긴다', moved[0] == 0 and moved[1] == 1, moved)
         check('금일 매매복기 단일 칸', '금일 매매복기' in jnl and '마감 시장뷰' not in jnl and '일부 이탈' not in jnl)
         check('공부방 메모 유지', '공부방 메모' in jnl)
         right = pg.inner_text('.col-side')
@@ -190,6 +200,9 @@ def run():
 
         # ---------------------------------------------------------------- 3. 이미지 · 승률
         print('\n[3] Good-T / Bad-T 이미지와 승률')
+        fresh(pg)
+        pg.click('#tab-journal')
+        pg.wait_for_timeout(200)
         add_image(pg, '#block-good [data-act="pick"]')
         pg.wait_for_timeout(700)
         add_image(pg, '#block-good [data-act="pick"]')
