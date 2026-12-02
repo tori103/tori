@@ -375,6 +375,39 @@ def run():
         check('v3 파일로 다시 올린다', bool(pushed) and '2026-12-01' in pushed.get('entries', {}))
         cm.close()
 
+        # ---------------------------------------------------------------- 10b. 빈 칸이 원격 기록을 덮지 않는다
+        print('\n[10b] 동기화 중 빈 칸 보호')
+        f3 = FakeGitHub()
+        f3.store('tori103/stock-journal--data', 'journal/v3/index.json', json.dumps({'app': 'tori-trade-setup-log', 'schema': 3,
+                 'months': ['2026-12'], 'settingsUpdatedAt': None, 'settings': {}}))
+        f3.store('tori103/stock-journal--data', 'journal/v3/2026-12.json', json.dumps({'app': 'tori-trade-setup-log', 'schema': 3, 'month': '2026-12',
+                 'entries': {'2026-12-02': {'updatedAt': 1000, 'scenario': {'memo': '원격 시나리오', 'rules': []},
+                                            'journal': {'good': [{'id': 'g9', 'name': '원격 차트', 'remote': 'images/2026-12-02/g9.jpg'}],
+                                                        'bad': [], 'legacy': [], 'review': '원격 복기', 'study': ''}}},
+                 'deleted': {}, 'gallery': {'best': [], 'worst': []}}))
+        c3 = new_context(browser, gh=True)
+        f3.route(c3)
+        p5 = c3.new_page()
+        collect_errors(p5, errs)
+        p5.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p5)
+        p5.wait_for_timeout(2500)
+        base = p5.evaluate("() => (TT.state.entries['2026-12-02'] || {}).journal ? TT.state.entries['2026-12-02'].journal.good.length : -1")
+        check('원격 기록을 먼저 받아온다', base == 1, base)
+        # 동기화 전에 지수만 채워진 빈 칸을 만들어 저장(경합 상황 재현)
+        p5.evaluate("""() => { const e = TT.entryOf('2026-12-02'); e.journal = {good: [], bad: [], legacy: [], review: '', study: ''};
+            e.scenario.memo = ''; e.scenario.watchlist = []; e.scenario.rules = []; e.scenario.us = {note:'', issues:[], up:[], down:[], indices:[], edited:false, asOf:''};
+            e.scenario.kospi = {value: '5,348.86', pct: 1.22, trend: 'up', asOf: '12/02', status: 'CLOSE'};
+            e.updatedAt = Date.now(); TT.save(); }""")
+        p5.click('#sync-badge')
+        p5.wait_for_timeout(3000)
+        after = p5.evaluate("() => TT.state.entries['2026-12-02'].journal.good.length")
+        check('빈 칸이 원격 차트를 지우지 않는다', after == 1, after)
+        remote = f3.read_json('tori103/stock-journal--data', 'journal/v3/2026-12.json')
+        keep = len(((remote or {}).get('entries', {}).get('2026-12-02', {}).get('journal', {}) or {}).get('good', []))
+        check('원격 파일에도 차트가 남아 있다', keep == 1, keep)
+        c3.close()
+
         # ---------------------------------------------------------------- 11. 게스트 발행
         print('\n[11] 게스트 발행')
         fake2 = FakeGitHub()

@@ -1083,6 +1083,7 @@ const state = {
   deleted: {},
   gallery: {},   // 'YYYY-MM' → { best:[item], worst:[item] }
   ui: { date: '', month: '', tab: 'scenario', viewer: null, gal: null, usEdit: false, studyQuery: '', pendingKind: null },
+  v2Checked: false,
   pub: { publishedAt: '', count: 0 }
 };
 
@@ -1291,6 +1292,23 @@ function hasJournal(j) {
     String(j.review || '').trim() || String(j.study || '').trim());
 }
 function hasContent(e) { return !!e && (hasScenario(e.scenario) || hasJournal(e.journal)); }
+
+/* 사람이 쓴 내용이 있는가 — 지수 숫자만 채워진 칸은 '기록'으로 치지 않는다.
+   (동기화 중 빈 칸이 원격 기록을 덮어쓰지 않게 하는 기준) */
+function hasAuthored(e) {
+  if (!e) return false;
+  const s = e.scenario || {};
+  const j = e.journal || {};
+  return !!(
+    String(s.memo || '').trim() ||
+    (s.watchlist || []).some(function (w) { return String(w.name || '').trim(); }) ||
+    (s.rules || []).some(function (r) { return r && r.done; }) ||
+    (s.us && s.us.edited && (String(s.us.note || '').trim() || (s.us.issues || []).length || (s.us.up || []).length || (s.us.down || []).length)) ||
+    (s.watchImages || []).length ||
+    (j.good || []).length || (j.bad || []).length || (j.legacy || []).length ||
+    String(j.review || '').trim() || String(j.study || '').trim()
+  );
+}
 
 /* ============================================================
    2. 저장 · 동기화 설정
@@ -1666,10 +1684,12 @@ function refreshCloudUi() {
 
 function takeRemoteEntry(ds, rem) {
   if (rem.demo) return false;
+  if (!hasAuthored(rem)) return false;            // 빈 원격 기록은 가져오지 않는다
   const del = state.deleted[ds] || 0;
   if (del && del > (Number(rem.updatedAt) || 0)) return false;
   const loc = state.entries[ds];
   if (!loc) { state.entries[ds] = rem; return true; }
+  if (!hasAuthored(loc)) { state.entries[ds] = rem; return true; }   // 지수만 있는 빈 칸은 원격 기록으로 채운다
   if ((Number(rem.updatedAt) || 0) > (Number(loc.updatedAt) || 0)) { state.entries[ds] = rem; return true; }
   return false;
 }
@@ -1730,7 +1750,7 @@ async function pullLegacyV2() {
     Object.keys(ents).forEach(function (ds) {
       if (!isDate(ds) || state.deleted[ds]) return;
       const existing = state.entries[ds];
-      if (existing && !existing.demo) return;      // 이미 내 기록이 있으면 그대로
+      if (existing && hasAuthored(existing)) return;    // 이미 내 기록이 있으면 그대로
       const conv = migrateOldEntry(ents[ds]);
       if (!hasContent(conv)) return;
       conv.updatedAt = Date.now();      // 새 구조를 한 번 올려 두기 위해
@@ -1777,8 +1797,9 @@ async function pullRemote() {
       changed = true;
     }
   }
-  if (!meta) {
-    /* 처음 새 구조로 넘어올 때: 예전 journal/ 기록을 한 번만 옮겨온다 */
+  if (!state.v2Checked) {
+    /* 예전 journal/ 기록 보충 — 새 구조에 없는 날짜(또는 빈 칸)만 옮겨온다. 페이지마다 한 번. */
+    state.v2Checked = true;
     try { if (await pullLegacyV2()) changed = true; } catch (e) { console.warn('[ttsl] 예전 기록 옮기기 실패', e); }
   }
   return changed;
