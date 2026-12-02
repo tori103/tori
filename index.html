@@ -210,8 +210,8 @@ kbd{font-family:var(--mono);font-size:9px;padding:0 4px;border-radius:4px;border
   animation:auroraDrift 9s ease-in-out infinite, emberBreath 3s ease-in-out infinite}
 .topbar::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg, rgba(6,8,12,.06) 0%, rgba(6,8,12,.55) 58%, var(--header-bg) 100%)}
-html[data-theme="light"] .topbar::before{opacity:.34}
-html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.72) 58%, var(--header-bg) 100%)}
+html[data-theme="light"] .topbar::before{opacity:.22;filter:blur(34px) saturate(.9)}
+html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.82) 58%, var(--header-bg) 100%)}
 @keyframes auroraDrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes emberBreath{0%,100%{opacity:.42;filter:blur(28px) saturate(1)}50%{opacity:.60;filter:blur(30px) saturate(1.35) brightness(1.10)}}
 @media (prefers-reduced-motion:reduce){.topbar::before,.lock-logo{animation:none}}
@@ -314,6 +314,7 @@ html[data-theme="light"] .btn-pick.worst b{color:#a41330}
 .kpi-bar{margin-top:11px;height:5px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;gap:2px}
 .kpi-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#ff7a4d);transition:width .4s ease}
 .kpi-bar.up>span{background:linear-gradient(90deg,var(--gain-2),var(--gain))}
+.kpi-bar.down>span{background:linear-gradient(90deg,var(--loss-2),var(--loss))}
 .kpi-bar.split{background:transparent;gap:3px}
 .kpi-bar.split>span{background:linear-gradient(90deg,var(--gain-2),var(--gain))}
 .kpi-bar.split>span.b{background:linear-gradient(90deg,var(--loss-2),var(--loss))}
@@ -2371,7 +2372,7 @@ function renderKPIs() {
     '  <div class="kpi-top"><span class="kpi-label">승률</span><span class="kpi-tag">' + (g.total ? 'Good-T ÷ (Good-T + Bad-T)' : '기록 없음') + '</span></div>',
     '  <div class="kpi-value num ' + (g.total ? (g.rate >= 50 ? 'gain' : 'loss') : 'flat') + '">' + rateTxt + '<span class="unit">%</span></div>',
     '  <div class="kpi-foot"><span>총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
-    '  <div class="kpi-bar' + (g.rate == null ? '' : ' with-donut') + '"><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
+    '  <div class="kpi-bar' + (g.total ? (g.rate >= 50 ? ' up' : ' down') : '') + (g.rate == null ? '' : ' with-donut') + '"><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
     (g.rate == null ? '' : '<span class="kpi-donut' + (g.rate < 50 ? ' low' : '') + '" style="--v:' + clamp(g.rate, 0, 100).toFixed(1) + '" aria-hidden="true"></span>'),
     '</article>',
 
