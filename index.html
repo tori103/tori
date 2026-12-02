@@ -1061,10 +1061,9 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
         <div class="sec-head"><h4>🧹 데이터</h4></div>
         <div class="sec-body">
           <div class="sec-actions">
-            <button type="button" class="btn btn-sm btn-danger" id="btn-clear-demo">예시 데이터 비우기</button>
             <button type="button" class="btn btn-sm btn-ghost" id="btn-reset" style="font-size:10.5px">↺ 처음 상태로</button>
           </div>
-          <p class="sec-note">예시 데이터는 새로 열었을 때 모양을 보여 주는용입니다. 내 기록은 지워지지 않습니다.</p>
+          <p class="sec-note">이 브라우저에 저장된 기록을 지우고 빈 상태로 되돌립니다. GitHub에 동기화된 기록이 있으면 다시 받아옵니다.</p>
         </div>
       </div>
     </div>
@@ -1138,57 +1137,13 @@ const OLD_RULES = [
   '계획에 없는 종목은 진입하지 않는다',
   '장 마감 전 미체결 주문을 정리한다'
 ];
-/* ---------- 예시(데모) 기록 식별 ----------
-   seedDemo()가 만든 기록은 어떤 경우에도 클라우드로 올리지 않고, 원격 기록을 이기지 못한다.
-   예전 버전에서 demo 표시가 지워진 기록도 시드 문구로 알아본다. */
-const SEED_MARK = 'demo-v1';
-/* seedDemo()가 쓰는 예시 내용 — '예시인지' 판단할 때 이 문장과 정확히 같은지 본다.
-   (문구 일부만 비슷한 내 실제 기록을 예시로 오해하지 않도록 통짜 비교) */
-const DEMO_SEEDS = [
-  {
-    memo: '간밤 미국 증시 강보합. 갭업 출발 예상되지만 시초 변동성 구간(09:00~09:10)은 관망.\n10시 이후 5분봉 눌림 확인 후 진입. 계획에 없는 종목은 보지 않는다.',
-    watch: [['알테오젠', '09:20 눌림 · 5일선 지지'], ['SK하이닉스', '갭업 추격 금지 · 시초 눌림만'], ['삼성전자', '관찰만']],
-    good: ['알테오젠 5분봉 익절', 'SK하이닉스 눌림 매수'],
-    bad: ['에코프로비엠 손절'],
-    review: '알테오젠은 10:05 기준봉 돌파 후 진입, 목표 구간에서 절반 익절. 계획대로.\n에코프로비엠은 타점보다 0.8% 위에서 미리 들어간 게 손절 원인.',
-    study: '기준봉 조건 — 5분봉 시가 대비 거래량 2배, 윗꼬리 짧은 양봉. 돌파 후 첫 눌림에서만 진입하고 두 번째 눌림은 손절가가 멀어서 제외.'
-  },
-  {
-    memo: '전일 고점 부근 매물 소화 구간. 지수가 -0.5% 이내에서 버티면 오전 저점 확인 후 반도체 단타만.\n지수 이탈 시 매매 규모 절반으로 축소.',
-    watch: [['한미반도체', 'TTT 3번째 지지 확인'], ['두산에너빌리티', '41,000 이탈 시 관심 제외']],
-    good: ['한미반도체 TTT 진입'],
-    bad: ['HLB 추격 손절', '리가켐바이오 시초 실패'],
-    review: '한미반도체는 TTT 3번째 지지에서 기준봉 돌파로 진입, 목표 초과 달성.\nHLB는 관심종목 밖 종목을 뉴스 보고 추격한 게 유일한 원칙 위반.',
-    study: 'HLB처럼 뉴스로 급등한 종목은 09:00~09:10 고가놀이 확률이 높다. 조건검색식에 당일 뉴스 제외 필터를 넣고, 관심종목 밖 종목은 주문 전 10초 멈추기.'
-  },
-  {
-    memo: '월말 수급 청산 이후 수급 유입 기대. 갭업 추격 금지, 시초 눌림(전일 종가 부근)에서만 진입.\n오후 2시 이후 종가 흐름만 관찰.',
-    watch: [['SK하이닉스', '전일 종가 부근 눌림'], ['카카오', '재료 소멸 확인 후 접근']],
-    good: ['SK하이닉스 눌림목'],
-    bad: [],
-    review: 'SK하이닉스 갭업 +1.8% 시초를 참고해 09:20 눌림에서 기준봉 진입, 4.8% 익절. 갭업 추격 금지 원칙이 수익을 만든 날.',
-    study: '갭업 추격 금지 원칙이 실제로 수익을 만든 날. 갭업 폭이 +2%를 넘으면 매매 규모를 절반으로 줄인다.'
-  }
-];
-function seedTextOf(e) {
-  const s = (e && e.scenario) || {};
-  const j = (e && e.journal) || {};
-  return [String(s.memo || ''), String(j.review || ''), String(j.study || '')];
-}
-/* 시드에서 태어난 기록(플래그) */
-function isSeedEntry(e) { return !!(e && (e.demo || e.seed)); }
-/* 시드 플래그가 지워졌어도 내용이 예시 그대로인 기록 — 문장 통짜 비교 */
-function isSeedTainted(e) {
-  if (!e) return false;
-  if (isSeedEntry(e)) return true;
-  const mine = seedTextOf(e);
-  for (let i = 0; i < DEMO_SEEDS.length; i++) {
-    const d = DEMO_SEEDS[i];
-    for (let k = 0; k < mine.length; k++) {
-      if (mine[k] && mine[k] === d[{ 0: 'memo', 1: 'review', 2: 'study' }[k]]) return true;
-    }
-  }
-  return false;
+/* ---------- 예전 버전의 예시(데모) 기록 정리 ----------
+   이 버전은 예시 데이터를 만들지 않는다. 예전에 저장된 예시 기록이 남아 있으면
+   이 브라우저에서만 조용히 비운다 — 삭제 표시를 남기지 않아 원격 기록은 건드리지 않는다. */
+const LEGACY_SEED = 'demo-v1';
+let legacyDemoCleaned = false;
+function isLegacyDemo(e) {
+  return !!(e && (e.demo === true || e.seed === LEGACY_SEED || e.seed));
 }
 const DAYS = ['일','월','화','수','목','금','토'];
 const IMG_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -1347,8 +1302,6 @@ function blankIndex() { return { value: '', pct: null, trend: '', asOf: '', stat
 
 function blankEntry() {
   return {
-    demo: false,
-    seed: '',
     updatedAt: null,
     scenario: {
       kospi: blankIndex(),
@@ -1431,9 +1384,7 @@ function normalizeEntry(src) {
   const sc = (e.scenario && typeof e.scenario === 'object') ? e.scenario : {};
   const jn = (e.journal && typeof e.journal === 'object') ? e.journal : {};
   const out = base;
-  out.demo = !!e.demo;
-  out.seed = String(e.seed || '');
-  out.updatedAt = Number(e.updatedAt) || null;
+  out.updatedAt = Number(e.updatedAt) || null;   // demo·seed 같은 예전 표식은 버린다
   out.scenario.kospi = normIndex(sc.kospi);
   out.scenario.kosdaq = normIndex(sc.kosdaq);
   out.scenario.futures = normIndex(sc.futures);
@@ -1460,7 +1411,6 @@ function migrateOldEntry(old) {
   const e = blankEntry();
   const sc = (old && old.scenario) || {};
   const jn = (old && old.journal) || {};
-  e.demo = !!old.demo;
   e.updatedAt = Number(old.updatedAt) || null;
   e.scenario.kospi = normIndex(sc.kospi);
   e.scenario.kosdaq = normIndex(sc.kosdaq);
@@ -1551,36 +1501,18 @@ function hasJournal(j) {
 }
 function hasContent(e) { return !!e && (hasScenario(e.scenario) || hasJournal(e.journal)); }
 
-/* 사용자가 직접 손댄 칸은 '내 기록'이 된다 — 예시 표식(플래그)을 떼고 수정 시각을 남긴다.
-   (예시 문구가 남아 있으면 올리지 않는 판단은 isSeedTainted가 따로 한다) */
+/* 사용자가 직접 손댄 칸은 '내 기록'이 된다 — 수정 시각을 남긴다. */
 function claimEntry(e) {
   if (!e) return e;
-  e.demo = false;
-  e.seed = '';
   e.updatedAt = Date.now();
   return e;
 }
-/* 예시 기록은 흔적(삭제 표시) 없이 이 브라우저에서만 비운다.
+/* 예전 예시 기록을 흔적(삭제 표시) 없이 이 브라우저에서만 비운다.
    삭제 표시를 남기면 원격의 같은 날짜 기록까지 지워진다. */
-/* 예시 그대로인 칸(사용자가 붙인 실제 차트가 없는) — 연결된 기기에서 비울 대상 */
-function isPureSeed(e) {
-  if (!e || !isSeedTainted(e)) return false;
-  const lists = [((e.scenario || {}).watchImages) || [], ((e.journal || {}).good) || [],
-                 ((e.journal || {}).bad) || [], ((e.journal || {}).legacy) || []];
-  for (let i = 0; i < lists.length; i++) {
-    for (let k = 0; k < lists[i].length; k++) {
-      const im = lists[i][k];
-      if (!im) continue;
-      /* 예시 차트는 그림으로 그린 svg 하나뿐이다 — 진짜 사진·클라우드 파일이 붙었으면 예시가 아니다 */
-      if (im.remote || String(im.src || '').indexOf('data:image/svg+xml') !== 0) return false;
-    }
-  }
-  return true;
-}
-function dropSeedEntries() {
+function dropLegacyDemo() {
   let n = 0;
   Object.keys(state.entries).forEach(function (d) {
-    if (isPureSeed(state.entries[d])) { delete state.entries[d]; n++; }
+    if (isLegacyDemo(state.entries[d])) { delete state.entries[d]; n++; }
   });
   return n;
 }
@@ -1625,7 +1557,11 @@ function applyDoc(d) {
   state.settings = st;
   state.entries = {};
   const ents = (d.entries && typeof d.entries === 'object') ? d.entries : {};
-  Object.keys(ents).forEach(function (ds) { if (isDate(ds)) state.entries[ds] = normalizeEntry(ents[ds]); });
+  Object.keys(ents).forEach(function (ds) {
+    if (!isDate(ds)) return;
+    if (isLegacyDemo(ents[ds])) { legacyDemoCleaned = true; return; }   // 예전 예시는 싣지 않고 지운다
+    state.entries[ds] = normalizeEntry(ents[ds]);
+  });
   state.deleted = {};
   Object.keys(d.deleted || {}).forEach(function (ds) { if (isDate(ds)) state.deleted[ds] = Number(d.deleted[ds]) || Date.now(); });
   state.gallery = normalizeGallery(d.gallery);
@@ -1668,13 +1604,11 @@ function serialImage(im) {
 }
 function serialEntry(e) {
   const c = clone({
-    demo: !!e.demo,
     updatedAt: e.updatedAt || null,
     scenario: e.scenario,
     journal: e.journal,
     archive: e.archive
   });
-  if (e.seed) c.seed = String(e.seed);      // 예시 표식은 있을 때만 기록한다
   c.scenario.watchImages = (c.scenario.watchImages || []).map(serialImage);
   c.journal.good = (c.journal.good || []).map(serialImage);
   c.journal.bad = (c.journal.bad || []).map(serialImage);
@@ -1983,14 +1917,12 @@ function refreshCloudUi() {
 }
 
 function takeRemoteEntry(ds, rem) {
-  if (isSeedEntry(rem)) return false;          // 원격에 남은 예시 기록은 가져오지 않는다
+  if (isLegacyDemo(rem)) return false;            // 예전 예시 기록은 받지 않는다
   if (!hasAuthored(rem)) return false;            // 빈 원격 기록은 가져오지 않는다
   const del = state.deleted[ds] || 0;
   if (del && del > (Number(rem.updatedAt) || 0)) return false;
   const loc = state.entries[ds];
   if (!loc) { state.entries[ds] = rem; return true; }
-  /* 예시 기록은 내 기록이 아니다 — 원격의 실제 기록이 항상 이긴다 */
-  if (isSeedTainted(loc)) { state.entries[ds] = rem; return true; }
   if (!hasAuthored(loc)) { state.entries[ds] = rem; return true; }   // 지수만 있는 빈 칸은 원격 기록으로 채운다
   if ((Number(rem.updatedAt) || 0) > (Number(loc.updatedAt) || 0)) { state.entries[ds] = rem; return true; }
   return false;
@@ -2012,6 +1944,7 @@ function applyRemoteMonth(data) {
   const ents = (data && data.entries) || {};
   Object.keys(ents).forEach(function (ds) {
     if (!isDate(ds)) return;
+    if (isLegacyDemo(ents[ds])) return;             // 원격에 남은 예시 기록은 받지 않는다
     if (takeRemoteEntry(ds, normalizeEntry(ents[ds]))) changed = true;
   });
   const gal = (data && data.gallery) || null;
@@ -2051,6 +1984,7 @@ async function pullLegacyV2() {
     const ents = (data && data.entries) || {};
     Object.keys(ents).forEach(function (ds) {
       if (!isDate(ds) || state.deleted[ds]) return;
+      if (isLegacyDemo(ents[ds])) return;               // 예전 예시 기록은 옮기지 않는다
       const existing = state.entries[ds];
       if (existing && hasAuthored(existing)) return;    // 이미 내 기록이 있으면 그대로
       const conv = migrateOldEntry(ents[ds]);
@@ -2112,7 +2046,7 @@ function monthPayload(m) {
   Object.keys(state.entries).sort().forEach(function (d) {
     if (monthOf(d) !== m) return;
     const e = state.entries[d];
-    if (!e || isSeedTainted(e) || !hasContent(e)) return;   // 예시 기록은 올리지 않는다
+    if (!e || !hasContent(e)) return;
     entries[d] = serialEntry(e);
   });
   const deleted = {};
@@ -2142,7 +2076,7 @@ function mergeMonthPayload(m, local, remote) {
   Object.keys(remEnts).forEach(function (d) {
     if (!isDate(d) || monthOf(d) !== m) return;
     const re = normalizeEntry(remEnts[d]);
-    if (isSeedEntry(re) || !hasContent(re)) return;          // 원격에 섮인 예시 기록은 다시 올리지 않는다
+    if (isLegacyDemo(remEnts[d]) || !hasContent(re)) return;   // 원격에 남은 예시 기록은 다시 올리지 않는다
     const del = delMs(deleted[d]);
     if (del && del >= (Number(re.updatedAt) || 0)) return;   // 지운 날짜
     entries[d] = serialEntry(re);
@@ -2213,7 +2147,7 @@ async function uploadImage(im, folder) {
 async function pushMonth(m, attempt) {
   attempt = attempt || 0;
   const dates = Object.keys(state.entries).filter(function (d) {
-    return monthOf(d) === m && state.entries[d] && !isSeedTainted(state.entries[d]) && hasContent(state.entries[d]);
+    return monthOf(d) === m && state.entries[d] && hasContent(state.entries[d]);
   }).sort();
   const hasDel = Object.keys(state.deleted).some(function (d) { return monthOf(d) === m; });
   const g = state.gallery[m];
@@ -2300,6 +2234,40 @@ async function pushRemote() {
   await pushIndex(keys);
 }
 
+/* 화면에 그려지는 내용만 추린 지문(서명).
+   동기화가 같은 내용을 다시 받아왔을 때 불필요한 전체 renderAll()을 건너뛰어
+   새로고침 직후 화면이 깜빡이지 않게 한다. 이미지 data URL은 길어서 빼고 본다. */
+function renderSignature() {
+  const im = function (a) {
+    return (a || []).map(function (i) { return [i.id, i.name || '', i.remote || '', i.src ? 1 : 0].join('~'); }).join(',');
+  };
+  const parts = [];
+  Object.keys(pruneEntries()).sort().forEach(function (d) {
+    const e = state.entries[d];
+    const s = e.scenario || {}, j = e.journal || {};
+    parts.push([
+      d, e.updatedAt || 0,
+      (s.kospi || {}).value, (s.kospi || {}).pct,
+      (s.kosdaq || {}).value, (s.kosdaq || {}).pct,
+      (s.futures || {}).value, (s.futures || {}).pct,
+      s.memo || '',
+      JSON.stringify((s.watchlist || []).map(function (w) { return [w.name, w.memo]; })),
+      JSON.stringify((s.rules || []).map(function (r) { return [r.text, !!r.done]; })),
+      (s.us || {}).note || '', JSON.stringify((s.us || {}).issues || []),
+      JSON.stringify((s.us || {}).indices || []), JSON.stringify((s.us || {}).up || []),
+      JSON.stringify((s.us || {}).down || []),
+      im(s.watchImages), im(j.good), im(j.bad), im(j.legacy),
+      j.review || '', j.study || ''
+    ].join('|'));
+  });
+  Object.keys(state.gallery).sort().forEach(function (m) {
+    const g = state.gallery[m] || {};
+    parts.push(m + ':' + im(g.best) + '/' + im(g.worst));
+  });
+  parts.push(JSON.stringify(state.settings.rules) + '|' + (state.settings.avatar ? 1 : 0));
+  return parts.join('\n');
+}
+
 async function syncNow(opts) {
   opts = opts || {};
   if (state.mode === 'guest') return false;
@@ -2311,19 +2279,12 @@ async function syncNow(opts) {
   syncTimer = null;
   setSync('syncing');
   let changed = false;
+  const before = renderSignature();
   try {
     changed = await pullRemote();
-    /* 연결된 기기에는 예시 데이터가 남지 않는다 — 원격에 있으면 원격 기록이 대신 들어와 있고,
-       남은 예시는 이 브라우저에서만 지운다(삭제 표시 없이). */
-    if (dropSeedEntries()) {
-      changed = true;
-      const left = Object.keys(state.entries).filter(function (d) { return hasContent(state.entries[d]); }).sort();
-      if (!state.entries[state.ui.date]) {
-        state.ui.date = left.length ? left[left.length - 1] : ymd(new Date());
-        state.ui.month = monthOf(state.ui.date);
-      }
-    }
-    if (changed) { renderAll(); save({ skipCloud: true }); }
+    if (dropLegacyDemo()) changed = true;
+    /* 원격과 실제로 달라졌을 때만 다시 그린다 — 같은 내용이면 화면을 건드리지 않아 깜빡임이 없다. */
+    if (changed && renderSignature() !== before) renderAll();
     await pushRemote();
     save({ skipCloud: true });
     lastSyncAt = new Date();
@@ -2473,9 +2434,7 @@ function applyMarket(ds) {
   s.source = String(marketDoc.source || '');
   const us = usFromDoc(marketDoc.us_summary);
   if (us && !(s.us && s.us.edited)) s.us = us;
-  /* 지수 숫자는 사람이 쓴 기록이 아니다 — 예시 기록의 플래그를 건드리지 않고,
-     예시가 아닌 칸만 수정 시각을 올린다 */
-  if (!isSeedTainted(e)) e.updatedAt = Date.now();
+  e.updatedAt = Date.now();
   return true;
 }
 
@@ -2541,7 +2500,6 @@ function renderDateBar() {
   const sc = hasScenario(e && e.scenario);
   const jn = hasJournal(e && e.journal);
   const sub = [];
-  if (e && isSeedTainted(e)) sub.push('예시 데이터');
   if (ds === todayStr) sub.push('오늘');
   if (e && String(e.journal.study || '').trim()) sub.push('📚 공부방');
   sub.push(sc || jn ? '기록 있음' : '기록 없음');
@@ -3026,6 +2984,7 @@ function renderStudyList() {
 }
 
 function renderAll() {
+  state.renders = (state.renders || 0) + 1;
   const foot = $('#foot-info');
   if (foot) {
     foot.textContent = state.mode === 'guest'
@@ -3170,8 +3129,6 @@ function deleteImage(kind, id) {
       state.gallery[m][k] = (state.gallery[m][k] || []).filter(function (x) { return !(x.imageId === id && x.date === date); });
     });
   }
-  e.demo = false;
-  e.seed = '';
   e.updatedAt = Date.now();
   renderPanel();
   refreshDerived();
@@ -3190,8 +3147,6 @@ function moveImage(id, to) {
   if (at < 0) return;
   const im = from.splice(at, 1)[0];
   e.journal[to].push(im);
-  e.demo = false;
-  e.seed = '';
   e.updatedAt = Date.now();
   renderPanel();
   renderMarketFixed();
@@ -3981,23 +3936,6 @@ function importJSON(file) {
   reader.readAsText(file);
 }
 
-function updateDemoPill() { /* 새 구조: 예시 데이터는 조용히 남기고 버튼으로 비웁니다 */ }
-function clearDemoData() {
-  const demos = Object.keys(state.entries).filter(function (d) { return isPureSeed(state.entries[d]); });
-  if (!demos.length) { toast('지울 예시 데이터가 없어요'); return; }
-  if (!confirm('예시 데이터 ' + demos.length + '일을 지우고 내 기록만 남깁니다.\n(내가 쓴 기록은 그대로 둡니다)')) return;
-  /* 예시는 이 브라우저에만 있었던 것이다 — 삭제 표시를 남기면 원격의 같은 날짜 기록까지 지워진다 */
-  demos.forEach(function (d) { delete state.entries[d]; });
-  const left = Object.keys(state.entries).filter(function (d) { return hasContent(state.entries[d]); }).sort();
-  if (!state.entries[state.ui.date] || !hasContent(state.entries[state.ui.date])) {
-    state.ui.date = left.length ? left[left.length - 1] : ymd(new Date());
-    state.ui.month = monthOf(state.ui.date);
-  }
-  save();
-  renderAll();
-  toast('예시 데이터 ' + demos.length + '일을 지웠어요 · 내 기록 ' + left.length + '일');
-}
-
 /* ============================================================
    16. 게스트 발행 — 공개 저장소 guest/
    ============================================================ */
@@ -4005,7 +3943,7 @@ function publishSummary() {
   let days = 0, imgs = 0, best = 0, worst = 0;
   Object.keys(pruneEntries()).forEach(function (d) {
     const e = state.entries[d];
-    if (!e || isSeedTainted(e)) return;      // 예시 기록은 게스트에게도 공개하지 않는다
+    if (!e) return;
     days++;
     imgs += (e.journal.good || []).length + (e.journal.bad || []).length + (e.journal.legacy || []).length + (e.scenario.watchImages || []).length;
   });
@@ -4051,11 +3989,8 @@ function buildGuestPayload() {
   const paths = new Set();
   Object.keys(pruneEntries()).sort().forEach(function (d) {
     const e = state.entries[d];
-    if (isSeedTainted(e)) return;            // 예시 기록은 공개 저장소로 나가지 않는다
     const c = serialEntry(e);
     delete c.archive;
-    delete c.demo;
-    delete c.seed;
     const keep = function (arr) {
       return (arr || []).filter(function (im) { if (im.remote) { paths.add(im.remote); return true; } return false; })
         .map(function (im) { const o = Object.assign({}, im); delete o.src; return o; });
@@ -4149,7 +4084,7 @@ async function publishGuest() {
     const months = monthKeys();
     for (let mi = 0; mi < months.length; mi++) {
       const m = months[mi];
-      const ds = Object.keys(state.entries).filter(function (d) { return monthOf(d) === m && !isSeedTainted(state.entries[d]); });
+      const ds = Object.keys(state.entries).filter(function (d) { return monthOf(d) === m; });
       for (let i = 0; i < ds.length; i++) {
         const e = state.entries[ds[i]];
         const lists = [e.scenario.watchImages || [], e.journal.good || [], e.journal.bad || [], e.journal.legacy || []];
@@ -4341,7 +4276,6 @@ async function enterMode(mode) {
     if (r === 'empty') {
       state.entries = {}; state.gallery = {}; state.deleted = {};
       state.settings = normaliseSettings({});
-      if (!ghReady()) seedDemo();     // 클라우드에 기록이 있는 사람에게는 예시 날짜를 만들지 않는다
     }
     const dates = Object.keys(pruneEntries()).sort();
     if (!state.ui.date || !isDate(state.ui.date)) {
@@ -4451,70 +4385,9 @@ function bindLock() {
 }
 
 /* ============================================================
-   18. 예시 데이터 · 시작
+   18. 시작
    ============================================================ */
 function defaultTab(hour) { return (hour >= 7 && hour < 12) ? 'scenario' : 'journal'; }
-
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function demoSvg(seed, kind, label) {
-  const W = 640, H = 400;
-  const rnd = mulberry32(seed);
-  let p = 200;
-  const n = 44, cw = (W - 60) / n;
-  const rows = [];
-  for (let i = 0; i < n; i++) {
-    const o = p;
-    p = clamp(p + (rnd() - 0.465) * 22 * (kind === 'bad' ? -1 : 1), 60, 420);
-    rows.push({ o: o, c: p, h: Math.max(o, p) + rnd() * 9, l: Math.min(o, p) - rnd() * 9 });
-  }
-  const hi = Math.max.apply(null, rows.map(function (r) { return r.h; }));
-  const lo = Math.min.apply(null, rows.map(function (r) { return r.l; }));
-  const top = hi + 6, bot = lo - 6;
-  const Y = function (v) { return 54 + (top - v) / (top - bot) * (H - 84); };
-  let bars = '';
-  for (let i = 0; i < n; i++) {
-    const r = rows[i];
-    const col = r.c >= r.o ? '#ef4444' : '#3b82f6';
-    const x = 30 + i * cw + cw / 2;
-    bars += '<line x1="' + x.toFixed(1) + '" y1="' + Y(r.h).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + Y(r.l).toFixed(1) + '" stroke="' + col + '" stroke-width="1.6"/>';
-    bars += '<rect x="' + (x - cw * 0.34).toFixed(1) + '" y="' + Y(Math.max(r.o, r.c)).toFixed(1) + '" width="' + (cw * 0.68).toFixed(1) + '" height="' + Math.max(2, Math.abs(Y(r.o) - Y(r.c))).toFixed(1) + '" fill="' + col + '"/>';
-  }
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
-    '<rect width="' + W + '" height="' + H + '" fill="#0b1220"/>' + bars +
-    '<text x="30" y="32" fill="#9aa9bd" font-family="sans-serif" font-size="17">' + esc(label) + '</text></svg>';
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
-
-function seedDemo() {
-  if (Object.keys(state.entries).length) return;
-  const dayAt = function (offset) { const d = new Date(); d.setDate(d.getDate() - offset); return ymd(d); };
-  DEMO_SEEDS.forEach(function (c, i) {
-    const ds = dayAt(i + 1);
-    const e = blankEntry();
-    e.demo = true;
-    e.seed = SEED_MARK;
-    e.updatedAt = 0;               // 예시는 어떤 실제 기록보다도 최신이 아니다
-    e.scenario.memo = c.memo;
-    e.scenario.watchlist = c.watch.map(function (w) { return { name: w[0], memo: w[1] }; });
-    e.scenario.rules = NEW_RULES.map(function (t, idx) { return { text: t, done: idx < 2 }; });
-    e.journal.good = c.good.map(function (t, k) {
-      return { id: uid(), name: t, src: demoSvg(100 + i * 10 + k, 'good', t), w: 640, h: 400, ts: Date.now() };
-    });
-    e.journal.bad = c.bad.map(function (t, k) {
-      return { id: uid(), name: t, src: demoSvg(500 + i * 10 + k, 'bad', t), w: 640, h: 400, ts: Date.now() };
-    });
-    e.journal.review = c.review;
-    e.journal.study = c.study;
-    state.entries[ds] = e;
-  });
-}
 
 function wireButtons() {
   const on = function (sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); };
@@ -4547,7 +4420,6 @@ function wireButtons() {
   on('#btn-avatar-pick', 'click', pickAvatar);
   on('#btn-avatar-reset', 'click', function () { setAvatar(''); });
   on('#avatar-input', 'change', function () { handleAvatarFile(this.files && this.files[0]); this.value = ''; });
-  on('#btn-clear-demo', 'click', clearDemoData);
   on('#btn-export', 'click', exportJSON);
   on('#btn-import', 'click', function () { const inp = $('#import-input'); inp.value = ''; inp.click(); });
   on('#import-input', 'change', function () { importJSON(this.files && this.files[0]); this.value = ''; });
@@ -4556,7 +4428,6 @@ function wireButtons() {
     try { localStorage.removeItem(LS_KEY); } catch (e) {}
     state.entries = {}; state.gallery = {}; state.deleted = {};
     state.settings = normaliseSettings({});
-    seedDemo();
     const dates = Object.keys(pruneEntries()).sort();
     state.ui.date = dates.length ? dates[dates.length - 1] : ymd(new Date());
     state.ui.month = monthOf(state.ui.date);
@@ -4575,11 +4446,10 @@ function init() {
   loadGithub();
 
   const preMode = (function () { try { return sessionStorage.getItem('ttsl.mode') === 'guest' ? 'guest' : 'admin'; } catch (e) { return 'admin'; } })();
-  const r = loadLocal();
-  /* 동기화를 쓰는 기기에는 예시 데이터를 그리지 않는다 — 원격의 내 기록이 먼저다.
-     (예전에 만들어 둔 예시가 남아 있어도 첫 화면에 튀지 않게 여기서 바로 비운다) */
-  if (ghReady()) dropSeedEntries();
-  else if (r === 'empty') seedDemo();
+  loadLocal();
+  /* 예전 버전이 만들어 둔 예시 기록이 있었다면 여기서 한 번만 정리한다.
+     (삭제 표시 없이 이 브라우저에서만 비우고, 곧바로 캐시를 깨끗한 내용으로 다시 쓴다) */
+  if (legacyDemoCleaned) { try { save({ skipCloud: true }); } catch (e) {} }
   state.mode = preMode === 'guest' ? 'guest' : 'admin';
   document.documentElement.setAttribute('data-mode', state.mode);
 
@@ -4593,7 +4463,7 @@ function init() {
   bindViewerSwipe();
   bindLock();
   wireButtons();
-  renderAll();
+  renderAll();          // localStorage에 캐시된 내 기록을 첫 프레임에 바로 그린다
   setSync(!ghReady() ? 'off' : (Object.keys(pruneEntries()).length || isLocked() ? 'ok' : 'syncing'));
 
   loadMarketDoc(true).then(function (doc) {

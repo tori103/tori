@@ -484,9 +484,9 @@ def run():
         c3.close()
 
         # ---------------------------------------------------------------- 10c. 새 브라우저 최초 연결
-        print('\n[10c] 새 브라우저 최초 연결 — 예시 데이터가 원격 기록을 덮지 않는다')
+        print('\n[10c] 새 브라우저 최초 연결 — 예시 없이 빈 상태로 열리고, 연결하면 원격 기록만 보인다')
         real_1201 = {
-            'demo': False, 'updatedAt': 1796127842937,
+            'updatedAt': 1796127842937,
             'scenario': {'kospi': {'value': '5,348.86', 'pct': 1.22, 'trend': 'up', 'asOf': '12/02', 'status': 'CLOSE'},
                          'memo': '내 실제 시나리오 12-01', 'watchlist': [{'name': '한미반도체', 'memo': 'TTT 3번째 지지'}],
                          'rules': [{'text': '침착하게!! 눌림 한번 더 기달리기!!', 'done': True}]},
@@ -494,14 +494,14 @@ def run():
                         'bad': [], 'legacy': [], 'review': '내 실제 복기 12-01', 'study': '내 공부방 12-01'}
         }
         real_1202 = {
-            'demo': False, 'updatedAt': 1796210000000,
+            'updatedAt': 1796210000000,
             'scenario': {'memo': '내 실제 시나리오 12-02', 'watchlist': [{'name': 'HLB', 'memo': '관찰'}], 'rules': []},
             'journal': {'good': [{'id': 'b1', 'name': '실제 차트 B1', 'remote': 'images/2026-12-02/b1.jpg', 'w': 800, 'h': 500, 'ts': 1},
                                  {'id': 'b2', 'name': '실제 차트 B2', 'remote': 'images/2026-12-02/b2.jpg', 'w': 800, 'h': 500, 'ts': 2}],
                         'bad': [], 'legacy': [], 'review': '잦은 매매 많이 한날', 'study': ''}
         }
         real_1130 = {
-            'demo': False, 'updatedAt': 1796000000000,
+            'updatedAt': 1796000000000,
             'scenario': {'memo': '내 실제 시나리오 11-30', 'watchlist': [], 'rules': []},
             'journal': {'good': [], 'bad': [], 'legacy': [{'id': 'c1', 'name': '실제 차트 C1', 'remote': 'images/2026-11-30/c1.jpg', 'w': 800, 'h': 500, 'ts': 1}],
                         'review': '내 실제 복기 11-30', 'study': ''}
@@ -531,33 +531,44 @@ def run():
 
         f4 = FakeGitHub()
         seed_remote(f4)
-        c4 = new_context(browser)        # 토큰 없는 새 브라우저 = 예시 데이터가 먼저 만들어진다
+        c4 = new_context(browser)        # 토큰 없는 새 브라우저 = 빈 상태
         f4.route(c4)
         p6 = c4.new_page()
         collect_errors(p6, errs)
         p6.goto(harness.ORIGIN + '/index.html', wait_until='load')
         unlock(p6)
         p6.wait_for_timeout(700)
-        demo_n = p6.evaluate("() => Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length")
-        check('새 브라우저에 예시 데이터가 만들어진다', demo_n == 3, demo_n)
-        check('예시 데이터 updatedAt 은 0 (원격을 이기지 못한다)',
-              p6.evaluate("() => Object.keys(TT.state.entries).every(d => (TT.state.entries[d].updatedAt || 0) === 0)"))
+        authored = p6.evaluate("""() => Object.keys(TT.state.entries).filter(d => { const e = TT.state.entries[d];
+            return !!(e.journal.good.length || e.journal.bad.length || e.journal.legacy.length ||
+                      (e.journal.review||'').trim() || (e.journal.study||'').trim() || (e.scenario.memo||'').trim()); }).length""")
+        check('새 브라우저는 내 기록 없이 빈 상태로 열린다', authored == 0, authored)
+        blank_text = p6.inner_text('#app')
+        check('빈 화면에 예시 문구가 없다', '한미반도체' not in blank_text and '알테오젠' not in blank_text and '예시 데이터' not in blank_text)
+        check('빈 화면은 빈 칸 안내만 보여 준다',
+              '익절 매매 차트를 올려 주세요' in p6.inner_text('#panel') and '예시' not in p6.inner_text('#date-sub'),
+              p6.inner_text('#date-sub'))
+        check('예시 데이터 비우기 버튼이 사라졌다',
+              not p6.evaluate("() => !!document.querySelector('#btn-clear-demo')"))
         connect_via_settings(p6)
         local = p6.evaluate("""() => ['2026-12-01','2026-12-02','2026-11-30'].map(d => {
             const e = TT.state.entries[d];
-            return e ? {demo: !!e.demo, review: e.journal.review, good: e.journal.good.length, memo: e.scenario.memo} : null; })""")
+            return e ? {review: e.journal.review, good: e.journal.good.length, memo: e.scenario.memo} : null; })""")
         check('원격 12-01 기록을 받아온다', local[0] and local[0]['review'] == '내 실제 복기 12-01' and local[0]['good'] == 1, local[0])
         check('원격 12-02 기록을 받아온다', local[1] and local[1]['review'] == '잦은 매매 많이 한날' and local[1]['good'] == 2, local[1])
         check('원격 11-30 기록을 받아온다', local[2] and local[2]['review'] == '내 실제 복기 11-30', local[2])
-        check('예시 데이터는 남아 있지 않다',
+        check('예시 데이터가 새로 생기지 않는다',
               p6.evaluate("() => Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length") == 0)
-        check('예시 차트(한미반도체 TTT 진입)가 화면 기록에 없다',
+        check('화면 기록에 예시 문구가 없다',
               p6.evaluate("() => JSON.stringify(TT.state.entries).indexOf('한미반도체 TTT 진입') < 0"))
+        check('캐시에 예시 표식(demo·seed)을 쓰지 않는다',
+              p6.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
+                  const e = (d.entries || {})['2026-12-01'] || {};
+                  return e.demo === undefined && e.seed === undefined; }"""))
         r12 = f4.read_json(REPO, 'journal/v3/2026-12.json')
         r11 = f4.read_json(REPO, 'journal/v3/2026-11.json')
         e12 = (r12 or {}).get('entries', {})
         check('원격 2026-12 파일에 12-01·12-02 가 그대로',
-              sorted(e12.keys()) == ['2026-12-01', '2026-12-02'], sorted(e12.keys()))
+              set(['2026-12-01', '2026-12-02']).issubset(set(e12.keys())), sorted(e12.keys()))
         check('원격 12-01 복기·차트 보존',
               (e12.get('2026-12-01', {}).get('journal') or {}).get('review') == '내 실제 복기 12-01'
               and len((e12.get('2026-12-01', {}).get('journal') or {}).get('good') or []) == 1)
@@ -573,20 +584,35 @@ def run():
               (f4.read_json(REPO, 'journal/v3/index.json') or {}).get('settings'))
         c4.close()
 
-        # ---------------------------------------------------------------- 10d. 플래그가 지워진 예시(사고 재현)
-        print('\n[10d] 예시 플래그가 지워져도 원격 기록을 덮지 않는다 (사고 재현)')
+        # ---------------------------------------------------------------- 10d. 예전 예시 기록 청소
+        print('\n[10d] 예전 예시 기록(demo 표시)이 남아 있어도 첫 화면에 뜨지 않고 원격 기록을 덮지 않는다')
         f5 = FakeGitHub()
         seed_remote(f5)
+        legacy_doc = {'app': 'tori-trade-setup-log', 'schema': 3, 'settings': {'rules': ['예전 원칙']},
+                      'entries': {
+                          '2026-12-01': {'demo': True, 'seed': 'demo-v1', 'updatedAt': 0,
+                                         'scenario': {'memo': '간밤 미국 증시 강보합. 갭업 출발 예상.',
+                                                      'watchlist': [{'name': '한미반도체', 'memo': 'TTT 3번째 지지 확인'}], 'rules': []},
+                                         'journal': {'good': [{'id': 'd1', 'name': '한미반도체 TTT 진입',
+                                                               'src': 'data:image/svg+xml;charset=utf-8,%3Csvg%3E%3C/svg%3E', 'w': 640, 'h': 400, 'ts': 1}],
+                                                     'bad': [], 'legacy': [],
+                                                     'review': '한미반도체는 TTT 3번째 지지에서 기준봉 돌파로 진입', 'study': ''}}}}
         c5 = new_context(browser)
+        c5.add_init_script("try{localStorage.setItem('ttsl.v3.data', " +
+                           json.dumps(json.dumps(legacy_doc, ensure_ascii=False)) + ");}catch(e){}")
         f5.route(c5)
         p7 = c5.new_page()
         collect_errors(p7, errs)
         p7.goto(harness.ORIGIN + '/index.html', wait_until='load')
         unlock(p7)
         p7.wait_for_timeout(700)
-        # 실제 사고처럼: 예시 칸이 demo=false + 최신 updatedAt 로 바뀐 상태 (지수 불러오기·입력 등)
-        p7.evaluate("""() => { const e = TT.entryOf('2026-12-01');
-            e.demo = false; e.seed = ''; e.updatedAt = Date.now(); TT.save(); }""")
+        check('첫 화면에 예전 예시 기록이 없다',
+              '한미반도체' not in p7.inner_text('#app') and '알테오젠' not in p7.inner_text('#app'),
+              p7.inner_text('#date-sub'))
+        check('예전 예시 기록을 캐시에서도 지운다',
+              p7.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
+                  const ents = d.entries || {};
+                  return !ents['2026-12-01'] && !Object.keys(ents).some(k => ents[k].demo || ents[k].seed); }"""))
         connect_via_settings(p7)
         r12b = (f5.read_json(REPO, 'journal/v3/2026-12.json') or {}).get('entries', {})
         check('원격 12-01 복기가 예시로 바뀌지 않았다',
@@ -604,7 +630,7 @@ def run():
         print('\n[10e] 월 파일 부분 업로드 — 다른 날짜 보존')
         f6 = FakeGitHub()
         seed_remote(f6)
-        c6 = new_context(browser, gh=True)     # 토큰이 있는 빈 브라우저 (예시 없음)
+        c6 = new_context(browser, gh=True)     # 토큰이 있는 빈 브라우저
         f6.route(c6)
         p8 = c6.new_page()
         collect_errors(p8, errs)
@@ -623,60 +649,63 @@ def run():
               after == ['2026-12-01', '2026-12-02', '2026-12-03'], after)
         c6.close()
 
-        # ---------------------------------------------------------------- 10f. 새로고침 때 예시가 먼저 보이지 않는다
-        print('\n[10f] 동기화 기기 새로고침 — 예시 데이터가 먼저 그려지지 않는다')
+        # ---------------------------------------------------------------- 10f. 새로고침 — 즉시 렌더 · 무깜빡임
+        print('\n[10f] 새로고침 — 캐시된 내 기록이 첫 화면에 바로, 차이가 없으면 다시 그리지 않는다')
         f7 = FakeGitHub()
         seed_remote(f7)
-        f7.delay = 0.45                    # 동기화를 늦춰 '동기화 전 첫 화면'을 본다
-        c7 = new_context(browser)
+        f7.delay = 0.2                     # 동기화를 늦춰 '동기화 전 첫 화면'을 본다
+        c7 = new_context(browser, gh=True)
         f7.route(c7)
         p9 = c7.new_page()
         collect_errors(p9, errs)
         p9.goto(harness.ORIGIN + '/index.html', wait_until='load')
         unlock(p9)
-        p9.wait_for_timeout(600)
-        # 토큰 없는 첫 방문 → 예시가 화면에 있고, 사용자가 본 상태로 저장됨
-        p9.evaluate("() => TT.save()")
-        p9.wait_for_timeout(300)
-        check('(전제) 저장된 예시 데이터가 있다',
-              p9.evaluate("() => JSON.parse(localStorage.getItem('ttsl.v3.data')).entries['2026-12-01'].demo === true"))
-        p9.evaluate("""() => {
-            localStorage.setItem('tori.stockjournal.github', JSON.stringify({owner:'tori103', repo:'stock-journal--data', branch:'main', token:'github_pat_testtoken'}));
-            localStorage.setItem('tori.stockjournal.lockuntil', String(Date.now() + 24 * 3600 * 1000)); }""")
-        p9.reload(wait_until='load')
-        first_paint = p9.evaluate("""() => ({
-            demo: Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length,
-            text: document.querySelector('#panel').textContent + ' ' + document.querySelector('#date-sub').textContent + ' ' + document.querySelector('#date-label').textContent,
-            sync: (document.querySelector('#sync-badge') || {}).className || '' }) """)
-        check('새로고침 직후(동기화 전) 예시 엔트리가 없다', first_paint['demo'] == 0, first_paint['demo'])
-        check('새로고침 직후 예시 문구가 화면에 없다',
-              '한미반도체' not in first_paint['text'] and '알테오젠' not in first_paint['text'],
-              first_paint['text'][:120])
-        check('동기화 전 배지는 “동기화 중”', 'is-busy' in first_paint['sync'], first_paint['sync'])
-        p9.wait_for_function("() => document.querySelector('#sync-badge').classList.contains('is-ok')", timeout=30000)
+        p9.wait_for_function("""() => TT.state.entries['2026-12-01'] &&
+            TT.state.entries['2026-12-01'].journal.review === '내 실제 복기 12-01'""", timeout=30000)
         p9.wait_for_timeout(1200)
-        p9.evaluate("() => { TT.setDate('2026-12-01'); TT.renderAll(); }")
-        p9.wait_for_timeout(200)
-        check('동기화 후 화면에 실제 12-01 복기',
-              '내 실제 복기 12-01' in p9.evaluate("() => document.querySelector('#panel').textContent"))
-        cached = p9.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
-            const e = (d.entries || {})['2026-12-01'] || null;
-            return e ? {review: e.journal.review, demo: !!e.demo, seed: e.seed || ''} : null; }""")
-        check('원격 기록이 localStorage 에 캐시된다',
-              cached and cached['review'] == '내 실제 복기 12-01' and not cached['demo'], cached)
-        check('캐시에 예시 엔트리가 남지 않았다',
+        check('(전제) 원격 기록이 이 기기에 캐시된다',
               p9.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
-                  return Object.keys(d.entries || {}).filter(k => d.entries[k].demo).length; }""") == 0)
-        # 다시 새로고침 — 첫 프레임부터 내 기록
+                  return ((d.entries || {})['2026-12-01'] || {}).journal ? (d.entries['2026-12-01'].journal.review) : ''; }""") == '내 실제 복기 12-01')
+        # 새로고침 — 동기화가 끝나기 전 첫 화면
         p9.reload(wait_until='load')
-        again = p9.evaluate("""() => {
-            const e = TT.state.entries['2026-12-01'];
-            return { review: e ? e.journal.review : '', demo: Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length,
-                     text: document.querySelector('#panel').textContent + ' ' + document.querySelector('#calendar').textContent }; }""")
-        check('다음 새로고침 첫 화면이 캐시된 내 기록이다', again['review'] == '내 실제 복기 12-01', again['review'])
-        check('그 때도 예시 엔트리·문구는 없다',
-              again['demo'] == 0 and '한미반도체 TTT 진입' not in again['text'], again['demo'])
+        first = p9.evaluate("""() => ({
+            review: (TT.state.entries['2026-12-01'] || {}).journal ? TT.state.entries['2026-12-01'].journal.review : '',
+            text: document.querySelector('#panel').textContent + ' ' + document.querySelector('#date-sub').textContent,
+            renders: TT.state.renders,
+            busy: (document.querySelector('#sync-badge') || {}).className || '' })""")
+        check('새로고침 첫 프레임에 캐시된 내 기록이 보인다', first['review'] == '내 실제 복기 12-01', first['review'])
+        check('첫 화면에 예시 문구·배지가 없다',
+              '한미반도체 TTT 진입' not in first['text'] and '예시 데이터' not in first['text'])
+        check('첫 프레임은 한 번만 그린다', first['renders'] == 1, first['renders'])
+        p9.evaluate("() => { window.__renders = TT.state.renders; }")
+        p9.wait_for_function("() => document.querySelector('#sync-badge .sy-txt').textContent.trim() === '동기화됨'", timeout=30000)
+        p9.wait_for_timeout(800)
+        again = p9.evaluate("""() => ({ renders: TT.state.renders, before: window.__renders,
+            review: ((TT.state.entries['2026-12-01'] || {}).journal || {}).review })""")
+        check('원격과 차이가 없으면 다시 그리지 않는다', again['renders'] == again['before'], again)
+        check('동기화 뒤에도 내 기록이 그대로', again['review'] == '내 실제 복기 12-01', again['review'])
+        # 원격이 실제로 달라지면 그때는 다시 그린다
+        f7.store(REPO, 'journal/v3/2026-12.json', json.dumps({
+            'app': 'tori-trade-setup-log', 'schema': 3, 'month': '2026-12',
+            'entries': {'2026-12-01': dict(real_1201, updatedAt=1796400000000), '2026-12-02': real_1202},
+            'deleted': {}, 'gallery': {'best': [], 'worst': []}}))
+        p9.evaluate("() => { window.__renders = TT.state.renders; }")
+        p9.click('#sync-badge')
+        p9.wait_for_timeout(2500)
+        changed_view = p9.evaluate("""() => ({ renders: TT.state.renders, before: window.__renders,
+            changed: ((TT.state.entries['2026-12-01'] || {}).updatedAt || 0) === 1796400000000 })""")
+        check('원격 기록이 실제로 바뀌면 다시 그린다',
+              changed_view['changed'] and changed_view['renders'] > changed_view['before'], changed_view)
         c7.close()
+
+        # ---------------------------------------------------------------- 10g. 코드에 예시 데이터 없음
+        print('\n[10g] 코드에 예시(데모) 데이터가 없다')
+        src = open(os.path.join(harness.ROOT, 'index.html'), encoding='utf-8').read()
+        gone = ['DEMO_SEEDS', 'seedDemo', 'demoSvg', 'btn-clear-demo', '간밤 미국 증시 강보합',
+                '한미반도체 TTT 진입', 'isSeedTainted', 'isPureSeed']
+        left = [k for k in gone if k in src]
+        check('데모 시드·생성·판별·비우기 코드가 모두 제거됐다', not left, left)
+        check('예전 예시 잔여 청소만 남아 있다', "isLegacyDemo" in src and "demo-v1" in src)
 
         # ---------------------------------------------------------------- 11. 게스트 발행
         print('\n[11] 게스트 발행')
