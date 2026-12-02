@@ -16,6 +16,7 @@ from harness import (serve, new_context, collect_errors, unlock, OUT, ASSETS, Fa
 from playwright.sync_api import sync_playwright
 
 RESULTS = []
+REPO = 'tori103/stock-journal--data'
 
 
 def check(name, ok, detail=''):
@@ -482,6 +483,201 @@ def run():
         check('원격 파일에도 차트가 남아 있다', keep == 1, keep)
         c3.close()
 
+        # ---------------------------------------------------------------- 10c. 새 브라우저 최초 연결
+        print('\n[10c] 새 브라우저 최초 연결 — 예시 데이터가 원격 기록을 덮지 않는다')
+        real_1201 = {
+            'demo': False, 'updatedAt': 1796127842937,
+            'scenario': {'kospi': {'value': '5,348.86', 'pct': 1.22, 'trend': 'up', 'asOf': '12/02', 'status': 'CLOSE'},
+                         'memo': '내 실제 시나리오 12-01', 'watchlist': [{'name': '한미반도체', 'memo': 'TTT 3번째 지지'}],
+                         'rules': [{'text': '침착하게!! 눌림 한번 더 기달리기!!', 'done': True}]},
+            'journal': {'good': [{'id': 'a1', 'name': '실제 익절 차트', 'remote': 'images/2026-12-01/a1.jpg', 'w': 800, 'h': 500, 'ts': 1}],
+                        'bad': [], 'legacy': [], 'review': '내 실제 복기 12-01', 'study': '내 공부방 12-01'}
+        }
+        real_1202 = {
+            'demo': False, 'updatedAt': 1796210000000,
+            'scenario': {'memo': '내 실제 시나리오 12-02', 'watchlist': [{'name': 'HLB', 'memo': '관찰'}], 'rules': []},
+            'journal': {'good': [{'id': 'b1', 'name': '실제 차트 B1', 'remote': 'images/2026-12-02/b1.jpg', 'w': 800, 'h': 500, 'ts': 1},
+                                 {'id': 'b2', 'name': '실제 차트 B2', 'remote': 'images/2026-12-02/b2.jpg', 'w': 800, 'h': 500, 'ts': 2}],
+                        'bad': [], 'legacy': [], 'review': '잦은 매매 많이 한날', 'study': ''}
+        }
+        real_1130 = {
+            'demo': False, 'updatedAt': 1796000000000,
+            'scenario': {'memo': '내 실제 시나리오 11-30', 'watchlist': [], 'rules': []},
+            'journal': {'good': [], 'bad': [], 'legacy': [{'id': 'c1', 'name': '실제 차트 C1', 'remote': 'images/2026-11-30/c1.jpg', 'w': 800, 'h': 500, 'ts': 1}],
+                        'review': '내 실제 복기 11-30', 'study': ''}
+        }
+
+        def seed_remote(fake_repo):
+            fake_repo.store(REPO, 'journal/v3/index.json', json.dumps({
+                'app': 'tori-trade-setup-log', 'schema': 3, 'months': ['2026-11', '2026-12'],
+                'settings': {'rules': ['내 원칙 하나'], 'customTags': [], 'avatar': ''},
+                'settingsUpdatedAt': '2026-12-01T00:00:00.000Z'}))
+            fake_repo.store(REPO, 'journal/v3/2026-12.json', json.dumps({
+                'app': 'tori-trade-setup-log', 'schema': 3, 'month': '2026-12',
+                'entries': {'2026-12-01': real_1201, '2026-12-02': real_1202},
+                'deleted': {}, 'gallery': {'best': [], 'worst': []}}))
+            fake_repo.store(REPO, 'journal/v3/2026-11.json', json.dumps({
+                'app': 'tori-trade-setup-log', 'schema': 3, 'month': '2026-11',
+                'entries': {'2026-11-30': real_1130},
+                'deleted': {}, 'gallery': {'best': [], 'worst': []}}))
+
+        def connect_via_settings(pg):
+            pg.click('#btn-settings')
+            pg.wait_for_timeout(200)
+            pg.fill('#set-gh-token', 'github_pat_testtoken')
+            pg.click('#btn-gh-test')
+            pg.wait_for_function("() => document.querySelector('#sync-badge').classList.contains('is-ok')", timeout=25000)
+            pg.wait_for_timeout(1200)
+
+        f4 = FakeGitHub()
+        seed_remote(f4)
+        c4 = new_context(browser)        # 토큰 없는 새 브라우저 = 예시 데이터가 먼저 만들어진다
+        f4.route(c4)
+        p6 = c4.new_page()
+        collect_errors(p6, errs)
+        p6.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p6)
+        p6.wait_for_timeout(700)
+        demo_n = p6.evaluate("() => Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length")
+        check('새 브라우저에 예시 데이터가 만들어진다', demo_n == 3, demo_n)
+        check('예시 데이터 updatedAt 은 0 (원격을 이기지 못한다)',
+              p6.evaluate("() => Object.keys(TT.state.entries).every(d => (TT.state.entries[d].updatedAt || 0) === 0)"))
+        connect_via_settings(p6)
+        local = p6.evaluate("""() => ['2026-12-01','2026-12-02','2026-11-30'].map(d => {
+            const e = TT.state.entries[d];
+            return e ? {demo: !!e.demo, review: e.journal.review, good: e.journal.good.length, memo: e.scenario.memo} : null; })""")
+        check('원격 12-01 기록을 받아온다', local[0] and local[0]['review'] == '내 실제 복기 12-01' and local[0]['good'] == 1, local[0])
+        check('원격 12-02 기록을 받아온다', local[1] and local[1]['review'] == '잦은 매매 많이 한날' and local[1]['good'] == 2, local[1])
+        check('원격 11-30 기록을 받아온다', local[2] and local[2]['review'] == '내 실제 복기 11-30', local[2])
+        check('예시 데이터는 남아 있지 않다',
+              p6.evaluate("() => Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length") == 0)
+        check('예시 차트(한미반도체 TTT 진입)가 화면 기록에 없다',
+              p6.evaluate("() => JSON.stringify(TT.state.entries).indexOf('한미반도체 TTT 진입') < 0"))
+        r12 = f4.read_json(REPO, 'journal/v3/2026-12.json')
+        r11 = f4.read_json(REPO, 'journal/v3/2026-11.json')
+        e12 = (r12 or {}).get('entries', {})
+        check('원격 2026-12 파일에 12-01·12-02 가 그대로',
+              sorted(e12.keys()) == ['2026-12-01', '2026-12-02'], sorted(e12.keys()))
+        check('원격 12-01 복기·차트 보존',
+              (e12.get('2026-12-01', {}).get('journal') or {}).get('review') == '내 실제 복기 12-01'
+              and len((e12.get('2026-12-01', {}).get('journal') or {}).get('good') or []) == 1)
+        check('원격 12-02 차트 2장 보존',
+              len((e12.get('2026-12-02', {}).get('journal') or {}).get('good') or []) == 2)
+        check('원격 2026-11 파일에 11-30 보존',
+              '2026-11-30' in ((r11 or {}).get('entries') or {}))
+        check('원격 파일에 예시 문구가 올라가지 않았다',
+              '한미반도체는 TTT 3번째 지지에서 기준봉 돌파로 진입' not in json.dumps(r12, ensure_ascii=False)
+              and '한미반도체는 TTT 3번째 지지에서 기준봉 돌파로 진입' not in json.dumps(r11, ensure_ascii=False))
+        check('원격 설정(원칙)도 덮어쓰지 않는다',
+              (f4.read_json(REPO, 'journal/v3/index.json') or {}).get('settings', {}).get('rules') == ['내 원칙 하나'],
+              (f4.read_json(REPO, 'journal/v3/index.json') or {}).get('settings'))
+        c4.close()
+
+        # ---------------------------------------------------------------- 10d. 플래그가 지워진 예시(사고 재현)
+        print('\n[10d] 예시 플래그가 지워져도 원격 기록을 덮지 않는다 (사고 재현)')
+        f5 = FakeGitHub()
+        seed_remote(f5)
+        c5 = new_context(browser)
+        f5.route(c5)
+        p7 = c5.new_page()
+        collect_errors(p7, errs)
+        p7.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p7)
+        p7.wait_for_timeout(700)
+        # 실제 사고처럼: 예시 칸이 demo=false + 최신 updatedAt 로 바뀐 상태 (지수 불러오기·입력 등)
+        p7.evaluate("""() => { const e = TT.entryOf('2026-12-01');
+            e.demo = false; e.seed = ''; e.updatedAt = Date.now(); TT.save(); }""")
+        connect_via_settings(p7)
+        r12b = (f5.read_json(REPO, 'journal/v3/2026-12.json') or {}).get('entries', {})
+        check('원격 12-01 복기가 예시로 바뀌지 않았다',
+              (r12b.get('2026-12-01', {}).get('journal') or {}).get('review') == '내 실제 복기 12-01',
+              (r12b.get('2026-12-01', {}).get('journal') or {}).get('review'))
+        check('원격 12-01 실제 차트 1장 유지',
+              len((r12b.get('2026-12-01', {}).get('journal') or {}).get('good') or []) == 1)
+        check('원격 12-02 기록도 그대로',
+              (r12b.get('2026-12-02', {}).get('journal') or {}).get('review') == '잦은 매매 많이 한날')
+        check('화면에는 원격 실제 기록이 보인다',
+              p7.evaluate("() => (TT.state.entries['2026-12-01'] || {}).journal ? TT.state.entries['2026-12-01'].journal.review : ''") == '내 실제 복기 12-01')
+        c5.close()
+
+        # ---------------------------------------------------------------- 10e. 한 날짜만 올려도 다른 날짜가 남는다
+        print('\n[10e] 월 파일 부분 업로드 — 다른 날짜 보존')
+        f6 = FakeGitHub()
+        seed_remote(f6)
+        c6 = new_context(browser, gh=True)     # 토큰이 있는 빈 브라우저 (예시 없음)
+        f6.route(c6)
+        p8 = c6.new_page()
+        collect_errors(p8, errs)
+        p8.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p8)
+        p8.wait_for_timeout(2500)
+        check('먼저 원격 12-01·12-02 를 받아온다',
+              p8.evaluate("() => ['2026-12-01','2026-12-02'].every(d => TT.state.entries[d] && TT.state.entries[d].journal.review)"))
+        p8.evaluate("""() => { const e = TT.entryOf('2026-12-03');
+            e.scenario.memo = '오늘 새로 쓴 시나리오'; e.journal.review = '오늘 새로 쓴 복기';
+            e.updatedAt = Date.now(); TT.save(); }""")
+        p8.click('#sync-badge')
+        p8.wait_for_timeout(3000)
+        after = sorted(((f6.read_json(REPO, 'journal/v3/2026-12.json') or {}).get('entries') or {}).keys())
+        check('새 날짜를 올리면서 12-01·12-02 를 지우지 않는다',
+              after == ['2026-12-01', '2026-12-02', '2026-12-03'], after)
+        c6.close()
+
+        # ---------------------------------------------------------------- 10f. 새로고침 때 예시가 먼저 보이지 않는다
+        print('\n[10f] 동기화 기기 새로고침 — 예시 데이터가 먼저 그려지지 않는다')
+        f7 = FakeGitHub()
+        seed_remote(f7)
+        f7.delay = 0.45                    # 동기화를 늦춰 '동기화 전 첫 화면'을 본다
+        c7 = new_context(browser)
+        f7.route(c7)
+        p9 = c7.new_page()
+        collect_errors(p9, errs)
+        p9.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p9)
+        p9.wait_for_timeout(600)
+        # 토큰 없는 첫 방문 → 예시가 화면에 있고, 사용자가 본 상태로 저장됨
+        p9.evaluate("() => TT.save()")
+        p9.wait_for_timeout(300)
+        check('(전제) 저장된 예시 데이터가 있다',
+              p9.evaluate("() => JSON.parse(localStorage.getItem('ttsl.v3.data')).entries['2026-12-01'].demo === true"))
+        p9.evaluate("""() => {
+            localStorage.setItem('tori.stockjournal.github', JSON.stringify({owner:'tori103', repo:'stock-journal--data', branch:'main', token:'github_pat_testtoken'}));
+            localStorage.setItem('tori.stockjournal.lockuntil', String(Date.now() + 24 * 3600 * 1000)); }""")
+        p9.reload(wait_until='load')
+        first_paint = p9.evaluate("""() => ({
+            demo: Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length,
+            text: document.querySelector('#panel').textContent + ' ' + document.querySelector('#date-sub').textContent + ' ' + document.querySelector('#date-label').textContent,
+            sync: (document.querySelector('#sync-badge') || {}).className || '' }) """)
+        check('새로고침 직후(동기화 전) 예시 엔트리가 없다', first_paint['demo'] == 0, first_paint['demo'])
+        check('새로고침 직후 예시 문구가 화면에 없다',
+              '한미반도체' not in first_paint['text'] and '알테오젠' not in first_paint['text'],
+              first_paint['text'][:120])
+        check('동기화 전 배지는 “동기화 중”', 'is-busy' in first_paint['sync'], first_paint['sync'])
+        p9.wait_for_function("() => document.querySelector('#sync-badge').classList.contains('is-ok')", timeout=30000)
+        p9.wait_for_timeout(1200)
+        p9.evaluate("() => { TT.setDate('2026-12-01'); TT.renderAll(); }")
+        p9.wait_for_timeout(200)
+        check('동기화 후 화면에 실제 12-01 복기',
+              '내 실제 복기 12-01' in p9.evaluate("() => document.querySelector('#panel').textContent"))
+        cached = p9.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
+            const e = (d.entries || {})['2026-12-01'] || null;
+            return e ? {review: e.journal.review, demo: !!e.demo, seed: e.seed || ''} : null; }""")
+        check('원격 기록이 localStorage 에 캐시된다',
+              cached and cached['review'] == '내 실제 복기 12-01' and not cached['demo'], cached)
+        check('캐시에 예시 엔트리가 남지 않았다',
+              p9.evaluate("""() => { const d = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}');
+                  return Object.keys(d.entries || {}).filter(k => d.entries[k].demo).length; }""") == 0)
+        # 다시 새로고침 — 첫 프레임부터 내 기록
+        p9.reload(wait_until='load')
+        again = p9.evaluate("""() => {
+            const e = TT.state.entries['2026-12-01'];
+            return { review: e ? e.journal.review : '', demo: Object.keys(TT.state.entries).filter(d => TT.state.entries[d].demo).length,
+                     text: document.querySelector('#panel').textContent + ' ' + document.querySelector('#calendar').textContent }; }""")
+        check('다음 새로고침 첫 화면이 캐시된 내 기록이다', again['review'] == '내 실제 복기 12-01', again['review'])
+        check('그 때도 예시 엔트리·문구는 없다',
+              again['demo'] == 0 and '한미반도체 TTT 진입' not in again['text'], again['demo'])
+        c7.close()
+
         # ---------------------------------------------------------------- 11. 게스트 발행
         print('\n[11] 게스트 발행')
         fake2 = FakeGitHub()
@@ -533,6 +729,88 @@ def run():
         check('발행한 내용이 게스트 화면에 보인다', gp2.evaluate("() => TT.entryOf('2026-12-02').journal.good.length") == 1)
         gp2.screenshot(path=os.path.join(OUT, 'guest-published-mobile.png'), full_page=True)
         cg2.close()
+
+        # ---------------------------------------------------------------- 11b. 모바일 라이트박스
+        print('\n[11b] 모바일 라이트박스 — 폭 넘침·터치 스와이프')
+        cl = new_context(browser, mobile=True)
+        lp = cl.new_page()
+        collect_errors(lp, errs)
+        lp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(lp)
+        lp.wait_for_timeout(700)
+        lp.evaluate("() => { TT.state.entries = {}; TT.state.gallery = {}; TT.state.deleted = {}; TT.setDate('2026-12-02'); TT.setTab('journal'); TT.renderAll(); }")
+        lp.wait_for_timeout(300)
+        for _i in range(10):
+            add_image(lp, '#block-good [data-act="pick"]')
+            lp.wait_for_timeout(450)
+        shots = lp.evaluate("() => TT.entryOf('2026-12-02').journal.good.length")
+        check('썸네일 확인용 차트 10장', shots == 10, shots)
+        lp.click('#block-good .t-open')
+        lp.wait_for_timeout(500)
+        m = lp.evaluate("""() => {
+            const card = document.querySelector('#viewer .viewer-card');
+            const stage = document.querySelector('#viewer-stage');
+            const img = document.querySelector('#viewer-img');
+            const strip = document.querySelector('#viewer-strip');
+            const r = el => { const b = el.getBoundingClientRect(); return {l:b.left, r:b.right, w:b.width, t:b.top, b:b.bottom, h:b.height}; };
+            return { vw: innerWidth, vh: innerHeight,
+                     docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth,
+                     docH: document.documentElement.scrollHeight,
+                     card: r(card), stage: r(stage), img: r(img), strip: r(strip),
+                     stripScroll: strip.scrollWidth, stripClient: strip.clientWidth,
+                     stageTA: getComputedStyle(stage).touchAction, imgTA: getComputedStyle(img).touchAction,
+                     count: (document.querySelector('#viewer-title .vcount') || {}).textContent };
+        }""")
+        vw = m['vw']
+        check('문서 가로 스크롤 없음', m['docW'] <= vw and m['bodyW'] <= vw, (m['docW'], m['bodyW'], vw))
+        check('라이트박스 카드가 화면 안', m['card']['l'] >= 0 and m['card']['r'] <= vw + 0.5, m['card'])
+        check('무대 오른쪽이 화면 안', m['stage']['r'] <= vw + 0.5, m['stage'])
+        check('차트 이미지가 화면 안에 온전히',
+              m['img']['l'] >= 0 and m['img']['r'] <= vw + 0.5 and m['img']['t'] >= 0 and m['img']['b'] <= m['vh'] + 0.5,
+              m['img'])
+        check('오른쪽 화살표(›)가 화면 안',
+              lp.evaluate("() => { const b = document.querySelector('#viewer .stage-nav.next').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }"))
+        check('썸네일 줄은 카드 안에서만 가로 스크롤',
+              m['strip']['r'] <= vw + 0.5 and m['stripScroll'] > m['stripClient'], m['strip'])
+        check('무대·이미지에 touch-action:pan-y',
+              m['stageTA'] == 'pan-y' and m['imgTA'] == 'pan-y', (m['stageTA'], m['imgTA']))
+        lp.screenshot(path=os.path.join(OUT, 'viewer-mobile-10.png'))
+
+        def touch_swipe(pg, direction, dx=120, dy=0):
+            return pg.evaluate("""(a) => {
+                const stage = document.querySelector('#viewer-stage');
+                const b = stage.getBoundingClientRect();
+                const y0 = b.top + b.height / 2;
+                const x0 = a.dir === 'left' ? b.right - 30 : b.left + 30;
+                const mk = (x, y) => new Touch({ identifier: 7, target: stage, clientX: x, clientY: y, pageX: x, pageY: y,
+                                                 screenX: x, screenY: y, radiusX: 2, radiusY: 2, force: 1 });
+                const send = (type, touches, changed) => stage.dispatchEvent(new TouchEvent(type, {
+                    touches: touches, targetTouches: touches, changedTouches: changed, bubbles: true, cancelable: true }));
+                const x1 = a.dir === 'left' ? x0 - a.dx : x0 + a.dx;
+                const y1 = y0 + a.dy;
+                send('touchstart', [mk(x0, y0)], [mk(x0, y0)]);
+                [0.3, 0.6, 0.85, 1].forEach(t => send('touchmove', [mk(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)], [mk(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)]));
+                send('touchend', [], [mk(x1, y1)]);
+                return true;
+            }""", {'dir': direction, 'dx': dx, 'dy': dy})
+
+        first = lp.evaluate("() => ({ id: TT.state.ui.viewer.id, count: (document.querySelector('#viewer-title .vcount')||{}).textContent, src: document.querySelector('#viewer-img').getAttribute('src') })")
+        touch_swipe(lp, 'left')
+        lp.wait_for_timeout(350)
+        second = lp.evaluate("() => ({ id: TT.state.ui.viewer.id, count: (document.querySelector('#viewer-title .vcount')||{}).textContent })")
+        check('터치로 왼쪽 스와이프 → 다음 이미지',
+              second['id'] != first['id'] and (second['count'] or '').startswith('2 / 10'), (first, second))
+        touch_swipe(lp, 'right')
+        lp.wait_for_timeout(350)
+        third = lp.evaluate("() => ({ id: TT.state.ui.viewer.id, count: (document.querySelector('#viewer-title .vcount')||{}).textContent })")
+        check('터치로 오른쪽 스와이프 → 이전 이미지',
+              third['id'] == first['id'] and (third['count'] or '').startswith('1 / 10'), third)
+        touch_swipe(lp, 'left', dx=20, dy=140)
+        lp.wait_for_timeout(300)
+        fourth = lp.evaluate("() => (document.querySelector('#viewer-title .vcount')||{}).textContent")
+        check('세로로 밀면 넘어가지 않는다', (fourth or '').startswith('1 / 10'), fourth)
+        lp.screenshot(path=os.path.join(OUT, 'viewer-mobile-swipe.png'))
+        cl.close()
 
         # ---------------------------------------------------------------- 12. 설정 · 백업 · 비밀번호
         print('\n[12] 설정 · 백업 · 비밀번호')

@@ -10,6 +10,7 @@ import json
 import os
 import socketserver
 import threading
+import time
 
 _PW_LIBS = '/workspace/.cache/pw-libs/root/usr/lib/x86_64-linux-gnu'
 if os.path.isdir(_PW_LIBS):
@@ -66,6 +67,7 @@ class FakeGitHub:
         self.fail_status = None
         self.blobs = {}
         self._pending = {}
+        self.delay = 0       # 응답을 늦춰 '동기화 전 첫 화면'을 검사할 때 쓴다(초)
 
     # ---------- 준비 ----------
     def store(self, repo, path, data, branch='main'):
@@ -86,6 +88,8 @@ class FakeGitHub:
         route.fulfill(status=status, headers={'content-type': 'application/json'}, body=json.dumps(obj))
 
     def _handle(self, route, request):
+        if self.delay:
+            time.sleep(self.delay)
         url = request.url.replace('https://api.github.com', '')
         path_only, _, query = url.partition('?')
         method = request.method

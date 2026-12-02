@@ -614,30 +614,34 @@ html[data-theme="light"] .jt-block.bad .jt-title .badge{color:#fff;background:va
 
 /* ============================================================ 오버레이 공통 */
 .overlay{position:fixed;inset:0;z-index:70;display:grid;place-items:center;
+  box-sizing:border-box;width:100%;max-width:100vw;min-width:0;overflow:hidden;
   padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
   background:rgba(3,5,9,.80);
   backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1)}
 .overlay[hidden]{display:none}
 /* 크게 보기 카드는 화면 높이를 꽉 채운다 — 이미지 칸 높이가 확정되어야 어떤 브라우저에서도
-   이미지가 칸을 넘지 않고 정중앙에 들어간다. (dvh: 아이폰 사파리 주소창이 떠 있어도 실제 보이는 높이) */
-.viewer-card{width:min(1100px,100%);max-width:100%;min-width:0;
+   이미지가 칸을 넘지 않고 정중앙에 들어간다. (dvh: 아이폰 사파리 주소창이 떠 있어도 실제 보이는 높이)
+   너비는 %가 아닌 vw 기준으로 상한을 둔다 — 그리드 안에서 %는 사파리가 내용 너비로 풀어
+   썸네일이 많을 때 카드가 화면 밖으로 넓어진다. */
+.viewer-card{box-sizing:border-box;width:min(1100px, calc(100vw - 36px));max-width:calc(100vw - 36px);min-width:0;overflow:hidden;
   height:calc(100vh - 36px);height:calc(100dvh - 36px);
   max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);
   display:flex;flex-direction:column;gap:10px}
-.viewer-bar{display:flex;align-items:center;gap:10px;color:#e5edf8;flex:none}
-.viewer-title{font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:.01em}
+.viewer-bar{display:flex;align-items:center;gap:10px;color:#e5edf8;flex:none;box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.viewer-title{font-size:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:.01em;min-width:0;max-width:100%}
 .viewer-title b{font-size:13px;font-weight:850;letter-spacing:-0.02em}
 .viewer-title .vcount{font-size:10px;font-weight:850;color:#0b1017;background:#e7edf6;border-radius:7px;padding:2px 7px;letter-spacing:.02em}
 .viewer-close{margin-left:auto;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e5edf8;font-size:15px;transition:all .15s}
 .viewer-close:hover{background:rgba(255,90,110,.85);border-color:transparent}
-.viewer-stage{position:relative;flex:1 1 0;min-width:0;min-height:0;overflow:hidden;border-radius:18px;touch-action:pan-y;
+.viewer-stage{position:relative;flex:1 1 0;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:0;overflow:hidden;border-radius:18px;touch-action:pan-y;
   background:radial-gradient(70% 60% at 50% 40%, rgba(255,255,255,.04), transparent 70%)}
 /* 이미지는 무대 위에 절대 배치해 inset:0 + margin:auto 로 정중앙에 둔다.
    붙박이 아닌 배치(플렉스·그리드 아이템)에서는 사파리가 이미지 고유 너비를 최소값으로 잡아
    무대 밖으로 밀어내고 오른쪽이 잘리는 문제가 있어, 흐름에서 빼내는 쪽이 확실하다. */
 .viewer-stage img{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;display:block;
-  width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;
+  box-sizing:border-box;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;
+  touch-action:pan-y;pointer-events:auto;
   border-radius:12px;background:#05080d;
   border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 80px -50px #000;
   transition:transform .22s ease,opacity .22s ease;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
@@ -649,20 +653,22 @@ html[data-theme="light"] .jt-block.bad .jt-title .badge{color:#fff;background:va
 .stage-nav:hover{background:rgba(255,90,90,.75);border-color:transparent;transform:translateY(-50%) scale(1.04)}
 .stage-nav.prev{left:8px}
 .stage-nav.next{right:8px}
-.viewer-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#94a3b8;font-size:10.5px;flex:none}
+.viewer-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#94a3b8;font-size:10.5px;flex:none;box-sizing:border-box;width:100%;max-width:100%;min-width:0}
 /* 크게 보기 오버레이는 테마와 상관없이 어두운 배경 — 라이트 테마에서도 버튼·안내 글자가 보이게 */
 html[data-theme="light"] #viewer .btn{color:#e5edf8;border-color:rgba(255,255,255,.16);
   background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02))}
 html[data-theme="light"] #viewer .btn-danger{color:#ffb4bf;border-color:rgba(255,122,148,.34);background:rgba(255,90,110,.10)}
 html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
 .swipe-hint{margin-left:auto;font-size:10px;color:#64748b;letter-spacing:.03em}
-.viewer-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:none}
-.vstrip-item{flex:none;width:58px;height:40px;border-radius:9px;overflow:hidden;border:2px solid transparent;opacity:.5;transition:opacity .15s,border-color .15s}
+/* 썸네일 줄은 자기 안에서만 가로 스크롤 — 부모 카드 너비를 절대 밀어내지 않는다 */
+.viewer-strip{display:flex;flex-wrap:nowrap;gap:6px;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+  overflow-x:auto;overflow-y:hidden;padding-bottom:2px;flex:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+.vstrip-item{flex:0 0 auto;width:58px;height:40px;border-radius:9px;overflow:hidden;border:2px solid transparent;opacity:.5;transition:opacity .15s,border-color .15s}
 .vstrip-item img{width:100%;height:100%;object-fit:cover}
 .vstrip-item.on{border-color:var(--gold);opacity:1}
 
 /* ============================================================ Best 10 / Worst 5 */
-.gallery-card{width:min(980px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:var(--r-xl);
+.gallery-card{box-sizing:border-box;width:min(980px, calc(100vw - 36px));max-width:calc(100vw - 36px);min-width:0;max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:var(--r-xl);
   background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.008) 30%), var(--panel-solid);
   border:1px solid var(--line);box-shadow:0 40px 80px -40px #000;overflow:hidden}
 .gallery-head{position:relative;display:flex;align-items:center;gap:9px;padding:15px 17px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;flex:none}
@@ -699,7 +705,7 @@ html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
 .gallery-head,.gallery-foot{flex:none}
 
 /* ============================================================ 설정 · 발행 */
-.sheet{width:min(580px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:var(--r-xl);
+.sheet{box-sizing:border-box;width:min(580px, calc(100vw - 36px));max-width:calc(100vw - 36px);min-width:0;max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:var(--r-xl);
   background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.008) 24%), var(--panel-solid);
   border:1px solid var(--line);box-shadow:0 40px 80px -40px #000;overflow:hidden}
 .sheet-head{display:flex;align-items:center;gap:9px;padding:16px 18px;border-bottom:1px solid var(--line-2);flex:none}
@@ -787,7 +793,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 @media (max-width:760px){
   body{font-size:14.5px}
   .overlay{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-  .viewer-card{gap:8px}
+  .viewer-card{gap:8px;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+  .gallery-card,.sheet{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
   .shell{padding:13px 13px 54px}
   .topbar-inner{padding:10px 13px;gap:10px;flex-wrap:wrap}
   .brand-ring{width:38px;height:38px;border-radius:13px}
@@ -1131,6 +1138,58 @@ const OLD_RULES = [
   '계획에 없는 종목은 진입하지 않는다',
   '장 마감 전 미체결 주문을 정리한다'
 ];
+/* ---------- 예시(데모) 기록 식별 ----------
+   seedDemo()가 만든 기록은 어떤 경우에도 클라우드로 올리지 않고, 원격 기록을 이기지 못한다.
+   예전 버전에서 demo 표시가 지워진 기록도 시드 문구로 알아본다. */
+const SEED_MARK = 'demo-v1';
+/* seedDemo()가 쓰는 예시 내용 — '예시인지' 판단할 때 이 문장과 정확히 같은지 본다.
+   (문구 일부만 비슷한 내 실제 기록을 예시로 오해하지 않도록 통짜 비교) */
+const DEMO_SEEDS = [
+  {
+    memo: '간밤 미국 증시 강보합. 갭업 출발 예상되지만 시초 변동성 구간(09:00~09:10)은 관망.\n10시 이후 5분봉 눌림 확인 후 진입. 계획에 없는 종목은 보지 않는다.',
+    watch: [['알테오젠', '09:20 눌림 · 5일선 지지'], ['SK하이닉스', '갭업 추격 금지 · 시초 눌림만'], ['삼성전자', '관찰만']],
+    good: ['알테오젠 5분봉 익절', 'SK하이닉스 눌림 매수'],
+    bad: ['에코프로비엠 손절'],
+    review: '알테오젠은 10:05 기준봉 돌파 후 진입, 목표 구간에서 절반 익절. 계획대로.\n에코프로비엠은 타점보다 0.8% 위에서 미리 들어간 게 손절 원인.',
+    study: '기준봉 조건 — 5분봉 시가 대비 거래량 2배, 윗꼬리 짧은 양봉. 돌파 후 첫 눌림에서만 진입하고 두 번째 눌림은 손절가가 멀어서 제외.'
+  },
+  {
+    memo: '전일 고점 부근 매물 소화 구간. 지수가 -0.5% 이내에서 버티면 오전 저점 확인 후 반도체 단타만.\n지수 이탈 시 매매 규모 절반으로 축소.',
+    watch: [['한미반도체', 'TTT 3번째 지지 확인'], ['두산에너빌리티', '41,000 이탈 시 관심 제외']],
+    good: ['한미반도체 TTT 진입'],
+    bad: ['HLB 추격 손절', '리가켐바이오 시초 실패'],
+    review: '한미반도체는 TTT 3번째 지지에서 기준봉 돌파로 진입, 목표 초과 달성.\nHLB는 관심종목 밖 종목을 뉴스 보고 추격한 게 유일한 원칙 위반.',
+    study: 'HLB처럼 뉴스로 급등한 종목은 09:00~09:10 고가놀이 확률이 높다. 조건검색식에 당일 뉴스 제외 필터를 넣고, 관심종목 밖 종목은 주문 전 10초 멈추기.'
+  },
+  {
+    memo: '월말 수급 청산 이후 수급 유입 기대. 갭업 추격 금지, 시초 눌림(전일 종가 부근)에서만 진입.\n오후 2시 이후 종가 흐름만 관찰.',
+    watch: [['SK하이닉스', '전일 종가 부근 눌림'], ['카카오', '재료 소멸 확인 후 접근']],
+    good: ['SK하이닉스 눌림목'],
+    bad: [],
+    review: 'SK하이닉스 갭업 +1.8% 시초를 참고해 09:20 눌림에서 기준봉 진입, 4.8% 익절. 갭업 추격 금지 원칙이 수익을 만든 날.',
+    study: '갭업 추격 금지 원칙이 실제로 수익을 만든 날. 갭업 폭이 +2%를 넘으면 매매 규모를 절반으로 줄인다.'
+  }
+];
+function seedTextOf(e) {
+  const s = (e && e.scenario) || {};
+  const j = (e && e.journal) || {};
+  return [String(s.memo || ''), String(j.review || ''), String(j.study || '')];
+}
+/* 시드에서 태어난 기록(플래그) */
+function isSeedEntry(e) { return !!(e && (e.demo || e.seed)); }
+/* 시드 플래그가 지워졌어도 내용이 예시 그대로인 기록 — 문장 통짜 비교 */
+function isSeedTainted(e) {
+  if (!e) return false;
+  if (isSeedEntry(e)) return true;
+  const mine = seedTextOf(e);
+  for (let i = 0; i < DEMO_SEEDS.length; i++) {
+    const d = DEMO_SEEDS[i];
+    for (let k = 0; k < mine.length; k++) {
+      if (mine[k] && mine[k] === d[{ 0: 'memo', 1: 'review', 2: 'study' }[k]]) return true;
+    }
+  }
+  return false;
+}
 const DAYS = ['일','월','화','수','목','금','토'];
 const IMG_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
@@ -1289,6 +1348,7 @@ function blankIndex() { return { value: '', pct: null, trend: '', asOf: '', stat
 function blankEntry() {
   return {
     demo: false,
+    seed: '',
     updatedAt: null,
     scenario: {
       kospi: blankIndex(),
@@ -1372,6 +1432,7 @@ function normalizeEntry(src) {
   const jn = (e.journal && typeof e.journal === 'object') ? e.journal : {};
   const out = base;
   out.demo = !!e.demo;
+  out.seed = String(e.seed || '');
   out.updatedAt = Number(e.updatedAt) || null;
   out.scenario.kospi = normIndex(sc.kospi);
   out.scenario.kosdaq = normIndex(sc.kosdaq);
@@ -1490,6 +1551,40 @@ function hasJournal(j) {
 }
 function hasContent(e) { return !!e && (hasScenario(e.scenario) || hasJournal(e.journal)); }
 
+/* 사용자가 직접 손댄 칸은 '내 기록'이 된다 — 예시 표식(플래그)을 떼고 수정 시각을 남긴다.
+   (예시 문구가 남아 있으면 올리지 않는 판단은 isSeedTainted가 따로 한다) */
+function claimEntry(e) {
+  if (!e) return e;
+  e.demo = false;
+  e.seed = '';
+  e.updatedAt = Date.now();
+  return e;
+}
+/* 예시 기록은 흔적(삭제 표시) 없이 이 브라우저에서만 비운다.
+   삭제 표시를 남기면 원격의 같은 날짜 기록까지 지워진다. */
+/* 예시 그대로인 칸(사용자가 붙인 실제 차트가 없는) — 연결된 기기에서 비울 대상 */
+function isPureSeed(e) {
+  if (!e || !isSeedTainted(e)) return false;
+  const lists = [((e.scenario || {}).watchImages) || [], ((e.journal || {}).good) || [],
+                 ((e.journal || {}).bad) || [], ((e.journal || {}).legacy) || []];
+  for (let i = 0; i < lists.length; i++) {
+    for (let k = 0; k < lists[i].length; k++) {
+      const im = lists[i][k];
+      if (!im) continue;
+      /* 예시 차트는 그림으로 그린 svg 하나뿐이다 — 진짜 사진·클라우드 파일이 붙었으면 예시가 아니다 */
+      if (im.remote || String(im.src || '').indexOf('data:image/svg+xml') !== 0) return false;
+    }
+  }
+  return true;
+}
+function dropSeedEntries() {
+  let n = 0;
+  Object.keys(state.entries).forEach(function (d) {
+    if (isPureSeed(state.entries[d])) { delete state.entries[d]; n++; }
+  });
+  return n;
+}
+
 /* 사람이 쓴 내용이 있는가 — 지수 숫자만 채워진 칸은 '기록'으로 치지 않는다.
    (동기화 중 빈 칸이 원격 기록을 덮어쓰지 않게 하는 기준) */
 function hasAuthored(e) {
@@ -1579,11 +1674,19 @@ function serialEntry(e) {
     journal: e.journal,
     archive: e.archive
   });
+  if (e.seed) c.seed = String(e.seed);      // 예시 표식은 있을 때만 기록한다
   c.scenario.watchImages = (c.scenario.watchImages || []).map(serialImage);
   c.journal.good = (c.journal.good || []).map(serialImage);
   c.journal.bad = (c.journal.bad || []).map(serialImage);
   c.journal.legacy = (c.journal.legacy || []).map(serialImage);
   return c;
+}
+function serialGalleryItem(im) {
+  const o = serialImage(im);
+  if (im && im.date) o.date = im.date;
+  if (im && im.imageId) o.imageId = im.imageId;
+  if (im && im.addedAt) o.addedAt = im.addedAt;
+  return o;
 }
 function serialGallery(g) {
   const out = {};
@@ -1880,12 +1983,14 @@ function refreshCloudUi() {
 }
 
 function takeRemoteEntry(ds, rem) {
-  if (rem.demo) return false;
+  if (isSeedEntry(rem)) return false;          // 원격에 남은 예시 기록은 가져오지 않는다
   if (!hasAuthored(rem)) return false;            // 빈 원격 기록은 가져오지 않는다
   const del = state.deleted[ds] || 0;
   if (del && del > (Number(rem.updatedAt) || 0)) return false;
   const loc = state.entries[ds];
   if (!loc) { state.entries[ds] = rem; return true; }
+  /* 예시 기록은 내 기록이 아니다 — 원격의 실제 기록이 항상 이긴다 */
+  if (isSeedTainted(loc)) { state.entries[ds] = rem; return true; }
   if (!hasAuthored(loc)) { state.entries[ds] = rem; return true; }   // 지수만 있는 빈 칸은 원격 기록으로 채운다
   if ((Number(rem.updatedAt) || 0) > (Number(loc.updatedAt) || 0)) { state.entries[ds] = rem; return true; }
   return false;
@@ -2007,14 +2112,82 @@ function monthPayload(m) {
   Object.keys(state.entries).sort().forEach(function (d) {
     if (monthOf(d) !== m) return;
     const e = state.entries[d];
-    if (!e || e.demo || !hasContent(e)) return;
+    if (!e || isSeedTainted(e) || !hasContent(e)) return;   // 예시 기록은 올리지 않는다
     entries[d] = serialEntry(e);
   });
   const deleted = {};
   Object.keys(state.deleted).forEach(function (d) { if (monthOf(d) === m) deleted[d] = new Date(state.deleted[d]).toISOString(); });
   const g = state.gallery[m];
-  const gallery = g ? { best: (g.best || []).map(serialImage), worst: (g.worst || []).map(serialImage) } : { best: [], worst: [] };
+  const gallery = g ? { best: (g.best || []).map(serialGalleryItem), worst: (g.worst || []).map(serialGalleryItem) } : { best: [], worst: [] };
   return { app: APP_ID, schema: SCHEMA, month: m, updatedAt: new Date().toISOString(), entries: entries, deleted: deleted, gallery: gallery };
+}
+
+/* 원격에 이미 있던 같은 달의 기록을 합친다 — 내 기기에 없는 날짜를 지우지 않는다. */
+function delMs(v) { return (typeof v === 'number') ? v : (Date.parse(v) || 0); }
+function mergeMonthPayload(m, local, remote) {
+  const deleted = {};
+  Object.keys((remote && remote.deleted) || {}).forEach(function (d) {
+    if (!isDate(d) || monthOf(d) !== m) return;
+    const raw = remote.deleted[d];
+    deleted[d] = (typeof raw === 'number') ? new Date(raw).toISOString() : raw;   // 원래 형식(ISO) 유지
+  });
+  Object.keys((local && local.deleted) || {}).forEach(function (d) {
+    if (!isDate(d)) return;
+    const raw = local.deleted[d];
+    deleted[d] = (typeof raw === 'number') ? new Date(raw).toISOString() : raw;
+  });
+
+  const entries = {};
+  const remEnts = (remote && remote.entries) || {};
+  Object.keys(remEnts).forEach(function (d) {
+    if (!isDate(d) || monthOf(d) !== m) return;
+    const re = normalizeEntry(remEnts[d]);
+    if (isSeedEntry(re) || !hasContent(re)) return;          // 원격에 섮인 예시 기록은 다시 올리지 않는다
+    const del = delMs(deleted[d]);
+    if (del && del >= (Number(re.updatedAt) || 0)) return;   // 지운 날짜
+    entries[d] = serialEntry(re);
+  });
+  const locEnts = (local && local.entries) || {};
+  Object.keys(locEnts).forEach(function (d) {
+    const le = locEnts[d];
+    const cur = entries[d];
+    if (!cur || (Number(le.updatedAt) || 0) >= (Number(cur.updatedAt) || 0)) entries[d] = le;
+  });
+  Object.keys(deleted).forEach(function (d) {
+    const e = entries[d];
+    if (!e) return;                                        // 지운 표시는 기록이 없어도 남긴다
+    if (delMs(deleted[d]) >= (Number(e.updatedAt) || 0)) delete entries[d];
+  });
+
+  const lg = (local && local.gallery) || { best: [], worst: [] };
+  const rg = (remote && remote.gallery) || { best: [], worst: [] };
+  const gallery = {
+    best: mergeGalleryList(lg.best, rg.best, BEST_MAX),
+    worst: mergeGalleryList(lg.worst, rg.worst, WORST_MAX)
+  };
+  return { app: APP_ID, schema: SCHEMA, month: m, updatedAt: new Date().toISOString(), entries: entries, deleted: deleted, gallery: gallery };
+}
+
+function canonicalMonth(o) {
+  if (!o) return '';
+  const ents = {};
+  Object.keys(o.entries || {}).sort().forEach(function (d) { ents[d] = o.entries[d]; });
+  const del = {};
+  Object.keys(o.deleted || {}).sort().forEach(function (d) { del[d] = o.deleted[d]; });
+  const g = o.gallery || {};
+  return JSON.stringify({ entries: ents, deleted: del, gallery: { best: g.best || [], worst: g.worst || [] } });
+}
+
+function mergeGalleryList(a, b, max) {
+  const out = [], seen = {};
+  (a || []).concat(b || []).forEach(function (it) {
+    if (!it || !(it.src || it.remote)) return;
+    const key = it.remote || ((it.imageId || it.id || '') + '@' + (it.date || ''));
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push(serialGalleryItem(it));
+  });
+  return out.slice(0, max);
 }
 
 async function uploadImage(im, folder) {
@@ -2040,7 +2213,7 @@ async function uploadImage(im, folder) {
 async function pushMonth(m, attempt) {
   attempt = attempt || 0;
   const dates = Object.keys(state.entries).filter(function (d) {
-    return monthOf(d) === m && state.entries[d] && !state.entries[d].demo && hasContent(state.entries[d]);
+    return monthOf(d) === m && state.entries[d] && !isSeedTainted(state.entries[d]) && hasContent(state.entries[d]);
   }).sort();
   const hasDel = Object.keys(state.deleted).some(function (d) { return monthOf(d) === m; });
   const g = state.gallery[m];
@@ -2059,9 +2232,12 @@ async function pushMonth(m, attempt) {
     for (let i = 0; i < all.length; i++) await uploadImage(all[i], all[i].date || ('gallery/' + m));
   }
 
-  const text = JSON.stringify(monthPayload(m));
   const cur = await ghReadTextIn('journal/v3/' + m + '.json');
-  if (cur && cur.text.trim() === text) return;
+  let remote = null;
+  if (cur) { try { remote = JSON.parse(cur.text); } catch (e) { remote = null; } }
+  /* 내 기기에 없는 날짜를 지우지 않도록, 방금 받아온 같은 달 기록과 합쳐서 올린다 */
+  const text = JSON.stringify(mergeMonthPayload(m, monthPayload(m), remote));
+  if (cur && canonicalMonth(remote) === canonicalMonth(JSON.parse(text))) return;
   try {
     await ghPutFileIn('journal/v3/' + m + '.json', textToB64(text), 'journal v3: ' + m + ' · ' + dates.length + '일', cur ? cur.sha : null);
   } catch (err) {
@@ -2079,22 +2255,32 @@ async function pushMonth(m, attempt) {
 }
 
 async function pushIndex(months) {
+  const cur = await ghReadTextIn('journal/v3/index.json');
+  let old = null;
+  if (cur) { try { old = JSON.parse(cur.text); } catch (e) { old = null; } }
+  /* 월 목록은 합집합 — 이 기기에 없는 달을 목록에서 지우면 다른 기기에서 그 달을 못 읽는다 */
+  const oldMonths = (old && Array.isArray(old.months)) ? old.months.filter(function (m) { return /^\d{4}-\d{2}$/.test(m); }) : [];
+  const allMonths = Array.from(new Set(oldMonths.concat(months || []))).sort();
+  /* 설정(원칙·태그·사진)은 내가 이 기기에서 바꿔 저장한 경우에만 올린다.
+     처음 연결한 기기의 기본값이 원격 설정을 덮어쓰지 않게. */
+  const localAt = Number(state.settings.updatedAt) || 0;
+  const remoteAt = old ? (Date.parse(old.settingsUpdatedAt) || 0) : 0;
+  const mine = !!localAt && localAt >= remoteAt;
   const payload = {
     app: APP_ID, schema: SCHEMA, updatedAt: new Date().toISOString(),
-    settingsUpdatedAt: state.settings.updatedAt ? new Date(Number(state.settings.updatedAt)).toISOString() : null,
-    settings: { rules: state.settings.rules, customTags: state.settings.customTags, avatar: state.settings.avatar || '' },
-    months: months,
-    publishedAt: state.pub.publishedAt || null
+    settingsUpdatedAt: mine ? new Date(localAt).toISOString() : ((old && old.settingsUpdatedAt) || null),
+    settings: mine
+      ? { rules: state.settings.rules, customTags: state.settings.customTags, avatar: state.settings.avatar || '' }
+      : ((old && old.settings) || { rules: state.settings.rules, customTags: state.settings.customTags, avatar: state.settings.avatar || '' }),
+    months: allMonths,
+    publishedAt: state.pub.publishedAt || (old && old.publishedAt) || null
   };
   const text = JSON.stringify(payload);
-  const cur = await ghReadTextIn('journal/v3/index.json');
-  if (cur) {
-    try {
-      const old = JSON.parse(cur.text);
-      if (JSON.stringify(old.settings || {}) === JSON.stringify(payload.settings) &&
-          JSON.stringify(old.months || []) === JSON.stringify(months) &&
-          (old.publishedAt || null) === payload.publishedAt) return;
-    } catch (e) {}
+  if (old) {
+    if (JSON.stringify(old.settings || {}) === JSON.stringify(payload.settings) &&
+        JSON.stringify((old.months || []).slice().sort()) === JSON.stringify(allMonths) &&
+        (old.publishedAt || null) === payload.publishedAt &&
+        (old.settingsUpdatedAt || null) === payload.settingsUpdatedAt) return;
   }
   try {
     await ghPutFileIn('journal/v3/index.json', textToB64(text), 'journal v3: index · 설정/월 목록', cur ? cur.sha : null);
@@ -2127,6 +2313,16 @@ async function syncNow(opts) {
   let changed = false;
   try {
     changed = await pullRemote();
+    /* 연결된 기기에는 예시 데이터가 남지 않는다 — 원격에 있으면 원격 기록이 대신 들어와 있고,
+       남은 예시는 이 브라우저에서만 지운다(삭제 표시 없이). */
+    if (dropSeedEntries()) {
+      changed = true;
+      const left = Object.keys(state.entries).filter(function (d) { return hasContent(state.entries[d]); }).sort();
+      if (!state.entries[state.ui.date]) {
+        state.ui.date = left.length ? left[left.length - 1] : ymd(new Date());
+        state.ui.month = monthOf(state.ui.date);
+      }
+    }
     if (changed) { renderAll(); save({ skipCloud: true }); }
     await pushRemote();
     save({ skipCloud: true });
@@ -2277,8 +2473,9 @@ function applyMarket(ds) {
   s.source = String(marketDoc.source || '');
   const us = usFromDoc(marketDoc.us_summary);
   if (us && !(s.us && s.us.edited)) s.us = us;
-  e.updatedAt = Date.now();
-  e.demo = false;
+  /* 지수 숫자는 사람이 쓴 기록이 아니다 — 예시 기록의 플래그를 건드리지 않고,
+     예시가 아닌 칸만 수정 시각을 올린다 */
+  if (!isSeedTainted(e)) e.updatedAt = Date.now();
   return true;
 }
 
@@ -2344,7 +2541,7 @@ function renderDateBar() {
   const sc = hasScenario(e && e.scenario);
   const jn = hasJournal(e && e.journal);
   const sub = [];
-  if (e && e.demo) sub.push('예시 데이터');
+  if (e && isSeedTainted(e)) sub.push('예시 데이터');
   if (ds === todayStr) sub.push('오늘');
   if (e && String(e.journal.study || '').trim()) sub.push('📚 공부방');
   sub.push(sc || jn ? '기록 있음' : '기록 없음');
@@ -2949,8 +3146,7 @@ async function addImages(kind, files) {
   }
   if (!month) {
     const e = entryOf(state.ui.date);
-    e.demo = false;
-    e.updatedAt = Date.now();
+    claimEntry(e);
   }
   renderPanel();
   renderMarketFixed();
@@ -2975,6 +3171,7 @@ function deleteImage(kind, id) {
     });
   }
   e.demo = false;
+  e.seed = '';
   e.updatedAt = Date.now();
   renderPanel();
   refreshDerived();
@@ -2994,6 +3191,7 @@ function moveImage(id, to) {
   const im = from.splice(at, 1)[0];
   e.journal[to].push(im);
   e.demo = false;
+  e.seed = '';
   e.updatedAt = Date.now();
   renderPanel();
   renderMarketFixed();
@@ -3159,32 +3357,59 @@ function viewerToggleMark() {
 function bindViewerSwipe() {
   const stage = $('#viewer-stage');
   const img = $('#viewer-img');
-  if (!stage) return;
-  let sx = 0, sy = 0, active = false;
+  if (!stage || !img) return;
+  /* 한 손가락으로 좌우로 밀면 이전/다음 — 세로 스크롤과 헷갈리지 않게 각도·거리를 본다.
+     (무대와 이미지에 touch-action:pan-y 를 줘서 브라우저 가로 스크롤에 제스처를 빼앗기지 않는다) */
+  const SWIPE_MIN = 35;
+  let sx = 0, sy = 0, active = false, pid = null;
+  const reset = function () { active = false; pid = null; img.classList.remove('swipe-left', 'swipe-right'); };
+  const start = function (x, y) { sx = x; sy = y; active = true; img.classList.remove('swipe-left', 'swipe-right'); };
+  const move = function (x, y) {
+    if (!active) return false;
+    const dx = x - sx, dy = y - sy;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+      img.classList.toggle('swipe-left', dx < 0);
+      img.classList.toggle('swipe-right', dx > 0);
+      return true;
+    }
+    return false;
+  };
+  const end = function (x, y) {
+    if (!active) return;
+    const dx = x - sx, dy = y - sy;
+    reset();
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) viewerStep(dx < 0 ? 1 : -1);
+  };
+
   stage.addEventListener('touchstart', function (e) {
     if (!e.touches || e.touches.length !== 1) return;
-    sx = e.touches[0].clientX; sy = e.touches[0].clientY; active = true;
-    img.classList.remove('swipe-left', 'swipe-right');
+    start(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
   stage.addEventListener('touchmove', function (e) {
     if (!active || !e.touches || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - sx;
-    const dy = e.touches[0].clientY - sy;
-    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
-      img.classList.toggle('swipe-left', dx < 0);
-      img.classList.toggle('swipe-right', dx > 0);
-      if (e.cancelable) e.preventDefault();
-    }
+    if (move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault();
   }, { passive: false });
   stage.addEventListener('touchend', function (e) {
     if (!active) return;
-    active = false;
     const t = (e.changedTouches && e.changedTouches[0]) || { clientX: sx, clientY: sy };
-    const dx = t.clientX - sx;
-    const dy = t.clientY - sy;
-    img.classList.remove('swipe-left', 'swipe-right');
-    if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) viewerStep(dx < 0 ? 1 : -1);
+    end(t.clientX, t.clientY);
   });
+  stage.addEventListener('touchcancel', reset);
+
+  /* 데스크톱: 마우스로 끌어도 넘어간다 (터치는 위 핸들러만 사용) */
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    pid = e.pointerId; start(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch' || !active || pid !== e.pointerId) return;
+    move(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointerup', function (e) {
+    if (e.pointerType === 'touch' || pid !== e.pointerId) return;
+    end(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointercancel', reset);
 }
 
 /* ============================================================
@@ -3304,8 +3529,7 @@ function saveUsForm() {
   });
   us.edited = true;
   e.scenario.us = us;
-  e.demo = false;
-  e.updatedAt = Date.now();
+  claimEntry(e);
   state.ui.usEdit = false;
   renderMarketFixed();
   refreshDerived();
@@ -3343,14 +3567,14 @@ function handleClick(el, ev) {
       if (guest) break;
       if (e.scenario.watchlist.length >= WATCH_MAX) { toast('관심종목은 최대 ' + WATCH_MAX + '종목까지예요'); break; }
       e.scenario.watchlist.push({ name: '', memo: '' });
-      e.demo = false; e.updatedAt = Date.now();
+      claimEntry(e);
       renderPanel(); refreshDerived(); saveSoon();
       focusLast('.wl-row input.name');
       break;
     case 'del-watch':
       if (guest) break;
       e.scenario.watchlist.splice(Number(el.dataset.i), 1);
-      e.demo = false; e.updatedAt = Date.now();
+      claimEntry(e);
       renderPanel(); refreshDerived(); saveSoon();
       break;
     case 'add-rule': {
@@ -3359,7 +3583,7 @@ function handleClick(el, ev) {
       const text = ((input && input.value) || '').trim();
       if (!text) { if (input) input.focus(); break; }
       e.scenario.rules.push({ text: text, done: false });
-      e.demo = false; e.updatedAt = Date.now();
+      claimEntry(e);
       renderPanel(); refreshDerived(); saveSoon();
       const again = $('#rule-input'); if (again) again.focus();
       break;
@@ -3367,7 +3591,7 @@ function handleClick(el, ev) {
     case 'del-rule':
       if (guest) break;
       e.scenario.rules.splice(Number(el.dataset.i), 1);
-      e.demo = false; e.updatedAt = Date.now();
+      claimEntry(e);
       renderPanel(); refreshDerived(); saveSoon();
       break;
 
@@ -3420,8 +3644,7 @@ function onModelInput(el) {
   if (el.type === 'checkbox') v = el.checked;
   else v = el.value;
   setPath(e, path, v);
-  e.demo = false;
-  e.updatedAt = Date.now();
+  claimEntry(e);
   const counter = $('[data-count="' + path + '"]');
   if (counter) counter.textContent = String(el.value).length + '자';
   if (/^scenario\.rules\.\d+\.done$/.test(path)) {
@@ -3760,11 +3983,11 @@ function importJSON(file) {
 
 function updateDemoPill() { /* 새 구조: 예시 데이터는 조용히 남기고 버튼으로 비웁니다 */ }
 function clearDemoData() {
-  const demos = Object.keys(state.entries).filter(function (d) { return state.entries[d] && state.entries[d].demo; });
+  const demos = Object.keys(state.entries).filter(function (d) { return isPureSeed(state.entries[d]); });
   if (!demos.length) { toast('지울 예시 데이터가 없어요'); return; }
   if (!confirm('예시 데이터 ' + demos.length + '일을 지우고 내 기록만 남깁니다.\n(내가 쓴 기록은 그대로 둡니다)')) return;
-  const now = Date.now();
-  demos.forEach(function (d) { delete state.entries[d]; state.deleted[d] = now; });
+  /* 예시는 이 브라우저에만 있었던 것이다 — 삭제 표시를 남기면 원격의 같은 날짜 기록까지 지워진다 */
+  demos.forEach(function (d) { delete state.entries[d]; });
   const left = Object.keys(state.entries).filter(function (d) { return hasContent(state.entries[d]); }).sort();
   if (!state.entries[state.ui.date] || !hasContent(state.entries[state.ui.date])) {
     state.ui.date = left.length ? left[left.length - 1] : ymd(new Date());
@@ -3782,7 +4005,7 @@ function publishSummary() {
   let days = 0, imgs = 0, best = 0, worst = 0;
   Object.keys(pruneEntries()).forEach(function (d) {
     const e = state.entries[d];
-    if (!e || e.demo) return;
+    if (!e || isSeedTainted(e)) return;      // 예시 기록은 게스트에게도 공개하지 않는다
     days++;
     imgs += (e.journal.good || []).length + (e.journal.bad || []).length + (e.journal.legacy || []).length + (e.scenario.watchImages || []).length;
   });
@@ -3828,9 +4051,11 @@ function buildGuestPayload() {
   const paths = new Set();
   Object.keys(pruneEntries()).sort().forEach(function (d) {
     const e = state.entries[d];
+    if (isSeedTainted(e)) return;            // 예시 기록은 공개 저장소로 나가지 않는다
     const c = serialEntry(e);
     delete c.archive;
     delete c.demo;
+    delete c.seed;
     const keep = function (arr) {
       return (arr || []).filter(function (im) { if (im.remote) { paths.add(im.remote); return true; } return false; })
         .map(function (im) { const o = Object.assign({}, im); delete o.src; return o; });
@@ -3924,7 +4149,7 @@ async function publishGuest() {
     const months = monthKeys();
     for (let mi = 0; mi < months.length; mi++) {
       const m = months[mi];
-      const ds = Object.keys(state.entries).filter(function (d) { return monthOf(d) === m && !state.entries[d].demo; });
+      const ds = Object.keys(state.entries).filter(function (d) { return monthOf(d) === m && !isSeedTainted(state.entries[d]); });
       for (let i = 0; i < ds.length; i++) {
         const e = state.entries[ds[i]];
         const lists = [e.scenario.watchImages || [], e.journal.good || [], e.journal.bad || [], e.journal.legacy || []];
@@ -4270,37 +4495,12 @@ function demoSvg(seed, kind, label) {
 function seedDemo() {
   if (Object.keys(state.entries).length) return;
   const dayAt = function (offset) { const d = new Date(); d.setDate(d.getDate() - offset); return ymd(d); };
-  const conf = [
-    {
-      memo: '간밤 미국 증시 강보합. 갭업 출발 예상되지만 시초 변동성 구간(09:00~09:10)은 관망.\n10시 이후 5분봉 눌림 확인 후 진입. 계획에 없는 종목은 보지 않는다.',
-      watch: [['알테오젠', '09:20 눌림 · 5일선 지지'], ['SK하이닉스', '갭업 추격 금지 · 시초 눌림만'], ['삼성전자', '관찰만']],
-      good: ['알테오젠 5분봉 익절', 'SK하이닉스 눌림 매수'],
-      bad: ['에코프로비엠 손절'],
-      review: '알테오젠은 10:05 기준봉 돌파 후 진입, 목표 구간에서 절반 익절. 계획대로.\n에코프로비엠은 타점보다 0.8% 위에서 미리 들어간 게 손절 원인.',
-      study: '기준봉 조건 — 5분봉 시가 대비 거래량 2배, 윗꼬리 짧은 양봉. 돌파 후 첫 눌림에서만 진입하고 두 번째 눌림은 손절가가 멀어서 제외.'
-    },
-    {
-      memo: '전일 고점 부근 매물 소화 구간. 지수가 -0.5% 이내에서 버티면 오전 저점 확인 후 반도체 단타만.\n지수 이탈 시 매매 규모 절반으로 축소.',
-      watch: [['한미반도체', 'TTT 3번째 지지 확인'], ['두산에너빌리티', '41,000 이탈 시 관심 제외']],
-      good: ['한미반도체 TTT 진입'],
-      bad: ['HLB 추격 손절', '리가켐바이오 시초 실패'],
-      review: '한미반도체는 TTT 3번째 지지에서 기준봉 돌파로 진입, 목표 초과 달성.\nHLB는 관심종목 밖 종목을 뉴스 보고 추격한 게 유일한 원칙 위반.',
-      study: 'HLB처럼 뉴스로 급등한 종목은 09:00~09:10 고가놀이 확률이 높다. 조건검색식에 당일 뉴스 제외 필터를 넣고, 관심종목 밖 종목은 주문 전 10초 멈추기.'
-    },
-    {
-      memo: '월말 수급 청산 이후 수급 유입 기대. 갭업 추격 금지, 시초 눌림(전일 종가 부근)에서만 진입.\n오후 2시 이후 종가 흐름만 관찰.',
-      watch: [['SK하이닉스', '전일 종가 부근 눌림'], ['카카오', '재료 소멸 확인 후 접근']],
-      good: ['SK하이닉스 눌림목'],
-      bad: [],
-      review: 'SK하이닉스 갭업 +1.8% 시초를 참고해 09:20 눌림에서 기준봉 진입, 4.8% 익절. 갭업 추격 금지 원칙이 수익을 만든 날.',
-      study: '갭업 추격 금지 원칙이 실제로 수익을 만든 날. 갭업 폭이 +2%를 넘으면 매매 규모를 절반으로 줄인다.'
-    }
-  ];
-  conf.forEach(function (c, i) {
+  DEMO_SEEDS.forEach(function (c, i) {
     const ds = dayAt(i + 1);
     const e = blankEntry();
     e.demo = true;
-    e.updatedAt = Date.now();
+    e.seed = SEED_MARK;
+    e.updatedAt = 0;               // 예시는 어떤 실제 기록보다도 최신이 아니다
     e.scenario.memo = c.memo;
     e.scenario.watchlist = c.watch.map(function (w) { return { name: w[0], memo: w[1] }; });
     e.scenario.rules = NEW_RULES.map(function (t, idx) { return { text: t, done: idx < 2 }; });
@@ -4376,7 +4576,10 @@ function init() {
 
   const preMode = (function () { try { return sessionStorage.getItem('ttsl.mode') === 'guest' ? 'guest' : 'admin'; } catch (e) { return 'admin'; } })();
   const r = loadLocal();
-  if (r === 'empty' && !ghReady()) seedDemo();
+  /* 동기화를 쓰는 기기에는 예시 데이터를 그리지 않는다 — 원격의 내 기록이 먼저다.
+     (예전에 만들어 둔 예시가 남아 있어도 첫 화면에 튀지 않게 여기서 바로 비운다) */
+  if (ghReady()) dropSeedEntries();
+  else if (r === 'empty') seedDemo();
   state.mode = preMode === 'guest' ? 'guest' : 'admin';
   document.documentElement.setAttribute('data-mode', state.mode);
 
@@ -4391,7 +4594,7 @@ function init() {
   bindLock();
   wireButtons();
   renderAll();
-  setSync(ghReady() ? 'ok' : 'off');
+  setSync(!ghReady() ? 'off' : (Object.keys(pruneEntries()).length || isLocked() ? 'ok' : 'syncing'));
 
   loadMarketDoc(true).then(function (doc) {
     if (!doc) return;
