@@ -311,7 +311,7 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 @keyframes auroraDrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes emberBreath{0%,100%{opacity:.42;filter:blur(28px) saturate(1)}50%{opacity:.60;filter:blur(30px) saturate(1.35) brightness(1.10)}}
 @media (prefers-reduced-motion:reduce){.topbar::before,.lock-logo{animation:none}}
-.topbar-inner{position:relative;max-width:1240px;margin:0 auto;padding:12px 20px 11px;display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;row-gap:7px}
+.topbar-inner{position:relative;max-width:1240px;margin:0 auto;padding:18px 20px 12px;display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;row-gap:7px}
 /* 왼쪽 — 커진 토리 사진 + 입에서 나오는 말꼬리 풍선 */
 .brand-left{position:relative;display:flex;align-items:center;flex:none}
 .brand{position:relative;display:flex;align-items:center;text-align:left;flex:none}
@@ -323,9 +323,12 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 .tori-bubble.is-header::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #fff4ea}
 .brand-ring img{width:100%;height:100%;object-fit:cover;border-radius:19px}
-/* 오른쪽 끝 — 제목·부제는 헤더 맨 우측에 우측 정렬 */
+/* 오른쪽 끝 — 제목·부제는 헤더 맨 우측에 우측 정렬 (누르면 메인 첫 화면으로) */
 .brand-text{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0;line-height:1.18;
-  margin-left:auto;padding-left:16px}
+  margin-left:auto;padding:0 0 0 16px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;
+  transition:opacity .16s}
+.brand-text:hover{opacity:.84}
+.brand-text:active{opacity:.7}
 .brand-text b{font-size:18px;letter-spacing:-0.045em;font-weight:850;white-space:nowrap}
 .brand-text small{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:10.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;margin-top:3px}
 .brand-text small::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gain);box-shadow:0 0 0 3px rgba(62,224,161,.15)}
@@ -910,6 +913,25 @@ html[data-theme="light"] .pub-log{background:rgba(15,23,42,.03)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 html[data-theme="light"] .toast{background:rgba(255,255,255,.98);color:#0d1524;border-color:#dbe2ec}
 
+/* ============================================================ 메인으로 (플로팅) */
+/* 스크롤을 내렸거나·다른 날짜를 보거나·모달이 열렸을 때만 또렷해진다. 이미 첫 화면이면 숨는다. */
+.home-fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:76;
+  display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 13px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(12,16,23,.86);color:var(--text);
+  font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 20px 40px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease,border-color .16s,background .16s}
+.home-fab.is-on{opacity:1;transform:none;pointer-events:auto}
+.home-fab:hover{border-color:rgba(255,255,255,.32);background:rgba(22,28,38,.93)}
+.home-fab:active{transform:translateY(1px) scale(.99)}
+.home-fab .hf-ico{font-size:13.5px;line-height:1;display:inline-block}
+html[data-theme="light"] .home-fab{background:rgba(255,255,255,.94);border-color:#dbe2ec;color:#0d1524;
+  box-shadow:0 18px 34px -22px rgba(15,23,42,.5), inset 0 1px 0 #fff}
+html[data-theme="light"] .home-fab:hover{background:#fff;border-color:#c3ccd9}
+html[data-locked] .home-fab{display:none}
+
 /* ============================================================ 게스트 모드 */
 html[data-mode="guest"] .admin-only{display:none!important}
 html[data-mode="guest"] input:not([type=checkbox]):not([type=date]),
@@ -951,8 +973,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .lock-screen{padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
   .viewer-card{gap:8px;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
   .gallery-card,.sheet{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
-  .shell{padding:13px 13px 54px}
-  .topbar-inner{padding:9px 13px 8px;column-gap:10px;row-gap:6px;flex-wrap:wrap}
+  .shell{padding:13px 13px 78px}
+  .topbar-inner{padding:17px 13px 9px;column-gap:10px;row-gap:9px;flex-wrap:wrap}
   .brand-ring{width:52px;height:52px;border-radius:18px}
   .brand-ring img{border-radius:16px}
   .brand-ring .tori-talk{border-radius:16px}
@@ -961,8 +983,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .tori-bubble.is-lock{left:calc(50% + 54px);top:90px;max-width:min(320px, calc(50% - 54px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
-  .brand-text{flex:1 0 100%;padding-left:0;margin-top:1px}
-  .brand-text b{font-size:15px}
+  .brand-text{flex:0 1 auto;padding-left:8px;margin-top:0}
+  .brand-text b{font-size:clamp(12.5px,3.72vw,14.5px)}
   .brand-text small{font-size:9.5px;margin-top:2px}
   .top-actions{gap:4px;width:100%;flex:1 0 100%;justify-content:space-between}
   .top-actions .lbl{display:none}
@@ -970,6 +992,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .sync-badge{padding:0 8px}
   .btn-sm{height:28px;padding:0 8px;font-size:10.5px}
   .btn-icon{width:30px;height:30px;font-size:13px}
+  .home-fab{right:13px;bottom:calc(14px + env(safe-area-inset-bottom));height:40px;padding:0 14px 0 12px;font-size:12px}
   .datebar{padding:10px 11px;gap:9px}
   .kpi-tag{display:none}
   .date-status .pill-sc,.date-status .pill-jn{display:none}
@@ -1069,7 +1092,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
         </button>
         <span class="tori-bubble is-header" aria-hidden="true"><span class="tb-txt">Hi, 난 토리야</span></span>
       </div>
-      <span class="brand-text"><b>Tori Trade Setup &amp; Log</b><small>장전 시나리오 &amp; 매매일지</small></span>
+      <button type="button" class="brand-text" id="brand-text" data-act="go-home" title="메인 첫 화면으로" aria-label="메인 첫 화면으로"><b>Tori Trade Setup &amp; Log</b><small>장전 시나리오 &amp; 매매일지</small></button>
       <div class="top-actions">
         <span class="mode-badge" id="mode-badge" hidden>👁️ 게스트 보기 모드</span>
         <button type="button" class="sync-badge is-off" id="sync-badge" title="GitHub 동기화 상태 · 누르면 지금 동기화">
@@ -1300,6 +1323,12 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 <input type="file" id="avatar-input" accept="image/*" hidden>
 <input type="file" id="import-input" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 어디서든 메인 첫 화면(오늘 날짜 · 첫 탭 · 맨 위)으로 -->
+<button type="button" class="home-fab" id="home-fab" data-act="go-home"
+        aria-label="메인 첫 화면으로" aria-hidden="true" tabindex="-1" title="메인 첫 화면으로">
+  <span class="hf-ico" aria-hidden="true">🏠</span><span class="hf-txt">메인으로</span>
+</button>
 
 <script>
 /* eslint-disable */
@@ -4003,7 +4032,67 @@ function jumpFromMonthLog(ds) {
 /* ============================================================
    14. 동작
    ============================================================ */
-function setDate(ds) {
+/* ---------- 메인 첫 화면(오늘 · 첫 탭 · 맨 위)으로 ---------- */
+const MODAL_IDS = ['viewer', 'gallery', 'monthlog', 'settings', 'publish'];
+function openModals() {
+  return MODAL_IDS.filter(function (id) { const el = $('#' + id); return el && !el.hidden; });
+}
+function isFirstScreen() {
+  return window.scrollY <= 40 && state.ui.date === todayKst() && !openModals().length;
+}
+/* 스크롤을 내렸거나 · 다른 날짜를 보거나 · 모달이 열렸을 때만 버튼을 또렷하게 보인다 */
+function updateHomeFab() {
+  const fab = $('#home-fab');
+  if (!fab) return;
+  const scrolled = window.scrollY > 40;
+  const modal = !!openModals().length;
+  const otherDay = state.ui.date !== todayKst();
+  /* 모바일에서는 모달 카드가 화면을 거의 다 덮어서, 버튼을 올리면 모달을 가린다 → 그때는 숨긴다 */
+  const modalCovers = modal && window.innerWidth <= 760;
+  const on = !modalCovers && (scrolled || otherDay || modal);
+  const onlyDown = scrolled && !modal && !otherDay;
+  fab.classList.toggle('is-on', on);
+  fab.setAttribute('aria-hidden', on ? 'false' : 'true');
+  fab.tabIndex = on ? 0 : -1;
+  fab.setAttribute('aria-label', onlyDown ? '맨 위로' : '메인 첫 화면으로');
+  fab.title = onlyDown ? '맨 위로' : '메인 첫 화면으로';
+  const ico = fab.querySelector('.hf-ico'), txt = fab.querySelector('.hf-txt');
+  if (ico) ico.textContent = onlyDown ? '↑' : '🏠';
+  if (txt) txt.textContent = onlyDown ? '맨 위로' : '메인으로';
+}
+/* 좁은 화면에서 말풍선이 제목을 덮지 않도록, 남는 폭만큼만 쓴다(데스크톱은 CSS 그대로) */
+function layoutHeaderBubble() {
+  const left = document.querySelector('.brand-left'), brand = $('.brand-text'), bub = toriHeaderEl();
+  if (!left || !brand || !bub) return;
+  if (window.innerWidth > 760) { bub.style.maxWidth = ''; return; }
+  const av = left.getBoundingClientRect(), ti = brand.getBoundingClientRect();
+  if (!av.width) return;                        // 아직 잠금 화면(헤더가 숨음)
+  const avail = (ti.top >= av.bottom - 1)
+    ? window.innerWidth - av.right - 26          // 제목이 다음 줄로 내려간 경우
+    : ti.left - av.right - 9;                    // 같은 줄: 제목 왼쪽까지
+  bub.style.maxWidth = Math.round(Math.max(80, Math.min(220, avail))) + 'px';
+}
+function goHome() {
+  openModals().forEach(function (id) {
+    if (id === 'viewer') closeViewer();
+    else if (id === 'gallery') closeGallery();
+    else if (id === 'monthlog') closeMonthLog();
+    else if (id === 'settings') closeSettings();
+    else if (id === 'publish') closePublish();
+  });
+  closeAddMenu();
+  state.ui.usEdit = false;
+  state.ui.studyQuery = '';
+  const si = $('#study-search-input');
+  if (si) si.value = '';
+  setDate(todayKst(), true);                       // 오늘 날짜로 (모바일 패널 스크롤은 건너뛰다)
+  setTab(defaultTab(new Date().getHours()));       // 시간대 첫 탭
+  document.body.style.overflow = '';
+  window.scrollTo({ top: 0, behavior: 'auto' });   // 맨 위
+  updateHomeFab();
+}
+
+function setDate(ds, noScroll) {
   if (!isDate(ds)) return;
   state.ui.date = ds;
   state.ui.month = monthOf(ds);
@@ -4015,10 +4104,11 @@ function setDate(ds) {
   renderCalendar();
   if (state.ui.studyQuery) renderStudyList();
   maybeAutoMarket();
-  if (window.innerWidth <= 1040) {
+  if (!noScroll && window.innerWidth <= 1040) {
     const p = $('#panel');
     if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  updateHomeFab();
 }
 function setTab(tab) {
   if (state.ui.tab === tab) return;
@@ -4169,6 +4259,7 @@ function handleClick(el, ev) {
     case 'settings-close': closeSettings(); break;
     case 'publish-close': closePublish(); break;
     case 'avatar-pick': if (!guest) pickAvatar(); break;
+    case 'go-home': goHome(); break;
   }
   if (ev && act !== 'pick' && act !== 'gallery-add' && act !== 'add-good' && act !== 'add-bad') ev.preventDefault();
 }
@@ -4198,6 +4289,15 @@ function onModelInput(el) {
 
 /* ---------- 이벤트 ---------- */
 function bindEvents() {
+  /* 메인으로 버튼 — 스크롤·모달·날짜 변화에 맞춰 보이게/숨기게 */
+  window.addEventListener('scroll', updateHomeFab, { passive: true });
+  window.addEventListener('resize', function () { layoutHeaderBubble(); updateHomeFab(); });
+  const mo = new MutationObserver(function () { updateHomeFab(); });
+  MODAL_IDS.forEach(function (id) {
+    const el = $('#' + id);
+    if (el) mo.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  });
+
   document.addEventListener('click', function (ev) {
     const el = ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!el) return;
@@ -4852,6 +4952,7 @@ function applyModeChrome() {
   if (badge) badge.hidden = !guest;
   if (guest) lockGuestInputs(); else unlockAllInputs();
   startToriBubble();          /* 로그인된 화면에서만 헤더 말풍선 순환 시작(한 번만) */
+  layoutHeaderBubble();       /* 잠금이 풀려 헤더가 그려진 뒤 말풍선 폭 맞추기 */
 }
 
 async function enterMode(mode) {
@@ -5076,8 +5177,12 @@ function init() {
   }
 
   state.ready = true;
+  updateHomeFab();
+  layoutHeaderBubble();
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHeaderBubble); } catch (e) {}
   window.TT = {
-    state: state, defaultTab: defaultTab, setDate: setDate, setTab: setTab,
+    state: state, defaultTab: defaultTab, setDate: setDate, setTab: setTab, goHome: goHome,
+    homeFab: updateHomeFab, firstScreen: isFirstScreen,
     monthStats: monthStats, imgStats: imgStats, galleryOf: galleryOf, entryOf: entryOf,
     openGallery: openGallery, closeGallery: closeGallery, openViewer: openViewer, closeViewer: closeViewer,
     openMonthLog: openMonthLog, closeMonthLog: closeMonthLog, monthLogRows: monthLogRows, todayKst: todayKst,

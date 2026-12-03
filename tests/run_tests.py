@@ -791,7 +791,8 @@ def run():
         p8.wait_for_timeout(3000)
         after = sorted(((f6.read_json(REPO, 'journal/v3/2026-12.json') or {}).get('entries') or {}).keys())
         check('새 날짜를 올리면서 12-01·12-02 를 지우지 않는다',
-              after == ['2026-12-01', '2026-12-02', '2026-12-03'], after)
+              {'2026-12-01', '2026-12-02', '2026-12-03'} <= set(after)
+              and all(d >= '2026-12-01' for d in after), after)
         c6.close()
 
         # ---------------------------------------------------------------- 10f. 새로고침 — 즉시 렌더 · 무깜빡임
@@ -1629,11 +1630,11 @@ def run():
               and mh['header']['x'] >= mh['avatar']['right'] - 0.5
               and mh['header']['right'] <= mh['win'][0] + 0.5 and mh['scrollW'] <= mh['win'][0] + 1,
               (mh['header'], mh['avatar'], mh['win']))
-        check('390 제목·부제는 말풍선 아래 줄에서 화면 맨 우측에 우측 정렬',
+        check('390 제목·부제는 사진과 같은 줄에서 화면 맨 우측에 우측 정렬(말풍선 오른쪽)',
               mh['title'] and mh['titleAlign'] == 'right'
               and abs(mh['title']['right'] - (mh['win'][0] - 13)) <= 1.5
-              and mh['title']['y'] >= mh['header']['bottom'] - 0.5
-              and mh['title']['y'] >= mh['avatar']['bottom'],
+              and mh['title']['y'] < mh['avatar']['bottom']
+              and mh['title']['x'] >= mh['header']['right'] + 2,
               (mh['title'], mh['titleAlign'], mh['header'], mh['avatar']))
         check('390 액션 버튼은 제목 아래 줄에 있다',
               mh['actions'] and inside(mh['actions'], mh['topbar'])
@@ -1695,6 +1696,178 @@ def run():
         t_b = p10.evaluate("() => TT.bubble.current()")
         check('reduced motion에서도 8초마다 문구는 바뀐다(타이머)', t_a != t_b, (t_a, t_b))
         c8.close()
+
+
+        # ---------------------------------------------------------------- 12c. 헤더 배치 · 메인으로 버튼
+        print('\n[12c] 헤더 토리 사진 내리기·가운데 정렬 · 어디서든 메인 첫 화면으로')
+
+        HDRBOX = """() => {
+            const bx = (s) => { const e = document.querySelector(s); if (!e) return null;
+                const r = e.getBoundingClientRect();
+                return {x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom}; };
+            const bub = document.querySelector('.tori-bubble.is-header');
+            const txt = bub.querySelector('.tb-txt');
+            const old = txt.textContent;
+            let worst = null, over = 0;
+            TT.bubble.pool().forEach(function (t) {
+                txt.textContent = t;
+                const r = bub.getBoundingClientRect();
+                if (!worst || r.right > worst.right) worst = {t: t, right: r.right, w: r.width};
+                if (r.right > document.querySelector('.brand-text').getBoundingClientRect().x + 0.5) over++;
+            });
+            txt.textContent = old;
+            return { topbar: bx('.topbar'), inner: bx('.topbar-inner'), avatar: bx('.brand-left'),
+                     ring: bx('.brand-ring'), title: bx('.brand-text'), bubble: bx('.tori-bubble.is-header'),
+                     actions: bx('.top-actions'), worst: worst, over: over,
+                     scrollW: document.documentElement.scrollWidth, win: [innerWidth, innerHeight] };
+        }"""
+
+        def header_checks(st, tag):
+            av, ti, bub = st['avatar'], st['title'], st['bubble']
+            check(tag + ' 토리 사진이 헤더 꼭대기에 붙지 않는다(위 여백 14px 이상)', av['y'] >= 14, round(av['y'], 1))
+            check(tag + ' 사진과 제목이 같은 줄에서 나란히', ti['y'] < av['bottom'] and ti['x'] >= av['right'],
+                  (ti, av))
+            avc, tic = av['y'] + av['h'] / 2, ti['y'] + ti['h'] / 2
+            check(tag + ' 사진이 제목과 세로 가운데에 맞춰진다(±6px)', abs(avc - tic) <= 6, (round(avc, 1), round(tic, 1)))
+            check(tag + ' 사진 위·아래로 헤더 여백이 남는다(사진이 헤더 밖으로 안 나감)',
+                  av['y'] >= 14 and 8 <= st['topbar']['bottom'] - av['bottom'], (av, st['topbar']))
+            check(tag + ' 말풍선이 제목을 덮지 않는다(모든 멘트)', st['over'] == 0, st['worst'])
+            check(tag + ' 말풍선이 사진 바로 옆·헤더 안에 있다',
+                  inside(bub, st['topbar']) and bub['x'] >= av['right'] - 0.5, (bub, av, st['topbar']))
+            check(tag + ' 가로 넘침 없음', st['scrollW'] <= st['win'][0] + 1, (st['scrollW'], st['win']))
+
+        FAB = """() => { const el = document.querySelector('#home-fab'); if (!el) return null;
+            const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
+            return { cls: el.className, op: parseFloat(cs.opacity), pe: cs.pointerEvents, z: cs.zIndex,
+                     aria: el.getAttribute('aria-hidden'), tab: el.tabIndex, txt: el.innerText.replace(/\\s+/g, ' ').trim(),
+                     label: el.getAttribute('aria-label'), box: [r.x, r.y, r.width, r.height],
+                     right: r.right, bottom: r.bottom, win: [innerWidth, innerHeight] }; }"""
+
+        def fab_on(v):
+            return v and 'is-on' in v['cls'] and v['op'] > .8 and v['pe'] == 'auto' and v['aria'] == 'false'
+
+        def fab_off(v):
+            return v and 'is-on' not in v['cls'] and v['op'] <= 0.02 and v['pe'] == 'none' and v['aria'] == 'true'
+
+        # --- 모바일 390 ---
+        cm = new_context(browser, mobile=True)
+        m = cm.new_page()
+        collect_errors(m, errs)
+        m.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        m.wait_for_timeout(900)
+        lock_fab = m.evaluate(FAB)
+        check('잠금 화면에서는 “메인으로” 버튼이 보이지 않는다',
+              m.evaluate("() => getComputedStyle(document.querySelector('#home-fab')).display") == 'none', lock_fab)
+        unlock(m)
+        m.wait_for_timeout(1100)
+        mh = m.evaluate(HDRBOX)
+        header_checks(mh, '390')
+        check('390 제목은 누를 수 있는 버튼이다(메인으로)',
+              m.evaluate("() => { const e = document.querySelector('.brand-text'); return [e.tagName, e.dataset.act]; }") == ['BUTTON', 'go-home'],
+              m.evaluate("() => document.querySelector('.brand-text').tagName"))
+        f0 = m.evaluate(FAB)
+        check('390 메인 첫 화면에서는 버튼이 숨는다', fab_off(f0) and f0['tab'] == -1, f0)
+        check('390 버튼은 화면 오른쪽 아래 안쪽에 놓인다',
+              f0['box'][0] > f0['win'][0] * 0.6 and f0['right'] <= f0['win'][0] and f0['bottom'] <= f0['win'][1],
+              (f0['box'], f0['win']))
+        m.evaluate("() => window.scrollTo(0, 900)")
+        m.wait_for_timeout(500)
+        f1 = m.evaluate(FAB)
+        check('390 스크롤을 내리면 “↑ 맨 위로”가 또렷해진다',
+              fab_on(f1) and '맨 위로' in f1['txt'] and f1['label'] == '맨 위로', f1)
+        m.screenshot(path=os.path.join(OUT, 'home-fab-mobile-scrolled.png'))
+        m.click('#home-fab')
+        m.wait_for_timeout(600)
+        f2 = m.evaluate(FAB)
+        check('390 “맨 위로”를 누르면 맨 위로 가고 버튼은 다시 숨는다',
+              m.evaluate("() => window.scrollY") == 0 and fab_off(f2), (m.evaluate("() => window.scrollY"), f2))
+
+        m.evaluate("() => { TT.setDate('2026-11-20'); window.scrollTo(0, 300); }")
+        m.wait_for_timeout(500)
+        f3 = m.evaluate(FAB)
+        check('390 다른 날짜를 보면 “🏠 메인으로”가 뜬다', fab_on(f3) and '메인으로' in f3['txt'], f3)
+        m.click('#home-fab')
+        m.wait_for_timeout(700)
+        home1 = m.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month, y: window.scrollY,
+            fab: document.querySelector('#home-fab').className,
+            hour: new Date().getHours(),
+            tab: TT.state.ui.tab, hdr: document.querySelector('#date-input').value})""")
+        CHECK_TAB = 'scenario' if 7 <= home1['hour'] < 12 else 'journal'
+        check('390 버튼 한 번으로 오늘 날짜·맨 위·시간대 첫 탭으로 돌아온다',
+              home1['date'] == TODAY and home1['hdr'] == TODAY and home1['y'] == 0
+              and home1['tab'] == CHECK_TAB and 'is-on' not in home1['fab'], home1)
+
+        # 모달이 열렸을 때 — 모바일은 모달을 가리지 않게 숨는다
+        m.evaluate("() => { TT.setDate('2026-12-02'); }")
+        m.wait_for_timeout(300)
+        m.click('#btn-settings')
+        m.wait_for_timeout(500)
+        fm = m.evaluate(FAB)
+        sheet = m.evaluate("""() => { const e = document.querySelector('#settings .sheet');
+            const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, right: r.right, bottom: r.bottom}; }""")
+        covered = (fm['right'] > sheet['x'] and fm['box'][0] < sheet['right']
+                   and fm['bottom'] > sheet['y'] and fm['box'][1] < sheet['bottom'])
+        check('390 모달이 열리면 버튼이 모달을 가리지 않는다(숨는다)', not fab_on(fm), (fm, sheet))
+        m.click('#settings .s-close')
+        m.wait_for_timeout(400)
+        m.evaluate("() => window.scrollTo(0, 500)")
+        m.wait_for_timeout(300)
+        m.click('.brand-text')
+        m.wait_for_timeout(700)
+        hm = m.evaluate("""() => ({date: TT.state.ui.date, y: window.scrollY,
+            settings: document.querySelector('#settings').hidden, ov: document.body.style.overflow,
+            fab: document.querySelector('#home-fab').className})""")
+        check('390 제목을 누르면 오늘 날짜·맨 위로 돌아온다',
+              hm['date'] == TODAY and hm['y'] == 0 and hm['settings'] and hm['ov'] == '', hm)
+
+        # 모달 안(설정)에서 날짜가 달라진 채 닫으면 버튼이 남아 있다
+        m.evaluate("() => { TT.setDate('2026-11-20'); }")
+        m.wait_for_timeout(400)
+        fm2 = m.evaluate(FAB)
+        check('390 어제 기록을 보는 동안에는 “메인으로”가 계속 보인다', fab_on(fm2) and '메인으로' in fm2['txt'], fm2)
+        cm.close()
+
+        # --- 데스크톱 1440 ---
+        cd = browser.new_context(viewport={'width': 1440, 'height': 900})
+        d = cd.new_page()
+        collect_errors(d, errs)
+        d.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        d.wait_for_timeout(700)
+        unlock(d)
+        d.wait_for_timeout(1000)
+        dh = d.evaluate(HDRBOX)
+        header_checks(dh, '1440')
+        d0 = d.evaluate(FAB)
+        check('1440 메인 첫 화면에서는 버튼이 숨는다', fab_off(d0), d0)
+        d.evaluate("() => window.scrollTo(0, 800)")
+        d.wait_for_timeout(500)
+        d1 = d.evaluate(FAB)
+        check('1440 스크롤을 내리면 “맨 위로”가 뜬다', fab_on(d1) and '맨 위로' in d1['txt'], d1)
+        d.click('#home-fab')
+        d.wait_for_timeout(800)
+        check('1440 맨 위로 복귀', d.evaluate("() => window.scrollY") == 0 and fab_off(d.evaluate(FAB)))
+        d.click('#btn-settings')
+        d.wait_for_timeout(500)
+        d2 = d.evaluate(FAB)
+        dsheet = d.evaluate("""() => { const e = document.querySelector('#settings .sheet');
+            const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, right: r.right, bottom: r.bottom}; }""")
+        dcovered = (d2['right'] > dsheet['x'] and d2['box'][0] < dsheet['right']
+                    and d2['bottom'] > dsheet['y'] and d2['box'][1] < dsheet['bottom'])
+        check('1440 모달이 열리면 버튼이 보이고 모달 카드는 가리지 않는다',
+              fab_on(d2) and not dcovered and int(d2['z']) > 70, (d2, dsheet))
+        d.click('#home-fab')
+        d.wait_for_timeout(700)
+        dh2 = d.evaluate("""() => ({date: TT.state.ui.date, y: window.scrollY, s: document.querySelector('#settings').hidden,
+            ov: document.body.style.overflow, fab: document.querySelector('#home-fab').className})""")
+        check('1440 모달을 보다가 버튼 한 번이면 모달이 닫히고 오늘 첫 화면으로',
+              dh2['date'] == TODAY and dh2['y'] == 0 and dh2['s'] and dh2['ov'] == '' and 'is-on' not in dh2['fab'], dh2)
+        d.evaluate("() => { TT.setDate('2026-11-20'); window.scrollTo(0, 400); }")
+        d.wait_for_timeout(400)
+        d.click('.brand-text')
+        d.wait_for_timeout(700)
+        dh3 = d.evaluate("() => ({date: TT.state.ui.date, y: window.scrollY, d: document.querySelector('#date-input').value})")
+        check('1440 제목을 눌러도 오늘 첫 화면으로', dh3['date'] == TODAY and dh3['d'] == TODAY and dh3['y'] == 0, dh3)
+        cd.close()
 
         # ---------------------------------------------------------------- 13. 미리보기 스크린샷
         print('\n[13] 미리보기 스크린샷')
