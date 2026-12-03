@@ -2,86 +2,86 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-03T15:42:46+09:00",
-  "generated_at_kst": "2026-12-03 15:42",
-  "stamp": "12/03 15:42",
+  "generated_at": "2026-12-04T08:46:27+09:00",
+  "generated_at_kst": "2026-12-04 08:46",
+  "stamp": "12/04 08:46",
   "kospi": {
     "name": "코스피",
     "value": "5,518.27",
-    "change_pct": 3.17,
-    "trend": "up",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/03 장 마감",
-    "traded_at": "2026-12-03T15:41:00+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/04",
+    "traded_at": "2026-12-04T08:46:28+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
     "value": "756.13",
-    "change_pct": 3.27,
-    "trend": "up",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/03 장 마감",
-    "traded_at": "2026-12-03T15:42:00+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/04",
+    "traded_at": "2026-12-04T08:46:28+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "855.75",
-    "change_pct": 3.0,
-    "trend": "up",
-    "status": "OPEN",
-    "status_label": "장중",
-    "as_of": "12/03 15:22 장중",
-    "traded_at": "2026-12-03T15:22:58+09:00",
+    "value": "859.00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/04",
+    "traded_at": "2026-12-04T08:26:28+09:00",
     "source": "naver"
   },
   "nasdaq": {
     "name": "나스닥 종합",
-    "value": "24,689.01",
-    "change_pct": -0.45,
-    "trend": "down",
+    "value": "24,773.02",
+    "change_pct": 0.34,
+    "trend": "up",
     "status": "CLOSE",
     "status_label": "마감",
-    "as_of": "12/02 마감(미국)",
-    "traded_at": "2026-12-02T17:15:59-05:00",
+    "as_of": "12/03 마감(미국)",
+    "traded_at": "2026-12-03T17:15:59-05:00",
     "source": "yahoo"
   },
   "us_summary": {
-    "as_of": "12/02 마감(미국)",
+    "as_of": "12/03 마감(미국)",
     "indices": [
       {
         "name": "다우",
-        "value": "51,257.32",
-        "change_pct": 0.63
+        "value": "51,156.87",
+        "change_pct": -0.2
       },
       {
         "name": "나스닥",
-        "value": "24,689.01",
-        "change_pct": -0.45
+        "value": "24,773.02",
+        "change_pct": 0.34
       },
       {
         "name": "S&P 500",
-        "value": "7,401.26",
-        "change_pct": -0.04
+        "value": "7,405.98",
+        "change_pct": 0.06
       }
     ],
     "issues": [
       "[美증시 23시간] 잠들지 않는 월가…글로벌 자금 흡수 가속하나",
-      "나스닥, 6일부터 하루 23시간 거래",
-      "[뉴욕 증시] 다우 7거래일째 오름세...S&amp;P500·나스닥·필리 지수 4거래일 만 하락"
+      "“23시간 거래, 시간 연장 그 이상… ‘늘 열려 있는 시장’으로 간다”",
+      "뉴욕증시, 혼조세로 전환…나스닥 0.67%↑"
     ],
     "sectors_up": [
-      "헬스케어 +1.7%",
-      "유틸리티 +1.4%",
-      "필수소비재 +1.3%"
+      "반도체·기술 +1.8%",
+      "소재 +1.2%",
+      "산업재 +0.8%"
     ],
     "sectors_down": [
-      "반도체·기술 -0.9%",
-      "커뮤니케이션 -0.3%",
-      "소재 -0.3%"
+      "커뮤니케이션 -1.8%",
+      "에너지 -1.3%",
+      "금융 -1.1%"
     ],
     "note": ""
   },
@@ -90,32 +90,30 @@
       "name": "알테오젠",
       "code": "196170",
       "value": "193,600",
-      "change_pct": 2.0,
-      "trend": "up",
-      "as_of": "12/03 15:42 장중"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/04"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
       "value": "95,400",
-      "change_pct": 4.38,
-      "trend": "up",
-      "as_of": "12/03 15:42 장중"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/04"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
       "value": "201,000",
-      "change_pct": 2.81,
-      "trend": "up",
-      "as_of": "12/03 15:42 장중"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/04"
     }
   },
   "weather": "오늘 광교 맑음 · 10°C",
   "weather_date": "2026-12-03",
   "weather_place": "광교",
   "weather_source": "open-meteo",
-  "weather_code": 0,
-  "weather_temp": 10.0,
   "missing": []
 }
