@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-03T08:47:32+09:00",
-  "generated_at_kst": "2026-12-03 08:47",
-  "stamp": "12/03 08:47",
+  "generated_at": "2026-12-03T12:22:31+09:00",
+  "generated_at_kst": "2026-12-03 12:22",
+  "stamp": "12/03 12:22",
   "kospi": {
     "name": "코스피",
-    "value": "5,348.86",
-    "change_pct": 0.0,
-    "trend": "flat",
-    "status": "PREOPEN",
-    "status_label": "",
-    "as_of": "12/03",
-    "traded_at": "2026-12-03T08:47:32+09:00",
+    "value": "5,501.14",
+    "change_pct": 2.85,
+    "trend": "up",
+    "status": "OPEN",
+    "status_label": "장중",
+    "as_of": "12/03 12:22 장중",
+    "traded_at": "2026-12-03T12:22:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "732.20",
-    "change_pct": 0.0,
-    "trend": "flat",
-    "status": "PREOPEN",
-    "status_label": "",
-    "as_of": "12/03",
-    "traded_at": "2026-12-03T08:47:33+09:00",
+    "value": "750.13",
+    "change_pct": 2.45,
+    "trend": "up",
+    "status": "OPEN",
+    "status_label": "장중",
+    "as_of": "12/03 12:21 장중",
+    "traded_at": "2026-12-03T12:21:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "830.80",
-    "change_pct": 0.0,
-    "trend": "flat",
-    "status": "PREOPEN",
-    "status_label": "",
-    "as_of": "12/03",
-    "traded_at": "2026-12-03T08:27:33+09:00",
+    "value": "852.50",
+    "change_pct": 2.61,
+    "trend": "up",
+    "status": "OPEN",
+    "status_label": "장중",
+    "as_of": "12/03 12:01 장중",
+    "traded_at": "2026-12-03T12:01:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -69,9 +69,9 @@
       }
     ],
     "issues": [
-      "뉴욕증시, 반도체 약세·헬스케어 강세에 혼조 마감…나스닥 0.45%↓",
-      "“23시간 거래, 시간 연장 그 이상… ‘늘 열려 있는 시장’으로 간다”",
-      "[뉴욕증시] 대중국 반도체 규제 우려에 기술주 약세…나스닥 0.45%↓"
+      "[美증시 23시간] 잠들지 않는 월가…글로벌 자금 흡수 가속하나",
+      "[해외시황] 뉴욕증시, 엔비디아發 기술주 약세에 '혼조'…나스닥 0.45%↓",
+      "나스닥, 6일부터 하루 23시간 거래"
     ],
     "sectors_up": [
       "헬스케어 +1.7%",
@@ -89,31 +89,33 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "189,800",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/03"
+      "value": "191,700",
+      "change_pct": 1.0,
+      "trend": "up",
+      "as_of": "12/03 12:21 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "91,400",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/03"
+      "value": "94,200",
+      "change_pct": 3.06,
+      "trend": "up",
+      "as_of": "12/03 12:22 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "195,500",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/03"
+      "value": "201,000",
+      "change_pct": 2.81,
+      "trend": "up",
+      "as_of": "12/03 12:22 장중"
     }
   },
-  "weather": "오늘 광교 비 · 우산 챙겨!",
+  "weather": "오늘 광교 구름조금 · 8°C",
   "weather_date": "2026-12-03",
   "weather_place": "광교",
   "weather_source": "open-meteo",
+  "weather_code": 2,
+  "weather_temp": 8.4,
   "missing": []
 }
