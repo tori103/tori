@@ -326,6 +326,7 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 /* 오른쪽 끝 — 제목·부제는 헤더 맨 우측에 우측 정렬 (누르면 메인 첫 화면으로) */
 .brand-text{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0;line-height:1.18;
   margin-left:auto;padding:0 0 0 16px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
   transition:opacity .16s}
 .brand-text:hover{opacity:.84}
 .brand-text:active{opacity:.7}
@@ -919,6 +920,7 @@ html[data-theme="light"] .toast{background:rgba(255,255,255,.98);color:#0d1524;b
   display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 13px;border-radius:999px;
   border:1px solid rgba(255,255,255,.16);background:rgba(12,16,23,.86);color:var(--text);
   font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
   box-shadow:0 20px 40px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08);
   -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
   opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;
