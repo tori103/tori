@@ -441,7 +441,13 @@ def run():
         pg.wait_for_timeout(300)
         q = pg.evaluate("() => Array.from(document.querySelectorAll('#block-watch .wl-quote')).map(e => e.innerText.replace(/\\n/g, ' '))")
         info('시세 표시: ' + str(q))
-        check('market.json 시세를 이름으로 찾아 표시', len(q) == 2 and '192,000' in q[0], q)
+        # 기대값은 market.json 파일에서 읽는다(장중·장마감에 따라 파일 값이 바뀌므로 숫자를 고정하지 않는다)
+        try:
+            _mkt = json.load(open(os.path.join(harness.ROOT, 'market.json'), encoding='utf-8'))
+        except Exception:
+            _mkt = {}
+        _samsung = ((_mkt.get('watchlist_quotes') or {}).get('삼성전자') or {}).get('value')
+        check('market.json 시세를 이름으로 찾아 표시', len(q) == 2 and bool(_samsung) and _samsung in q[0], (q, _samsung))
         check('시세 파일에 없으면 수치를 만들지 않는다', len(q) == 2 and ('—' in q[1] or '시세 없음' in q[1]), q)
 
         # 시장뷰 · 나스닥 소식 자동 표시
@@ -449,8 +455,13 @@ def run():
         pg.wait_for_timeout(1200)
         mkt2 = pg.inner_text('#market-fixed')
         vals = pg.evaluate("() => ['kospi','kosdaq','futures'].map(k => (document.querySelector('.mcard[data-key=\"' + k + '\"] input') || {}).value)")
-        check('불러오기로 코스피·코스닥·선포지수 채움', vals == ['5,348.86', '732.20', '830.80'], vals)
-        check('선물지수 카드에 등락률 표시', '+1.26%' in mkt2, mkt2.replace('\n', ' ')[:150])
+        check('불러오기로 코스피·코스닥·선포지수 채움',
+              all(_mkt.get(k) and _mkt.get(k, {}).get('value') for k in ('kospi', 'kosdaq', 'futures'))
+              and vals == [(_mkt.get(k) or {}).get('value') for k in ('kospi', 'kosdaq', 'futures')],
+              (vals, [_mkt.get(k, {}).get('value') for k in ('kospi', 'kosdaq', 'futures')]))
+        _fp = (_mkt.get('futures') or {}).get('change_pct')
+        _exp = None if _fp is None else (('+' if float(_fp) > 0 else '') + ('%.2f' % float(_fp)) + '%')
+        check('선물지수 카드에 등락률 표시', bool(_exp) and _exp in mkt2, (mkt2.replace('\n', ' ')[:150], _exp))
         check('나스닥 소식 요약 자동 표시', '나스닥 아침 소식' in mkt2 and ('반도체' in mkt2 or '지수' in mkt2), mkt2.replace('\n', ' ')[-160:])
         pg.evaluate("() => { const e = TT.entryOf('2026-12-02'); e.scenario.watchlist = []; TT.renderAll(); }")
         pg.wait_for_timeout(150)
@@ -502,6 +513,16 @@ def run():
         unlock(gp, '2027')
         gp.wait_for_timeout(1000)
         check('2027 → 게스트 모드', gp.evaluate("() => document.documentElement.getAttribute('data-mode')") == 'guest')
+        gt = gp.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month,
+            input: document.querySelector('#date-input').value, today: TT.todayKst(),
+            cal: (document.querySelector('#calendar .cal-title') || {}).textContent || ''})""")
+        check('게스트(2027) 로그인도 오늘(KST) 날짜로 연다', gt['date'] == TODAY and gt['today'] == TODAY, gt)
+        check('게스트 달력·날짜칸도 오늘', gt['month'] == TODAY[:7] and gt['input'] == TODAY
+              and (TODAY[:4] + '년 ' + str(int(TODAY[5:7])) + '월') in gt['cal'], gt)
+        check('게스트 빈 화면 안내는 기록이 있을 때는 뜨지 않는다',
+              gp.evaluate("() => !TT.state.guestEmpty") is True)
+        gp.evaluate("() => TT.setDate('2026-12-01')")   # 게시된 기록이 있는 날로 이동해 내용 확인
+        gp.wait_for_timeout(400)
         check('상단 게스트 배지', gp.is_visible('#mode-badge') and '게스트 보기 모드' in text(gp, '#mode-badge'))
         gp.click('#tab-journal')
         gp.wait_for_timeout(300)
@@ -513,6 +534,43 @@ def run():
         check('“+ 이미지 추가”·삭제·설정 버튼 숨김', gp.evaluate("() => { const sel = ['#block-good .jt-tools .btn', '#btn-settings', '#btn-publish', '.t-del']; return sel.every(s => { const e = document.querySelector(s); return !e || e.offsetParent === null; }); }"))
         gp.screenshot(path=os.path.join(OUT, 'guest-mobile.png'), full_page=True)
         cg.close()
+
+        # ---------------------------------------------------------------- 9b. 24시간 유지 재접속
+        print('\n[9b] 24시간 유지 — 잠금 없이 다시 열어도 오늘(KST)')
+        YDAY = (datetime.now(KST) - timedelta(days=1)).strftime('%Y-%m-%d')
+        c7 = new_context(browser)
+        p7 = c7.new_page()
+        collect_errors(p7, errs)
+        p7.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(p7)
+        p7.wait_for_timeout(900)
+        p7.evaluate("""(d) => {
+            const e = TT.entryOf(d);
+            e.scenario.memo = '어제 마지막으로 남긴 메모';
+            TT.state.ui.date = d; TT.state.ui.month = d.slice(0, 7); TT.renderAll();
+            TT.save({ skipCloud: true });
+            localStorage.setItem('tori.stockjournal.lockuntil', String(Date.now() + 86400000));
+        }""", YDAY)
+        p7.wait_for_timeout(400)
+        saved = p7.evaluate("() => { const r = JSON.parse(localStorage.getItem('ttsl.v3.data') || '{}'); return Object.keys(r.entries || {}); }")
+        check('시험 준비 — 어제 기록만 남아 있다', YDAY in (saved or []), (YDAY, saved))
+        p7.close()
+        p8b = c7.new_page()          # 새 탭 = 새 세션(24시간 유지로 다시 접속한 상황)
+        collect_errors(p8b, errs)
+        p8b.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        p8b.wait_for_timeout(1400)
+        back = p8b.evaluate("""(d) => ({locked: document.documentElement.hasAttribute('data-locked'),
+            lockForm: !!document.querySelector('#lock-form') && document.querySelector('#lock-form').offsetParent !== null,
+            mode: document.documentElement.getAttribute('data-mode'),
+            date: TT.state.ui.date, month: TT.state.ui.month, today: TT.todayKst(),
+            input: document.querySelector('#date-input').value,
+            ydayHas: !!(TT.state.entries[d] && TT.state.entries[d].scenario && TT.state.entries[d].scenario.memo)})""", YDAY)
+        check('24시간 유지 — 비밀번호 창 없이 바로 열린다', back['locked'] is False and back['lockForm'] is False, back)
+        check('24시간 유지 재접속 — 오늘 기록이 없어도 오늘(KST)로 연다',
+              back['date'] == TODAY and back['today'] == TODAY, back)
+        check('24시간 유지 재접속 — 달력·날짜칸도 오늘', back['month'] == TODAY[:7] and back['input'] == TODAY, back)
+        check('24시간 유지 재접속 — 어제 기록은 그대로 남아 있다(지워지지 않음)', back['ydayHas'] is True, back['ydayHas'])
+        c7.close()
 
         # ---------------------------------------------------------------- 10. v2 기록 이전
         print('\n[10] 예전(schema 2) 기록 이전')

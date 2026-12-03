@@ -4809,10 +4809,10 @@ async function loadGuestData() {
   } catch (e) {
     state.guestEmpty = true;
   }
-  const dates = Object.keys(pruneEntries()).sort();
-  const today = ymd(new Date());
-  state.ui.date = (state.entries[today] && hasContent(state.entries[today])) ? today : (dates.length ? dates[dates.length - 1] : today);
-  state.ui.month = monthOf(state.ui.date);
+  /* 게스트도 언제나 오늘(KST) 화면으로 연다 — 게시된 기록이 어제까지여도. */
+  const today = todayKst();
+  state.ui.date = today;
+  state.ui.month = monthOf(today);
 }
 
 function lockGuestInputs() {
@@ -4849,12 +4849,9 @@ async function enterMode(mode) {
       state.entries = {}; state.gallery = {}; state.deleted = {};
       state.settings = normaliseSettings({});
     }
-    const dates = Object.keys(pruneEntries()).sort();
-    if (!state.ui.date || !isDate(state.ui.date)) {
-      const today = ymd(new Date());
-      state.ui.date = (state.entries[today] && hasContent(state.entries[today])) ? today : (dates.length ? dates[dates.length - 1] : today);
-      state.ui.month = monthOf(state.ui.date);
-    }
+    const today = todayKst();
+    state.ui.date = today;
+    state.ui.month = monthOf(today);
     if (!state.ui.tab) state.ui.tab = defaultTab(new Date().getHours());
   }
   applyModeChrome();
@@ -4882,12 +4879,10 @@ function unlockAs(mode, remember) {
     if (remember) localStorage.setItem(LS_UNTIL, String(Date.now() + KEEP_MS));
     else localStorage.removeItem(LS_UNTIL);
   } catch (e) {}
-  /* 로그인하면 언제나 오늘(KST) 화면으로 연다 — 어제를 보다가 잠갔어도, 다음 날 다시 열어도. */
-  if (mode === 'admin') {
-    const today = todayKst();
-    state.ui.date = today;
-    state.ui.month = monthOf(today);
-  }
+  /* 로그인하면 관리자·게스트 모두 언제나 오늘(KST) 화면으로 연다 — 어제를 보다가 잠갔어도, 다음 날 다시 열어도. */
+  const today = todayKst();
+  state.ui.date = today;
+  state.ui.month = monthOf(today);
   const input = $('#lock-input');
   if (input) input.value = '';
   setLocked(false);
@@ -5032,10 +5027,10 @@ function init() {
   state.mode = preMode === 'guest' ? 'guest' : 'admin';
   document.documentElement.setAttribute('data-mode', state.mode);
 
-  const today = ymd(new Date());
-  const dates = Object.keys(pruneEntries()).sort();
-  state.ui.date = (state.entries[today] && hasContent(state.entries[today])) ? today : (dates.length ? dates[dates.length - 1] : today);
-  state.ui.month = monthOf(state.ui.date);
+  /* 열 때는 언제나 오늘(KST) — 24시간 유지로 잠금을 건너뛰고 바로 열려도, 어제 기록이 마지막이어도. */
+  const today = todayKst();
+  state.ui.date = today;
+  state.ui.month = monthOf(today);
   state.ui.tab = defaultTab(new Date().getHours());
 
   bindEvents();
