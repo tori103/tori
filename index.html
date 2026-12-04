@@ -173,6 +173,30 @@ html[data-theme="light"] .lock-card .lock-field input{background:rgba(255,255,25
   animation:arrowRise var(--d,3s) linear infinite;animation-delay:var(--delay,0s)}
 .lock-bg-arrows .arr::after{content:"";position:absolute;left:50%;top:92%;width:2px;height:calc(20px * var(--s,1));
   transform:translateX(-50%);border-radius:2px;background:linear-gradient(180deg,rgba(255,80,80,.42),rgba(255,80,80,0))}
+/* 파란 화살표(음봉) 쳐내기 — JS가 DOM으로 움직이는 이벤트 레이어 */
+.lock-fx{position:absolute;inset:0;z-index:2;pointer-events:none;contain:layout style}
+.lock-fx .fx-holder{position:absolute;left:0;top:0;will-change:transform,opacity}
+.lock-fx .fx-arrow{position:relative;display:block;font-size:calc(22px * var(--s,1));font-weight:900;line-height:1;
+  color:rgba(255,102,102,.95);text-shadow:0 0 12px rgba(255,70,70,.75), 0 0 30px rgba(255,40,40,.42);
+  transform-origin:50% 55%;will-change:transform,opacity}
+.lock-fx .fx-arrow::after{content:"";position:absolute;left:50%;top:92%;width:2px;height:calc(20px * var(--s,1));
+  transform:translateX(-50%);border-radius:2px;background:linear-gradient(180deg,rgba(255,80,80,.42),rgba(255,80,80,0))}
+.lock-fx .fx-blue{color:rgba(98,160,255,.98);text-shadow:0 0 12px rgba(64,126,255,.9), 0 0 32px rgba(32,84,255,.55)}
+.lock-fx .fx-blue::after{top:auto;bottom:92%;background:linear-gradient(0deg,rgba(96,152,255,.5),rgba(96,152,255,0))}
+.lock-fx .fx-blue.turned{color:rgba(255,102,102,.98);text-shadow:0 0 12px rgba(255,70,70,.8), 0 0 32px rgba(255,40,40,.5)}
+.lock-fx .fx-blue.turned::after{top:92%;bottom:auto;background:linear-gradient(180deg,rgba(255,80,80,.42),rgba(255,80,80,0))}
+.lock-fx .fx-hit{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side, #fff 0%, rgba(255,214,176,.9) 38%, rgba(255,120,90,0) 100%)}
+.lock-fx .fx-spark{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;pointer-events:none;
+  background:#fff;box-shadow:0 0 8px rgba(255,190,160,.95)}
+.lock-fx .fx-q{position:absolute;left:50%;top:-26px;display:block;padding:2px 8px 3px;border-radius:9px;
+  font-size:15px;font-weight:950;line-height:1.05;color:#c2263a;background:rgba(255,252,248,.97);
+  box-shadow:0 6px 16px -4px rgba(255,60,60,.95), 0 0 0 1px rgba(255,255,255,.75), 0 0 18px rgba(255,120,90,.55);
+  pointer-events:none;white-space:nowrap}
+.lock-fx .fx-q::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;border-top:4px solid rgba(255,252,248,.96)}
+html[data-theme="light"] .lock-fx .fx-arrow{color:rgba(228,62,62,.72);text-shadow:0 0 10px rgba(255,90,90,.3)}
+html[data-theme="light"] .lock-fx .fx-blue{color:rgba(44,106,235,.85);text-shadow:0 0 10px rgba(60,120,255,.35)}
 @keyframes arrowRise{
   0%{transform:translate3d(0,0,0) scale(.7);opacity:0}
   9%{opacity:var(--o,.5)}
@@ -206,16 +230,16 @@ html[data-theme="light"] .lock-card .lock-field input{background:rgba(255,255,25
   77.5%{opacity:0;clip-path:inset(-28px -28px -28px -28px);transform:translateX(2px)}
   100%{opacity:0;clip-path:inset(-28px 100% -28px -28px);transform:translateX(-4px)}
 }
-.tori-bubble{position:absolute;z-index:6;pointer-events:none;white-space:nowrap;display:inline-block;
-  padding:4px 9px 5px;border-radius:11px;
-  max-width:min(320px, calc(100vw - 205px));overflow:visible;
+.tori-bubble{position:absolute;z-index:6;pointer-events:none;white-space:normal;display:inline-block;
+  width:max-content;padding:4px 9px 5px;border-radius:11px;
+  max-width:min(360px, calc(100vw - 205px));overflow:visible;
   font-size:10.5px;font-weight:850;letter-spacing:-0.01em;line-height:1.3;color:#341318;
   background:linear-gradient(180deg,#fffdf8,#ffe9dc);
   box-shadow:0 10px 22px -12px rgba(255,77,77,.95), 0 0 0 1px rgba(255,255,255,.5), 0 0 20px rgba(255,120,90,.35);
   opacity:0;will-change:transform,opacity,clip-path;
   animation:toriBubble 8s cubic-bezier(.22,.9,.3,1) infinite}
-/* 꼬리는 말풍선 밖으로 나가야 해서 overflow 는 열어 두고, 긴 글자만 안쪽에서 자른다 */
-.tori-bubble .tb-txt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 꼬리는 말풍선 밖으로 나가야 해서 overflow 는 열어 두고, 긴 대사는 좁은 화면에서 두 줄로 접는다 */
+.tori-bubble .tb-txt{display:block;word-break:keep-all;overflow-wrap:break-word;line-height:1.32}
 .tori-bubble.is-lock{left:calc(50% + 52px);top:96px;max-width:min(320px, calc(50% - 52px))}
 .tori-bubble.is-lock::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #ffe9dc}
@@ -253,7 +277,7 @@ html.has-custom-avatar .tori-talk{display:none}
   .brand-ring,.lock-logo,.tori-bubble{animation:none}
   .tori-bubble{opacity:1}
   .tori-talk{animation:none;opacity:0}
-  .lock-bg-arrows{display:none}
+  .lock-bg-arrows,.lock-fx{display:none}
 }
 .lock-card h1{font-size:20px;letter-spacing:-0.04em;font-weight:850}
 .lock-form{margin-top:22px}
@@ -981,7 +1005,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .brand-ring img{border-radius:16px}
   .brand-ring .tori-talk{border-radius:16px}
   .tori-bubble{font-size:9.5px;padding:3px 8px 4px;border-radius:10px}
-  .tori-bubble.is-header{left:calc(100% + 9px);margin-top:2px}
+  .tori-bubble.is-header{left:calc(100% + 9px);margin-top:-8px}
   .tori-bubble.is-lock{left:calc(50% + 54px);top:90px;max-width:min(320px, calc(50% - 54px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
@@ -1067,6 +1091,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
     <span class="arr" style="--x:57%;--s:.8;--d:2.5s;--o:.66;--delay:-1.0s">↑</span>
     <span class="arr" style="--x:70%;--s:1.3;--d:3.8s;--o:.48;--delay:-3.1s">↑</span>
     <span class="arr" style="--x:92%;--s:.9;--d:2.35s;--o:.7;--delay:-.8s">▲</span>
+    <div class="lock-fx" id="lock-fx" aria-hidden="true"></div>
   </div>
   <form class="lock-card" id="lock-form" autocomplete="off" novalidate>
     <div class="lock-logo"><img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="100" height="100"><img class="tori-talk" src="tori-avatar-talk.jpg" alt="" aria-hidden="true" width="100" height="100"></div>
@@ -2891,7 +2916,9 @@ function usView() {
 }
 
 /* ============================================================
-   6b. 헤더 말풍선 — 주식 멘트 · 강아지 토리 일상 · 오늘 날씨를 5초마다
+   6b. 헤더 말풍선 — 주식 멘트 · 강아지 토리 일상 · 손님 맞이 · 오늘 날씨
+   · 75개 대사를 섞어 돌린다 (같은 대사가 바로 또 나오지 않는다)
+   · 호칭은 '우리 형'으로 통일한다
    ============================================================ */
 const TORI_STOCK_LINES = [
   '오늘 상한가 잡았어? 🔥',
@@ -2906,24 +2933,74 @@ const TORI_STOCK_LINES = [
   '오후장 역추세 조심하기',
   '오늘 시나리오대로만 가자',
   '복기할수록 타점이 날카로워져',
-  '눌림목 잡았어?',
   '골든크로스 진입했어?',
   '매도 잘했어?',
   '오늘 수익 몇 %야?',
-  '기준봉 거래량 터졌네!'
+  '기준봉 거래량 터졌네!',
+  '파란불은 못 본 척하는 게 국룰이에요',
+  '눌림목 잡았어? 난 지금 간식 눌림목 대기 중',
+  '우리 형 오늘 단타 폼 미쳤다',
+  '손절은 짧게, 고구마는 길게!',
+  '하한가? 내가 앞발로 쳐내 줄게!',
+  '기준봉 잡으면 간식도 따라와요',
+  '거래량 없는 종목은 간식 없는 하루',
+  '우리 형, 오늘은 익절하고 소고기예요',
+  '차트가 예쁘면 내 꼬리도 흔들려요',
+  '분할 익절은 간식 나눠 먹기랑 같아요',
+  '물타기는 간식 물에 타는 거예요 🚫',
+  '코스피든 코스닥이든 우리 형은 다 알아요',
+  '장 끝나고 복기하는 형이 제일 멋져요',
+  '30% 상한가! 그 숫자 참 좋아요',
+  '지수가 빨간불이면 저도 신나요',
+  '손절 라인은 제가 앞발로 지켜드릴게요',
+  '오늘 수익률 몇 %예요? 간식으로 환산해 봐요',
+  '파란 캔들은 저한테 맡기세요',
+  '눌림목에서 줍줍, 간식도 줍줍',
+  '상한가 냄새가 나요, 제 코가 그래요'
 ];
 const TORI_DOG_LINES = [
+  '나는 고구마를 좋아해요',
+  '우리 형, 나 고구마 하나만...',
+  '오늘 산책 두 번 시켜주면 상한가 기운 불어넣어 줄게',
+  '간식 값 벌었으면 소고기 가자 우리 형!',
   '나 배고파 🦴',
   '나 오늘 산책 2번 했다!',
   '우리 언제 놀러 가?',
   '캠핑 가자! 텐트 치자 ⛺',
-  '간식 주면 상한가 갈지도?',
   '매매 끝나고 나랑 놀아줘!',
-  '주인님 오늘도 파이팅 🐾',
+  '우리 형 오늘도 파이팅 🐾',
   '내 패딩 어때, 멋지지?',
   '지금 간식 타임 아니야?',
   '그럼 우리 오늘 소고기 먹어? 🥩',
-  '상한가 가면 특식 나오는 거지?'
+  '상한가 가면 특식 나오는 거지?',
+  '고구마 하나면 오후장도 버텨요',
+  '형 주머니에 간식 숨긴 거 알아요 👀',
+  '산책 나가면 제가 앞에서 끌고 갈게요',
+  '나는 형 옆에서 차트 같이 보는 개예요',
+  '졸려요... 형 옆에서 5분만 잘게요 💤',
+  '오늘 털 미용했어요, 칭찬해 주세요',
+  '형이 밥 줄 때가 제일 좋아요',
+  '고구마 vs 소고기, 저는 둘 다요',
+  '형, 저 간식 눌림목 왔어요',
+  '발바닥 한 번 보여드릴까요? 🐾',
+  '형이 웃으면 저도 꼬리 흔들려요',
+  '오늘은 산책 코스 좀 바꿔 볼까요?'
+];
+/* 게스트(친구)가 2027로 들어왔을 때 피식 웃을 수 있는 맞이 대사 */
+const TORI_GUEST_LINES = [
+  '형 친구분들 어서 와요! 우리 형 실력 괜찮죠?',
+  '구경만 하지 말고 박수 한 번 쳐주고 가요 🐾',
+  '비밀번호 2027 맞히고 들어오셨군요, 환영해요!',
+  '우리 형 차트 보러 오셨어요? 커피 한 잔 내드릴까요',
+  '여기 숫자가 초록색이면 다들 웃는 거예요 ㅎㅎ',
+  '친구분도 우리 형처럼 기준봉부터 배워 보실래요?',
+  '게스트로 오셨네요! 마음껏 구경하고 가세요 🐕',
+  '우리 형 오늘 매매는 어땠는지 저도 궁금해요',
+  '친구분 앞에서는 우리 형이 늘 고수예요 😎',
+  '와 주셔서 고마워요! 발도장 한 번 찍어 주세요 🐾',
+  '이 화면 예쁘죠? 우리 형이 새벽에 만든 거예요',
+  '친구분, 우리 형 비결은 손절이 짧다는 거예요',
+  '형 친구분이면 저도 반가워요, 어서 앉으세요'
 ];
 let toriDeck = [];
 let toriDeckWeather = '';
@@ -2939,28 +3016,26 @@ function toriShuffle(list) {
   return a;
 }
 
-/* 주식 멘트와 강아지 토리 멘트를 번갈아 — 적은 쪽을 고르게 심어 같은 갈래가 세 번 연속 나오지 않게 섞는다 */
+/* 주식·강아지·손님 세 갈래를 고르게 섞어 같은 갈래가 세 번 이어지지 않게 섞는다 */
 function toriMixDeck() {
-  const s = toriShuffle(TORI_STOCK_LINES);
-  const d = toriShuffle(TORI_DOG_LINES);
-  const total = s.length + d.length;
-  if (!total) return [];
-  if (!d.length) return s;
-  if (!s.length) return d;
-  const sparse = s.length <= d.length ? s : d;   /* 적은 갈래를 고르게 심는다 */
-  const dense = sparse === s ? d : s;
-  const at = {};
-  if (sparse.length === 1) at[Math.floor(total / 2)] = 1;
-  else for (let k = 0; k < sparse.length; k++) at[Math.round(k * (total - 1) / (sparse.length - 1))] = 1;
-  const out = [];
-  let si = 0, di = 0;
-  for (let i = 0; i < total; i++) {
-    if (at[i]) out.push(sparse[si++]);
-    else out.push(dense[di++]);
+  const items = [];
+  TORI_STOCK_LINES.forEach(function (t) { items.push({ c: 's', t: t }); });
+  TORI_DOG_LINES.forEach(function (t) { items.push({ c: 'd', t: t }); });
+  TORI_GUEST_LINES.forEach(function (t) { items.push({ c: 'g', t: t }); });
+  const a = toriShuffle(items);
+  let guard = 0;
+  for (let i = 2; i < a.length && guard < 4000; i++, guard++) {
+    if (a[i].c !== a[i - 1].c || a[i].c !== a[i - 2].c) continue;
+    let j = -1;
+    for (let k = i + 1; k < a.length; k++) { if (a[k].c !== a[i].c) { j = k; break; } }
+    if (j < 0) for (let k = i - 3; k >= 0; k--) { if (a[k].c !== a[i].c) { j = k; break; } }
+    if (j < 0) break;
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+    i = Math.max(1, Math.min(i, j) - 2);
   }
-  if (Math.random() < 0.5) out.reverse();   /* 어느 갈래로 시작할지는 무작위 */
+  const out = a.map(function (x) { return x.t; });
   const w = toriWeatherLine();
-  if (w) out.splice(Math.min(out.length, 1 + Math.floor(Math.random() * 3)), 0, w);   /* 오늘 날씨도 한 번씩 */
+  if (w) out.splice(Math.min(out.length, 1 + Math.floor(Math.random() * 4)), 0, w);   /* 오늘 날씨도 한 번씩 */
   return out;
 }
 
@@ -2975,7 +3050,7 @@ function toriWeatherLine() {
 
 function toriPool() {
   const w = toriWeatherLine();
-  return (w ? [w] : []).concat(TORI_STOCK_LINES, TORI_DOG_LINES);
+  return (w ? [w] : []).concat(TORI_STOCK_LINES, TORI_DOG_LINES, TORI_GUEST_LINES);
 }
 
 function toriHeaderEl() { return document.querySelector('.tori-bubble.is-header'); }
@@ -4856,6 +4931,305 @@ function activeAdminHash() {
   return HASH_ADMIN;
 }
 function isCustomAdmin() { return activeAdminHash() !== HASH_ADMIN; }
+/* ============================================================
+   5c. 잠금 화면 — 파란 화살표(음봉)를 빨간 화살표들이 쳐내는 이벤트
+   · 주기적으로 파란 화살표가 위에서 내려온다
+   · 가까운 빨간 화살표들이 다가와 툭툭 치고, (1) 옆으로 튕겨 화면 밖으로 보내거나
+     (2) 파란 화살표를 빨간색으로 바꿔 함께 위로 올려 보낸다
+   ============================================================ */
+const LockFx = (function () {
+  let timer = 0, busy = 0, stopped = false, auto = true;
+
+  function layer() { return document.getElementById('lock-fx'); }
+  function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function can() { return !stopped && !reduced() && !document.hidden && isLocked(); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function anim(el, frames, opt) {
+    try { return el.animate(frames, opt).finished.catch(function () {}); }
+    catch (e) { return Promise.resolve(); }
+  }
+  function holder(L, x, y) {
+    const h = document.createElement('div');
+    h.className = 'fx-holder';
+    h.style.left = Math.round(x) + 'px';
+    h.style.top = Math.round(y) + 'px';
+    L.appendChild(h);
+    return h;
+  }
+  function arrow(h, blue, s) {
+    const a = document.createElement('span');
+    a.className = 'fx-arrow' + (blue ? ' fx-blue' : '');
+    a.textContent = blue ? '↓' : (Math.random() < .5 ? '↑' : '▲');
+    a.style.setProperty('--s', Number(s).toFixed(2));
+    h.appendChild(a);
+    return a;
+  }
+  function burst(L, x, y, big) {
+    const f = document.createElement('div');
+    f.className = 'fx-hit' + (big ? ' is-big' : '');
+    f.style.left = Math.round(x) + 'px';
+    f.style.top = Math.round(y) + 'px';
+    L.appendChild(f);
+    anim(f, [{ transform: 'scale(.2)', opacity: .95 }, { transform: 'scale(' + (big ? 3.4 : 1.9) + ')', opacity: 0 }],
+      { duration: big ? 520 : 360, easing: 'cubic-bezier(.2,.7,.4,1)' }).then(function () { f.remove(); });
+    const n = big ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i');
+      p.className = 'fx-spark';
+      p.style.left = Math.round(x) + 'px';
+      p.style.top = Math.round(y) + 'px';
+      L.appendChild(p);
+      const ang = Math.random() * Math.PI * 2, dist = (big ? 44 : 26) * (0.55 + Math.random() * 0.75);
+      anim(p, [{ transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
+               { transform: 'translate3d(' + Math.round(Math.cos(ang) * dist) + 'px,' + Math.round(Math.sin(ang) * dist) + 'px,0) scale(.25)', opacity: 0 }],
+        { duration: 380 + Math.random() * 240, easing: 'cubic-bezier(.2,.6,.4,1)' }).then(function () { p.remove(); });
+    }
+  }
+  function descend(h, dist, dur) {
+    return anim(h, [
+      { transform: 'translate3d(0,0,0) rotate(-7deg)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: .1 },
+      { transform: 'translate3d(9px,' + Math.round(dist * .42) + 'px,0) rotate(5deg)', offset: .45 },
+      { transform: 'translate3d(-7px,' + Math.round(dist * .74) + 'px,0) rotate(-4deg)', offset: .74 },
+      { transform: 'translate3d(0,' + Math.round(dist) + 'px,0) rotate(0deg)', opacity: 1, offset: 1 }
+    ], { duration: dur, easing: 'cubic-bezier(.3,.45,.4,1)', fill: 'forwards' });
+  }
+  function glide(h, dx, dy, dur, rot) {
+    return anim(h, [
+      { transform: 'translate3d(0,0,0) rotate(0deg)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: .2 },
+      { transform: 'translate3d(' + Math.round(dx * .55) + 'px,' + Math.round(dy * .55) + 'px,0) rotate(' + Math.round(rot * .6) + 'deg)', offset: .62 },
+      { transform: 'translate3d(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px,0) rotate(' + rot + 'deg)', opacity: 1, offset: 1 }
+    ], { duration: dur, easing: 'cubic-bezier(.18,.8,.3,1)', fill: 'forwards' });
+  }
+  function lunge(h, base, dx, dy, rot, dur) {
+    return anim(h, [
+      { transform: base },
+      { transform: base + ' translate3d(' + Math.round(dx * .55) + 'px,' + Math.round(dy * .55) + 'px,0) rotate(' + Math.round(rot * .4) + 'deg)', offset: .55 },
+      { transform: base + ' translate3d(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px,0) rotate(' + rot + 'deg)' }
+    ], { duration: dur, easing: 'cubic-bezier(.6,0,.9,.35)', fill: 'forwards' });
+  }
+  function wiggle(h, base, dir) {
+    return anim(h, [
+      { transform: base },
+      { transform: base + ' translate3d(' + (dir * 4) + 'px,-3px,0) rotate(' + (dir * 4) + 'deg)', offset: .33 },
+      { transform: base + ' translate3d(' + (-dir * 3) + 'px,1px,0) rotate(' + (-dir * 3) + 'deg)', offset: .66 },
+      { transform: base }
+    ], { duration: 520, easing: 'ease-in-out', fill: 'forwards' });
+  }
+  /* “어? 얘 뭐야?” — 머리 위에 ? 를 띄웠다가 스르르 사라진다 */
+  function question(h) {
+    const q = document.createElement('span');
+    q.className = 'fx-q';
+    q.textContent = '?';
+    h.appendChild(q);
+    anim(q, [
+      { transform: 'translate3d(-50%,8px,0) scale(.2)', opacity: 0, offset: 0 },
+      { transform: 'translate3d(-50%,-5px,0) scale(1.32)', opacity: 1, offset: .16 },
+      { transform: 'translate3d(-50%,0,0) scale(1)', opacity: 1, offset: .36 },
+      { transform: 'translate3d(-50%,-2px,0) scale(1.06)', opacity: 1, offset: .62 },
+      { transform: 'translate3d(-50%,1px,0) scale(.98)', opacity: 1, offset: .84 },
+      { transform: 'translate3d(-50%,-7px,0) scale(.8)', opacity: 0, offset: 1 }
+    ], { duration: 940, easing: 'cubic-bezier(.25,1.2,.4,1)', fill: 'forwards' }).then(function () { q.remove(); });
+    return q;
+  }
+  function recoil(h, base, dx, rot) {
+    return anim(h, [
+      { transform: base },
+      { transform: base + ' translate3d(' + dx + 'px,-12px,0) rotate(' + rot + 'deg)' },
+      { transform: base }
+    ], { duration: 380, easing: 'cubic-bezier(.2,1.5,.45,1)' });
+  }
+  function fling(h, base, dir, W, H) {
+    return anim(h, [
+      { transform: base },
+      { transform: base + ' translate3d(' + Math.round(dir * W * 0.5) + 'px,' + Math.round(H * 0.28) + 'px,0) rotate(' + (dir * 900) + 'deg)', opacity: 1, offset: .55 },
+      { transform: base + ' translate3d(' + Math.round(dir * W * 0.95) + 'px,' + Math.round(H * 0.46) + 'px,0) rotate(' + (dir * 1500) + 'deg)', opacity: 0 }
+    ], { duration: 820, easing: 'cubic-bezier(.15,.62,.3,1)', fill: 'forwards' });
+  }
+  function rise(h, base, dir, W, H) {
+    return anim(h, [
+      { transform: base },
+      { transform: base + ' translate3d(' + Math.round(dir * 18) + 'px,' + Math.round(-H * 0.55) + 'px,0)', opacity: 1, offset: .5 },
+      { transform: base + ' translate3d(' + Math.round(dir * 44) + 'px,' + Math.round(-H * 1.15) + 'px,0)', opacity: 0 }
+    ], { duration: 1150, easing: 'cubic-bezier(.45,0,.8,.35)', fill: 'forwards' });
+  }
+  /* 카드 글래스 옆 빈 자리에서 x를 고른다 (좁은 화면은 화면 안 아무 데나) */
+  function pickX(W) {
+    const card = document.querySelector('.lock-card'), L = layer();
+    let lo = 0.12, hi = 0.88;
+    if (card && L) {
+      const cr = card.getBoundingClientRect(), lr = L.getBoundingClientRect();
+      const c0 = (cr.left - lr.left) / W, c1 = (cr.right - lr.left) / W, bands = [];
+      if (c0 - 0.11 >= 0.06) bands.push([0.06, c0 - 0.06]);
+      if (0.94 - (c1 + 0.06) >= 0.1) bands.push([c1 + 0.06, 0.94]);
+      if (bands.length) { const b = bands[Math.floor(Math.random() * bands.length)]; lo = b[0]; hi = b[1]; }
+    }
+    return W * (lo + Math.random() * (hi - lo));
+  }
+
+  async function run(pattern, opts) {
+    opts = opts || {};
+    if (!can()) return false;
+    const L = layer();
+    if (!L) return false;
+    const W = L.clientWidth, H = L.clientHeight;
+    if (!W || !H) return false;
+    const quick = !!opts.quick;
+    const mode = (pattern === 'deflect' || pattern === 'convert') ? pattern
+      : (quick ? 'deflect' : (Math.random() < 0.72 ? 'deflect' : 'convert'));
+    busy++;
+    const made = [];
+    try {
+      const px = typeof opts.x === 'number' ? Math.max(12, Math.min(W - 12, opts.x)) : pickX(W);
+      const scale = quick ? 1.15 + Math.random() * .2 : 1.35 + Math.random() * .3;
+      /* 카드가 화면 폭을 거의 다 쓰는 좁은 화면에서는 카드 위/아래 빈 자리에서 싸운다 */
+      let depth = Math.max(110, H * (quick ? .28 + Math.random() * .16 : .32 + Math.random() * .3));
+      const cardEl = document.querySelector('.lock-card');
+      if (cardEl) {
+        const cr = cardEl.getBoundingClientRect(), lr = L.getBoundingClientRect();
+        const ctop = cr.top - lr.top, cbot = cr.bottom - lr.top;
+        if (cr.width / W > 0.72) {
+          const below = H - cbot, above = ctop;
+          if (below >= 150) depth = cbot + 22 + Math.random() * Math.max(0, below - 150);
+          else if (above >= 150) depth = 54 + Math.random() * Math.max(0, above - 96);
+        }
+      }
+      const h = holder(L, px, -70); made.push(h);
+      const a = arrow(h, true, scale);
+      const dist = depth + 70;
+      const base = 'translate3d(0,' + Math.round(dist) + 'px,0) rotate(0deg)';
+      await descend(h, dist, quick ? 1500 + Math.random() * 260 : 1900 + Math.random() * 420);
+      if (!can()) return true;
+
+      const bx = px + 11 * scale, by = depth + 11 * scale;      /* 파란 화살표 머리 위치 */
+      const side = opts.side || (Math.random() < .5 ? -1 : 1);
+
+      /* 빨간 화살표가 아래에서 올라와 파란 화살표 앞에서 딱 멈춰 선다 */
+      const mk = function (sd) {
+        const sx = Math.max(12, Math.min(W - 18, bx + sd * (110 + Math.random() * 70)));
+        const sy = Math.min(H - 24, by + 200 + Math.random() * 70);
+        const el = holder(L, sx, sy); made.push(el);
+        const ar = arrow(el, false, 1.25 + Math.random() * .4);
+        const hx = Math.round(bx + sd * 74 - sx), hy = Math.round(by + 26 - sy);
+        return { el: el, ar: ar, side: sd, sx: sx, sy: sy, hx: hx, hy: hy,
+                 hover: 'translate3d(' + hx + 'px,' + hy + 'px,0) rotate(' + (sd * 12) + 'deg)' };
+      };
+      const d1 = mk(side);
+      const d2 = quick ? null : mk(-side);
+      await Promise.all([
+        glide(d1.el, d1.hx, d1.hy, quick ? 430 : 540, side * 12),
+        d2 ? sleep(150).then(function () { return glide(d2.el, d2.hx, d2.hy, 540, -side * 12); }) : Promise.resolve()
+      ]);
+      if (!can()) return true;
+
+      /* “어? 얘 뭐야?” — ? 를 띄우고 슬렁 흔든다 */
+      question(d1.el);
+      if (d2) { await sleep(120); question(d2.el); }
+      await Promise.all([wiggle(d1.el, d1.hover, -side), d2 ? wiggle(d2.el, d2.hover, side) : Promise.resolve()]);
+      await sleep(quick ? 160 : 240);
+      if (!can()) return true;
+
+      /* 팍! — 첫 번째 화살표가 파란 화살표를 친다 */
+      const c1x = bx + side * 12, c1y = by + 3;
+      const dx1 = c1x - (d1.sx + d1.hx), dy1 = c1y - (d1.sy + d1.hy);
+      await lunge(d1.el, d1.hover, dx1, dy1, -side * 22, quick ? 200 : 230);
+      burst(L, c1x, c1y, false);
+      const hit1 = d1.hover + ' translate3d(' + Math.round(dx1) + 'px,' + Math.round(dy1) + 'px,0) rotate(' + (-side * 22) + 'deg)';
+      await Promise.all([
+        recoil(h, base, -side * 16, -side * 8),
+        anim(d1.el, [{ transform: hit1 }, { transform: d1.hover }], { duration: 240, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' })
+      ]);
+      if (!can()) return true;
+
+      let hit2 = '';
+      if (d2) {
+        /* 팍! — 반대편에서 한 방 더 */
+        const c2x = bx - side * 12, c2y = by + 3;
+        const dx2 = c2x - (d2.sx + d2.hx), dy2 = c2y - (d2.sy + d2.hy);
+        await lunge(d2.el, d2.hover, dx2, dy2, side * 22, 190);
+        burst(L, c2x, c2y, true);
+        hit2 = d2.hover + ' translate3d(' + Math.round(dx2) + 'px,' + Math.round(dy2) + 'px,0) rotate(' + (side * 22) + 'deg)';
+      }
+
+      if (mode === 'convert') {
+        /* 파란 화살표가 빨간색으로 바뀌어 함께 위로 상승 */
+        a.classList.add('turned');
+        a.textContent = '↑';
+        const pop = anim(a, [
+          { transform: 'scale(.55)' },
+          { transform: 'scale(1.55)', offset: .32 },
+          { transform: 'scale(1)' }
+        ], { duration: 380, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+        await Promise.all([pop, d2 ? anim(d2.el, [{ transform: hit2 }, { transform: d2.hover }],
+          { duration: 260, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' }) : Promise.resolve()]);
+        if (!can()) return true;
+        await Promise.all([
+          rise(h, base, 0, W, H),
+          rise(d1.el, d1.hover, -side, W, H),
+          d2 ? rise(d2.el, d2.hover, side, W, H) : Promise.resolve()
+        ]);
+      } else {
+        /* 좌·우 화면 테두리 바깥으로 휙 — 나가떨어진다 */
+        await Promise.all([
+          fling(h, base, side, W, H),
+          d2 ? anim(d2.el, [{ transform: hit2 }, { transform: d2.hover }],
+            { duration: 260, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' }) : Promise.resolve(),
+          sleep(180).then(function () {
+            return anim(d1.el, [{ transform: d1.hover }, { transform: d1.hover + ' translate3d(' + (-side * 16) + 'px,-130px,0)', opacity: 0 }],
+              { duration: 680, easing: 'cubic-bezier(.3,.7,.5,1)', fill: 'forwards' });
+          }),
+          d2 ? sleep(220).then(function () {
+            return anim(d2.el, [{ transform: d2.hover }, { transform: d2.hover + ' translate3d(' + (side * 16) + 'px,-130px,0)', opacity: 0 }],
+              { duration: 680, easing: 'cubic-bezier(.3,.7,.5,1)', fill: 'forwards' });
+          }) : Promise.resolve()
+        ]);
+        await sleep(220);
+      }
+      return true;
+    } finally {
+      busy--;
+      made.forEach(function (el) { el.remove(); });
+    }
+  }
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      timer = 0;
+      if (!auto) return;
+      if (!can()) return;
+      if (busy) { schedule(1400); return; }
+      run().catch(function () {});
+      if (Math.random() < 0.3) setTimeout(function () { run(null, { quick: true }).catch(function () {}); }, 1200);
+      schedule(2600 + Math.random() * 2200);
+    }, ms);
+  }
+  function start() {
+    stopped = false;
+    auto = true;
+    if (reduced()) return;
+    if (timer) return;
+    schedule(1000 + Math.random() * 1600);
+  }
+  function stop() {
+    stopped = true;
+    clearTimeout(timer);
+    timer = 0;
+    const L = layer();
+    if (L) L.textContent = '';
+  }
+  return {
+    run: function (p, o) { return run(p, o); },
+    start: start, stop: stop,
+    autoOff: function () { auto = false; clearTimeout(timer); timer = 0; },
+    busy: function () { return busy; },
+    blues: function () { return document.querySelectorAll('#lock-fx .fx-blue').length; },
+    arrows: function () { return document.querySelectorAll('#lock-fx .fx-arrow').length; },
+    nodes: function () { return document.querySelectorAll('#lock-fx > *').length; }
+  };
+})();
+
 function isLocked() { return document.documentElement.hasAttribute('data-locked'); }
 function refreshLockUi() {
   const st = $('#lock-state');
@@ -4882,6 +5256,7 @@ function setLocked(locked) {
     document.body.style.overflow = '';
     try { sessionStorage.removeItem(SS_OPEN); sessionStorage.removeItem('ttsl.mode'); localStorage.removeItem(LS_UNTIL); } catch (e) {}
     document.documentElement.setAttribute('data-locked', '1');
+    LockFx.start();
     if (msg) msg.textContent = '';
     if (input) { input.value = ''; input.type = 'password'; }
     if (eye) { eye.textContent = '👁'; eye.setAttribute('aria-pressed', 'false'); }
@@ -4891,6 +5266,7 @@ function setLocked(locked) {
     setTimeout(function () { try { if (input) input.focus(); } catch (e) {} }, 30);
   } else {
     document.documentElement.removeAttribute('data-locked');
+    LockFx.stop();
     if (msg) msg.textContent = '';
     if (field) field.classList.remove('is-err');
   }
@@ -5179,6 +5555,7 @@ function init() {
   }
 
   state.ready = true;
+  if (isLocked()) LockFx.start();
   updateHomeFab();
   layoutHeaderBubble();
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHeaderBubble); } catch (e) {}
@@ -5192,7 +5569,8 @@ function init() {
     publishGuest: publishGuest, publishSummary: publishSummary, applyModeChrome: applyModeChrome,
     renderAll: renderAll, hash: hashText, enterMode: enterMode, save: save,
     bubble: { next: toriHeaderNext, pool: toriPool, current: function () { const el = toriHeaderEl(); return el ? el.textContent : ''; },
-              stock: TORI_STOCK_LINES, dog: TORI_DOG_LINES, weather: toriWeatherLine },
+              stock: TORI_STOCK_LINES, dog: TORI_DOG_LINES, guest: TORI_GUEST_LINES, weather: toriWeatherLine },
+    lockFx: LockFx,
     imgdb: { put: idbImgPut, get: idbImgGet, del: idbImgDel, saved: function () { return Array.from(imgSaved); },
              mem: function () { return imgMem.size; }, hydrate: initImageCache },
     HASH: { admin: HASH_ADMIN, guest: HASH_GUEST }, defaultTabForHour: defaultTab
