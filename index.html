@@ -5061,8 +5061,8 @@ const LockFx = (function () {
     if (card && L) {
       const cr = card.getBoundingClientRect(), lr = L.getBoundingClientRect();
       const c0 = (cr.left - lr.left) / W, c1 = (cr.right - lr.left) / W, bands = [];
-      if (c0 - 0.11 >= 0.06) bands.push([0.06, c0 - 0.06]);
-      if (0.94 - (c1 + 0.06) >= 0.1) bands.push([c1 + 0.06, 0.94]);
+      if (c0 - 0.15 >= 0.09) bands.push([0.09, c0 - 0.07]);
+      if (0.91 - (c1 + 0.07) >= 0.12) bands.push([c1 + 0.07, 0.91]);
       if (bands.length) { const b = bands[Math.floor(Math.random() * bands.length)]; lo = b[0]; hi = b[1]; }
     }
     return W * (lo + Math.random() * (hi - lo));
