@@ -3005,7 +3005,16 @@ const TORI_GUEST_LINES = [
 let toriDeck = [];
 let toriDeckWeather = '';
 let toriLastLine = '';
+let toriLastCat = '';
+let toriPrevCat = '';
 let toriHeaderTimer = 0;
+
+function toriCatOf(t) {
+  if (TORI_STOCK_LINES.indexOf(t) >= 0) return 's';
+  if (TORI_DOG_LINES.indexOf(t) >= 0) return 'd';
+  if (TORI_GUEST_LINES.indexOf(t) >= 0) return 'g';
+  return 'w';   /* 오늘 날씨 */
+}
 
 function toriShuffle(list) {
   const a = list.slice();
@@ -3016,24 +3025,35 @@ function toriShuffle(list) {
   return a;
 }
 
-/* 주식·강아지·손님 세 갈래를 고르게 섞어 같은 갈래가 세 번 이어지지 않게 섞는다 */
-function toriMixDeck() {
-  const items = [];
-  TORI_STOCK_LINES.forEach(function (t) { items.push({ c: 's', t: t }); });
-  TORI_DOG_LINES.forEach(function (t) { items.push({ c: 'd', t: t }); });
-  TORI_GUEST_LINES.forEach(function (t) { items.push({ c: 'g', t: t }); });
-  const a = toriShuffle(items);
-  let guard = 0;
-  for (let i = 2; i < a.length && guard < 4000; i++, guard++) {
-    if (a[i].c !== a[i - 1].c || a[i].c !== a[i - 2].c) continue;
-    let j = -1;
-    for (let k = i + 1; k < a.length; k++) { if (a[k].c !== a[i].c) { j = k; break; } }
-    if (j < 0) for (let k = i - 3; k >= 0; k--) { if (a[k].c !== a[i].c) { j = k; break; } }
-    if (j < 0) break;
-    const t = a[i]; a[i] = a[j]; a[j] = t;
-    i = Math.max(1, Math.min(i, j) - 2);
+/* 주식·강아지·손님 세 갈래를 고르게 섞어 같은 갈래가 세 번 이어지지 않게 만든다.
+   prev 는 앞 묶음에서 마지막으로 나온 두 갈래([최근, 그 전]) — 묶음 경계에서도 3연속이 없다. */
+function toriMixDeck(prev) {
+  const guestLines = TORI_GUEST_LINES.slice();
+  /* 게스트(친구)가 보고 있을 때는 손님 맞이 대사를 두 배로 섞는다 */
+  if (typeof state !== 'undefined' && state && state.mode === 'guest') {
+    guestLines.push.apply(guestLines, TORI_GUEST_LINES);
   }
-  const out = a.map(function (x) { return x.t; });
+  const piles = [
+    { c: 's', a: toriShuffle(TORI_STOCK_LINES) },
+    { c: 'd', a: toriShuffle(TORI_DOG_LINES) },
+    { c: 'g', a: toriShuffle(guestLines) }
+  ];
+  let c1 = (prev && prev[0]) || '', c2 = (prev && prev[1]) || '';
+  const out = [];
+  let guard = 0;
+  while (piles.some(function (p) { return p.a.length; }) && guard++ < 500) {
+    let pool = piles.filter(function (p) { return p.a.length; });
+    if (c1 && c1 === c2) {
+      const other = pool.filter(function (p) { return p.c !== c1; });
+      if (other.length) pool = other;   /* 같은 갈래가 둘 이어졌으면 그 갈래는 비껴 둔다 */
+    }
+    let max = 0;
+    pool.forEach(function (p) { if (p.a.length > max) max = p.a.length; });
+    const top = pool.filter(function (p) { return p.a.length === max; });
+    const pick = top[Math.floor(Math.random() * top.length)];
+    out.push(pick.a.shift());
+    c2 = c1; c1 = pick.c;
+  }
   const w = toriWeatherLine();
   if (w) out.splice(Math.min(out.length, 1 + Math.floor(Math.random() * 4)), 0, w);   /* 오늘 날씨도 한 번씩 */
   return out;
@@ -3060,11 +3080,13 @@ function toriHeaderNext() {
   if (!el) return '';
   const w = toriWeatherLine();
   if (w && w !== toriDeckWeather) { toriDeckWeather = w; toriDeck.unshift(w); }  /* 새 날씨는 바로 한 번 */
-  if (!toriDeck.length) toriDeck = toriMixDeck();
+  if (!toriDeck.length) toriDeck = toriMixDeck([toriLastCat, toriPrevCat]);
   let line = toriDeck.shift();
   /* 같은 문구가 연속으로 두 번 나오지 않게 한 칸 미룬다 */
   if (line === toriLastLine && toriDeck.length) { toriDeck.push(line); line = toriDeck.shift(); }
   toriLastLine = line;
+  toriPrevCat = toriLastCat;
+  toriLastCat = toriCatOf(line);
   const txt = el.querySelector('.tb-txt');
   if (txt) txt.textContent = line; else el.textContent = line;
   return line;
@@ -4146,7 +4168,7 @@ function layoutHeaderBubble() {
   if (!av.width) return;                        // 아직 잠금 화면(헤더가 숨음)
   const avail = (ti.top >= av.bottom - 1)
     ? window.innerWidth - av.right - 26          // 제목이 다음 줄로 내려간 경우
-    : ti.left - av.right - 9;                    // 같은 줄: 제목 왼쪽까지
+    : ti.left - av.right - 13;                   // 같은 줄: 제목 왼쪽까지(4px 여유)
   bub.style.maxWidth = Math.round(Math.max(80, Math.min(220, avail))) + 'px';
 }
 function goHome() {

@@ -524,7 +524,7 @@ def run():
         gp.evaluate("() => TT.setDate('2026-12-01')")   # 게시된 기록이 있는 날로 이동해 내용 확인
         gp.wait_for_timeout(400)
         check('상단 게스트 배지', gp.is_visible('#mode-badge') and '게스트 보기 모드' in text(gp, '#mode-badge'))
-        gbub = gp.evaluate("""() => { const out = []; for (let i = 0; i < 14; i++) out.push(TT.bubble.next());
+        gbub = gp.evaluate("""() => { const out = []; for (let i = 0; i < 24; i++) out.push(TT.bubble.next());
             return { out: out, guest: TT.bubble.guest, pool: TT.bubble.pool(),
                      vis: getComputedStyle(document.querySelector('.tori-bubble.is-header')).opacity,
                      txt: document.querySelector('.tori-bubble.is-header').textContent }; }""")
