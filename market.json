@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-04T08:46:27+09:00",
-  "generated_at_kst": "2026-12-04 08:46",
-  "stamp": "12/04 08:46",
+  "generated_at": "2026-12-04T15:42:37+09:00",
+  "generated_at_kst": "2026-12-04 15:42",
+  "stamp": "12/04 15:42",
   "kospi": {
     "name": "코스피",
-    "value": "5,518.27",
-    "change_pct": 0.0,
-    "trend": "flat",
-    "status": "PREOPEN",
-    "status_label": "",
-    "as_of": "12/04",
-    "traded_at": "2026-12-04T08:46:28+09:00",
+    "value": "5,241.55",
+    "change_pct": -5.01,
+    "trend": "down",
+    "status": "CLOSE",
+    "status_label": "마감",
+    "as_of": "12/04 장 마감",
+    "traded_at": "2026-12-04T15:41:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "756.13",
-    "change_pct": 0.0,
-    "trend": "flat",
-    "status": "PREOPEN",
-    "status_label": "",
-    "as_of": "12/04",
-    "traded_at": "2026-12-04T08:46:28+09:00",
+    "value": "711.39",
+    "change_pct": -5.92,
+    "trend": "down",
+    "status": "CLOSE",
+    "status_label": "마감",
+    "as_of": "12/04 장 마감",
+    "traded_at": "2026-12-04T15:42:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "859.00",
-    "change_pct": 0.0,
-    "trend": "flat",
-    "status": "PREOPEN",
-    "status_label": "",
-    "as_of": "12/04",
-    "traded_at": "2026-12-04T08:26:28+09:00",
+    "value": "815.90",
+    "change_pct": -5.02,
+    "trend": "down",
+    "status": "OPEN",
+    "status_label": "장중",
+    "as_of": "12/04 15:22 장중",
+    "traded_at": "2026-12-04T15:22:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -69,9 +69,9 @@
       }
     ],
     "issues": [
-      "[美증시 23시간] 잠들지 않는 월가…글로벌 자금 흡수 가속하나",
+      "한국투자증권, 나스닥 거래시간 연장 발맞춰 美 주식 투자 서비스 강화",
       "“23시간 거래, 시간 연장 그 이상… ‘늘 열려 있는 시장’으로 간다”",
-      "뉴욕증시, 혼조세로 전환…나스닥 0.67%↑"
+      "한국투자증권, 미국주식 ‘나스닥 토탈뷰’ 주간거래까지 확대"
     ],
     "sectors_up": [
       "반도체·기술 +1.8%",
@@ -89,31 +89,33 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "193,600",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/04"
+      "value": "183,000",
+      "change_pct": -5.48,
+      "trend": "down",
+      "as_of": "12/04 15:42 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "95,400",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/04"
+      "value": "89,100",
+      "change_pct": -6.6,
+      "trend": "down",
+      "as_of": "12/04 15:42 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "201,000",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/04"
+      "value": "188,800",
+      "change_pct": -6.07,
+      "trend": "down",
+      "as_of": "12/04 15:42 장중"
     }
   },
-  "weather": "오늘 광교 맑음 · 10°C",
-  "weather_date": "2026-12-03",
+  "weather": "오늘 광교 구름조금 · 9°C",
+  "weather_date": "2026-12-04",
   "weather_place": "광교",
   "weather_source": "open-meteo",
+  "weather_code": 1,
+  "weather_temp": 8.6,
   "missing": []
 }
