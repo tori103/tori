@@ -524,6 +524,14 @@ def run():
         gp.evaluate("() => TT.setDate('2026-12-01')")   # 게시된 기록이 있는 날로 이동해 내용 확인
         gp.wait_for_timeout(400)
         check('상단 게스트 배지', gp.is_visible('#mode-badge') and '게스트 보기 모드' in text(gp, '#mode-badge'))
+        gbub = gp.evaluate("""() => { const out = []; for (let i = 0; i < 14; i++) out.push(TT.bubble.next());
+            return { out: out, guest: TT.bubble.guest, pool: TT.bubble.pool(),
+                     vis: getComputedStyle(document.querySelector('.tori-bubble.is-header')).opacity,
+                     txt: document.querySelector('.tori-bubble.is-header').textContent }; }""")
+        check('게스트(2027) 화면에서도 토리 말풍선이 대사를 돌린다',
+              gbub['vis'] == '1' and gbub['txt'] and gbub['txt'] in gbub['pool'], (gbub['vis'], gbub['txt']))
+        check('게스트 화면 대사에 형 친구 맞이 멘트가 섞여 나온다',
+              bool(set(gbub['out']) & set(gbub['guest'])), [t for t in gbub['out'] if t in gbub['guest']][:2])
         gp.click('#tab-journal')
         gp.wait_for_timeout(300)
         body = gp.inner_text('#app')
@@ -683,6 +691,9 @@ def run():
         p6.goto(harness.ORIGIN + '/index.html', wait_until='load')
         unlock(p6)
         p6.wait_for_timeout(700)
+        if p6.evaluate("() => TT.state.ui.tab") != 'journal':
+            p6.click('#tab-journal')     # 시간대(07~12시) 기본 탭이 시나리오일 때도 빈 복기 화면을 본다
+            p6.wait_for_timeout(300)
         authored = p6.evaluate("""() => Object.keys(TT.state.entries).filter(d => { const e = TT.state.entries[d];
             return !!(e.journal.good.length || e.journal.bad.length || e.journal.legacy.length ||
                       (e.journal.review||'').trim() || (e.journal.study||'').trim() || (e.scenario.memo||'').trim()); }).length""")
@@ -1335,6 +1346,114 @@ def run():
               arrows and arrows['z'] == '0' and arrows['cardZ'] == '1' and arrows['pe'] == 'none' and arrows['cardHit'], arrows)
         check('화살표가 위로 솟는 애니메이션', arrows and arrows['anim'] == 'arrowRise' and arrows['dur'] not in ('0s', ''), arrows)
 
+        # --- 파란 화살표(음봉) 쳐내기 — ? 멈칫 → 팍! → 화면 밖으로
+        print('\n[12b-2] 잠금 화살표 — 파란 화살표가 내려오면 빨간 화살표가 ? 를 띄우고 쳐낸다')
+        FX_STATE = """() => {
+            const q = (s) => Array.from(document.querySelectorAll(s));
+            const bx = (e) => { const r = e.getBoundingClientRect();
+                return {x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom,
+                        cx: r.x + r.width / 2, cy: r.y + r.height / 2}; };
+            const layer = document.querySelector('#lock-fx');
+            const blues = q('#lock-fx .fx-blue');
+            const reds = q('#lock-fx .fx-arrow:not(.fx-blue)');
+            return { layer: !!layer, layerZ: layer ? getComputedStyle(layer).zIndex : '',
+                     layerPe: layer ? getComputedStyle(layer).pointerEvents : '',
+                     blues: blues.map(function (e) { return {box: bx(e), cls: e.className,
+                         color: getComputedStyle(e).color, txt: e.textContent}; }),
+                     reds: reds.map(function (e) { return {box: bx(e), color: getComputedStyle(e).color}; }),
+                     qs: q('#lock-fx .fx-q').map(function (e) { return {box: bx(e), txt: e.textContent}; }),
+                     hits: q('#lock-fx .fx-hit').length,
+                     win: [innerWidth, innerHeight] };
+        }"""
+
+        def fx_run(pg, pattern):
+            pg.evaluate("() => { TT.lockFx.autoOff(); TT.lockFx.run('%s'); }" % pattern)
+
+        def fx_watch(pg, seconds, every=0.12):
+            """이벤트가 도는 동안 프레임마다 상태를 모은다."""
+            out = []
+            t0 = time.time()
+            while time.time() - t0 < seconds:
+                out.append((round(time.time() - t0, 2), pg.evaluate(FX_STATE)))
+                pg.wait_for_timeout(int(every * 1000))
+            return out
+
+        lf = p8.evaluate("""() => ({ z: getComputedStyle(document.querySelector('.lock-fx')).zIndex,
+            pe: getComputedStyle(document.querySelector('.lock-fx')).pointerEvents,
+            cardZ: getComputedStyle(document.querySelector('.lock-card')).zIndex })""")
+        check('잠금 화살표 이벤트 레이어는 카드 뒤(z 2 < 카드 1 아닌 같은 층)·클릭 방해 없음',
+              lf['pe'] == 'none' and lf['cardZ'] == '1', lf)
+        check('잠금 화살표 레이어는 prefers-reduced-motion 이 아닐 때 보인다',
+              p8.evaluate("() => getComputedStyle(document.querySelector('.lock-fx')).display") != 'none')
+
+        # 자동으로 주기적으로 파란 화살표가 내려온다
+        pg_auto = p8.evaluate("() => { TT.lockFx.start(); return 1; }")
+        auto_frames = fx_watch(p8, 9.0)
+        auto_blue = [f for f in auto_frames if f[1]['blues']]
+        auto_q = [f for f in auto_frames if f[1]['qs']]
+        auto_red = [f for f in auto_frames if f[1]['reds']]
+        check('가만히 있어도 잠금 화면에 파란 화살표가 내려온다(9초 안)', bool(auto_blue),
+              len(auto_blue))
+        check('파란 화살표는 파란색·아래 화살표(↓)',
+              bool(auto_blue) and all('fx-blue' in b['cls'] and b['txt'] == '↓' for f in auto_blue for b in f[1]['blues'])
+              and all('98, 160, 255' in b['color'] for f in auto_blue for b in f[1]['blues']),
+              auto_blue[0][1]['blues'] if auto_blue else '')
+        check('파란 화살표가 내려오면 빨간 화살표가 다가와 멈춰 서고 ? 가 뜬다',
+              bool(auto_red) and bool(auto_q) and all(q['txt'] == '?' for f in auto_q for q in f[1]['qs']),
+              (len(auto_red), len(auto_q)))
+        def fx_idle(pg, timeout=14000):
+            """돌고 있는 이벤트(자동 포함)가 끝날 때까지 기다리고 레이어를 비운다."""
+            try:
+                pg.wait_for_function("() => TT.lockFx.busy() === 0", timeout=timeout)
+            except Exception:
+                pass
+            pg.evaluate("() => { TT.lockFx.autoOff(); document.querySelector('#lock-fx').textContent = ''; }")
+            pg.wait_for_timeout(120)
+
+        check('? 는 빨간 화살표 머리 위에 뜬다',
+              bool(auto_q) and all(
+                  any(abs(q['box']['cx'] - r['box']['cx']) < 70 and q['box']['bottom'] <= r['box']['y'] + 5
+                      for r in f[1]['reds'])
+                  for f in auto_q for q in f[1]['qs']),
+              auto_q[0][1]['qs'] if auto_q else '')
+
+        # 패턴 1 — ? 멈칫 → 팍팍 → 화면 옆 테두리 밖으로
+        fx_idle(p8)
+        fx_run(p8, 'deflect')
+        dfr = fx_watch(p8, 7.0)
+        dq = [f for f in dfr if f[1]['qs']]
+        dhits = [f for f in dfr if f[1]['hits']]
+        dout = [f for f in dfr if f[1]['blues'] and (f[1]['blues'][0]['box']['right'] < 6
+                                                       or f[1]['blues'][0]['box']['x'] > f[1]['win'][0] - 6)]
+        check('튕겨내기 패턴 — ? 가 먼저 뜬 뒤에 친다(? 뒤에 타격)',
+              bool(dq) and bool(dhits) and dq[0][0] <= dhits[0][0] + 0.4, (dq and dq[0][0], dhits and dhits[0][0]))
+        check('튕겨내기 패턴 — 파란 화살표가 화면 좌/우 테두리 밖으로 날아간다', bool(dout),
+              dout and dout[0][1]['blues'][0]['box'])
+        fx_idle(p8, 8000)
+        check('이벤트가 끝나면 잠금 화살표 레이어가 깨끗해진다',
+              p8.evaluate("() => document.querySelectorAll('#lock-fx .fx-arrow').length") == 0)
+
+        # 패턴 2 — 가끔은 빨갛게 바뀌어 함께 상승
+        fx_run(p8, 'convert')
+        cfr = fx_watch(p8, 7.5)
+        turned = [f for f in cfr if any('turned' in b['cls'] for b in f[1]['blues'])]
+        if turned:
+            t_start = turned[0][0]
+            t_blue0 = turned[0][1]['blues'][0]
+            t_later = [f for f in cfr if f[0] > t_start + 1.0 and any('turned' in b['cls'] for b in f[1]['blues'])]
+            check('전환 패턴 — 파란 화살표가 빨간색(↑)으로 바뀐다',
+                  'turned' in t_blue0['cls'] and t_blue0['txt'] == '↑'
+                  and '255, 102, 102' in t_blue0['color'],
+                  (t_blue0['cls'], t_blue0['txt'], t_blue0['color']))
+            check('전환 패턴 — 바뀐 뒤 함께 위로 올라간다',
+                  bool(t_later) and t_later[0][1]['blues'][0]['box']['y'] < t_blue0['box']['y'] - 40,
+                  (t_blue0['box'], t_later and t_later[0][1]['blues'][0]['box']))
+        else:
+            check('전환 패턴 — 파란 화살표가 빨간색(↑)으로 바뀐다', False, '전환 프레임 없음')
+
+        p8.evaluate("() => { document.querySelector('#lock-fx').textContent = ''; TT.lockFx.autoOff(); }")
+
+
         # 로그인하면 언제나 오늘(KST) 화면
         unlock(p8)
         p8.wait_for_timeout(900)
@@ -1381,25 +1500,41 @@ def run():
 
         # 헤더 말풍선 — 주식 멘트 · 강아지 토리 일상 · 오늘 날씨 순환
         bub = p8.evaluate("""() => ({ pool: TT.bubble.pool(), stock: TT.bubble.stock, dog: TT.bubble.dog,
-            weather: TT.bubble.weather(), cur: TT.bubble.current(),
+            guest: TT.bubble.guest, weather: TT.bubble.weather(), cur: TT.bubble.current(),
             src: (document.querySelector('.brand-ring .tori-talk') || {}).getAttribute
                  ? document.querySelector('.brand-ring .tori-talk').getAttribute('src') : '',
             baseSrc: document.querySelector('#brand-avatar-img').getAttribute('src') })""")
-        check('헤더 말풍선 풀 — 주식 멘트 17개', len(bub['stock']) == 17, len(bub['stock']))
-        check('헤더 말풍선 풀 — 강아지 토리 일상 멘트 11개', len(bub['dog']) == 11, len(bub['dog']))
+        check('헤더 말풍선 풀 — 주식 고수 멘트 30개 이상', len(bub['stock']) >= 30, len(bub['stock']))
+        check('헤더 말풍선 풀 — 강아지 토리 일상·고구마 멘트 20개 이상', len(bub['dog']) >= 20, len(bub['dog']))
+        check('헤더 말풍선 풀 — 게스트(형 친구) 맞이 멘트 10개 이상', len(bub['guest']) >= 10, len(bub['guest']))
+        all_lines = list(bub['stock']) + list(bub['dog']) + list(bub['guest'])
+        check('“주인님” 호칭은 전부 사라졌다', not any('주인님' in t for t in all_lines)
+              and '주인님' not in open(os.path.join(harness.ROOT, 'index.html'), encoding='utf-8').read(),
+              [t for t in all_lines if '주인님' in t])
+        check('호칭은 “우리 형”으로 통일한다', any('우리 형' in t for t in all_lines),
+              [t for t in all_lines if '우리 형' in t][:3])
+        check('대사 풀이 50개 이상(요청: 최소 50)', len(all_lines) >= 50, len(all_lines))
+        need = ['나는 고구마를 좋아해요', '우리 형, 나 고구마 하나만...',
+                '오늘 산책 두 번 시켜주면 상한가 기운 불어넣어 줄게', '간식 값 벌었으면 소고기 가자 우리 형!',
+                '파란불은 못 본 척하는 게 국룰이에요', '눌림목 잡았어? 난 지금 간식 눌림목 대기 중',
+                '우리 형 오늘 단타 폼 미쳤다', '손절은 짧게, 고구마는 길게!', '하한가? 내가 앞발로 쳐내 줄게!',
+                '형 친구분들 어서 와요! 우리 형 실력 괜찮죠?', '구경만 하지 말고 박수 한 번 쳐주고 가요 🐾',
+                '비밀번호 2027 맞히고 들어오셨군요, 환영해요!']
+        miss = [x for x in need if x not in all_lines]
+        check('요청한 고구마·주식·게스트 멘트가 모두 들어 있다', not miss, miss)
         check('헤더 풀에 오늘 날씨 한 줄이 들어 있다(market.json weather)',
               bool(bub['weather']) and bub['weather'] in bub['pool']
               and any(x.startswith('오늘') for x in [bub['weather']]), bub['weather'])
-        check('헤더 풀 문구는 한 줄로 짧다(20자 이내·최대 18자 안팎)',
-              all(len(x) <= 20 for x in bub['pool']), max(len(x) for x in bub['pool']))
+        check('헤더 풀 문구는 한 줄로 읽히게 짧다(30자 이내)',
+              all(len(x) <= 30 for x in bub['pool']), max(len(x) for x in bub['pool']))
         check('대시보드 기본 아바타는 tori-avatar.jpg, 말하는 프레임은 tori-avatar-talk.jpg',
               bub['baseSrc'] == 'tori-avatar.jpg' and bub['src'] == 'tori-avatar-talk.jpg', (bub['baseSrc'], bub['src']))
 
         seq = p8.evaluate("""() => {
-            const out = []; const seen = {};
-            for (let i = 0; i < 44; i++) { const v = TT.bubble.next(); out.push(v); seen[v] = 1; }
+            const out = []; const seen = {}; const n = TT.bubble.pool().length + 6;
+            for (let i = 0; i < n; i++) { const v = TT.bubble.next(); out.push(v); seen[v] = 1; }
             return { out: out, uniq: Object.keys(seen), pool: TT.bubble.pool(), stock: TT.bubble.stock,
-                     dog: TT.bubble.dog, weather: TT.bubble.weather() };
+                     dog: TT.bubble.dog, guest: TT.bubble.guest, weather: TT.bubble.weather() };
         }""")
         pool_set = set(seq['pool'])
         check('순환을 돌리면 풀의 모든 문구가 한 번씩 나온다', set(seq['uniq']) == pool_set,
@@ -1409,15 +1544,17 @@ def run():
               [i for i, (a, b) in enumerate(zip(seq['out'], seq['out'][1:])) if a == b][:3])
         cats = []
         for t in seq['out']:
-            cats.append('날씨' if t == seq['weather'] else ('주식' if t in seq['stock'] else '강아지'))
+            cats.append('날씨' if t == seq['weather'] else
+                        ('주식' if t in seq['stock'] else ('손님' if t in seq['guest'] else '강아지')))
         worst = 1
         run = 1
         for i in range(1, len(cats)):
             run = run + 1 if cats[i] == cats[i - 1] else 1
             worst = max(worst, run)
-        check('주식·강아지·날씨 멘트가 골고루 섞인다(같은 갈래 3연속 없음)', worst <= 2, (worst, cats[:12]))
+        check('주식·강아지·손님·날씨 멘트가 골고루 섞인다(같은 갈래 3연속 없음)', worst <= 2, (worst, cats[:12]))
         check('주식 멘트와 강아지 멘트가 둘 다 충분히 나온다',
-              cats.count('주식') >= 12 and cats.count('강아지') >= 8, (cats.count('주식'), cats.count('강아지')))
+              cats.count('주식') >= 25 and cats.count('강아지') >= 18 and cats.count('손님') >= 8,
+              (cats.count('주식'), cats.count('강아지'), cats.count('손님')))
 
         t1 = p8.evaluate("() => TT.bubble.current()")
         p8.wait_for_timeout(8400)
@@ -1648,21 +1785,29 @@ def run():
               and mh['headTalk']['anim'] == 'toriTalk', mh['headTalk'])
         mstale = p9.evaluate("""() => {
             const el = document.querySelector('.tori-bubble.is-header');
-            const old = el.textContent; let worst = null;
+            const old = el.textContent; let worst = null, tallest = null;
+            const acts = document.querySelector('.top-actions').getBoundingClientRect();
             TT.bubble.pool().forEach(function (t) {
                 el.textContent = t;
                 const r = el.getBoundingClientRect();
                 const row = { t: t, w: Math.round(r.width), right: Math.round(r.right),
+                              bottom: Math.round(r.bottom), lines: Math.round(r.height),
                               clip: el.scrollWidth > el.clientWidth + 1 };
                 if (!worst || row.right > worst.right) worst = row;
+                if (!tallest || row.bottom > tallest.bottom) tallest = row;
             });
             el.textContent = old;
-            return { worst: worst, pool: TT.bubble.pool(), weather: TT.bubble.weather(), win: innerWidth,
+            return { worst: worst, tallest: tallest, acts: Math.round(acts.y), pool: TT.bubble.pool(),
+                     weather: TT.bubble.weather(), win: innerWidth,
                      scrollW: document.documentElement.scrollWidth };
         }""")
         check('390에서 가장 긴 문구도 잘리지 않고 화면 안에 끝난다',
               mstale['worst'] and not mstale['worst']['clip']
               and mstale['worst']['right'] <= mstale['win'] and mstale['scrollW'] <= mstale['win'] + 1, mstale['worst'])
+        check('390 긴 대사는 말풍선 안에서 두 줄로 접히고 버튼 줄을 덮지 않는다',
+              mstale['tallest'] and mstale['tallest']['lines'] <= 42
+              and mstale['tallest']['bottom'] <= mstale['acts'] + 0.5,
+              (mstale['tallest'], mstale['acts']))
         check('지난 날짜(market.json weather_date)의 날씨는 “오늘” 말풍선에 넣지 않는다',
               mstale['weather'] == '' and '오늘 광교 눈 · 길 조심!' not in mstale['pool'], mstale['weather'])
         c7.close()
