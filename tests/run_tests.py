@@ -1681,7 +1681,7 @@ def run():
         p8.click('#monthlog .ml-thumb')
         p8.wait_for_timeout(500)
         check('모아보기 썸네일 → 기존 라이트박스로 크게 보기',
-              p8.is_visible('#viewer') and '12.02' in text(p8, '#viewer-title'), text(p8, '#viewer-title'))
+              p8.is_visible('#viewer') and '12/02' in text(p8, '#viewer-title'), text(p8, '#viewer-title'))
         p8.keyboard.press('Escape')
         p8.wait_for_timeout(300)
         check('Escape는 라이트박스만 닫고 모아보기는 남는다',
@@ -1735,7 +1735,7 @@ def run():
         g2.screenshot(path=os.path.join(OUT, 'monthlog-guest-mobile.png'))
         g2.click('#monthlog .ml-thumb')
         g2.wait_for_timeout(500)
-        check('게스트 모아보기 썸네일 → 라이트박스', g2.is_visible('#viewer') and '12.01' in text(g2, '#viewer-title'), text(g2, '#viewer-title'))
+        check('게스트 모아보기 썸네일 → 라이트박스', g2.is_visible('#viewer') and '12/01' in text(g2, '#viewer-title'), text(g2, '#viewer-title'))
         g2.keyboard.press('Escape')
         g2.wait_for_timeout(200)
         g2.click('[data-act="monthlog-close"]')
@@ -1993,6 +1993,10 @@ def run():
         check('1440 맨 위로 복귀', d.evaluate("() => window.scrollY") == 0 and fab_off(d.evaluate(FAB)))
         d.click('#btn-settings')
         d.wait_for_timeout(500)
+        try:
+            d.wait_for_function("() => parseFloat(getComputedStyle(document.querySelector('#home-fab')).opacity) > 0.99", timeout=1500)
+        except Exception:
+            pass
         d2 = d.evaluate(FAB)
         dsheet = d.evaluate("""() => { const e = document.querySelector('#settings .sheet');
             const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, right: r.right, bottom: r.bottom}; }""")
