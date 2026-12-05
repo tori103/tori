@@ -361,8 +361,8 @@ def run():
 
         # ============================================================ C. 연출
         print('\n[C] 배경 파티클 · 장 시간대 분위기 · 보상 스파크')
-        pg.evaluate("() => TT.setDate('2026-12-03')")
-        pg.wait_for_timeout(300)
+        pg.evaluate("() => { TT.setDate('2026-12-03'); window.scrollTo(0, 0); }")
+        pg.wait_for_timeout(500)
         part = pg.evaluate("""() => { const c = document.getElementById('bg-fx');
             return {w: c.width, h: c.height, running: TT.particles.running(), n: TT.particles.count(),
                     pe: getComputedStyle(c).pointerEvents, z: getComputedStyle(c).zIndex}; }""")
@@ -412,7 +412,7 @@ def run():
         }""")
         pg.wait_for_timeout(120)
         check('Best 10에 담으면 금빛 스파크가 터진다', spark['after'] > 10, spark)
-        pg.wait_for_timeout(900)
+        pg.wait_for_timeout(1400)   # 점 애니메이션(0.6~0.9초) + 안전 제거(1.1초) 뒤
         check('스파크는 잠깐 뒤 스스로 사라진다', pg.evaluate("() => document.querySelectorAll('#spark-layer .spark-dot').length") == 0)
         rate_spark = pg.evaluate("""() => {
             const m = TT.state.ui.month;

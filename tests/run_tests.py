@@ -234,7 +234,7 @@ def run():
             label: document.querySelector('.lock-keep span').textContent,
             btn: document.querySelector('#lock-submit').innerText.trim(),
             aria: document.querySelector('#lock-submit').getAttribute('aria-label') })""")
-        check('잠금 화면 로고가 100px', round(lock_ui['logo']) == 100, lock_ui['logo'])
+        check('잠금 화면 로고는 콤팩트하게 84px', round(lock_ui['logo']) == 84, lock_ui['logo'])
         check('잠금 화면 부제 “장전 시나리오 & 매매일지” 삭제', not lock_ui['sub'])
         check('잠금 화면 하단 안내 문구 삭제', not lock_ui['note'])
         check('“이 브라우저에서 24시간 유지” 라벨', '24시간' in lock_ui['label'], lock_ui['label'])
@@ -1250,7 +1250,7 @@ def run():
             };
         }"""
 
-        LOCK_TEXT = 'Hi~ 어서와, 난 토리야~❤️'
+        LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
@@ -1299,7 +1299,7 @@ def run():
         p8.goto(harness.ORIGIN + '/index.html', wait_until='load')
         p8.wait_for_timeout(1200)
         st = p8.evaluate(BUBBLE)
-        check('잠금 화면 말풍선 문구 “Hi~ 어서와, 난 토리야~❤️”', (st['textLock'] or '').strip() == LOCK_TEXT, st['textLock'])
+        check('잠금 화면 말풍선 문구 “Hi~ 어서와 난 토리야~❤️”(쉼표 없음)', (st['textLock'] or '').strip() == LOCK_TEXT, st['textLock'])
         check('잠금 말풍선은 8초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '8s', 'infinite'], st['anim'])
         check('잠금 화면 토리도 말하는 프레임(tori-avatar-talk.jpg)을 겹칠 수 있다',
               bool(st['lockTalk']) and st['lockTalk']['src'].endswith('tori-avatar-talk.jpg')
@@ -1752,7 +1752,7 @@ def run():
         p9.wait_for_timeout(1200)
         mlock = p9.evaluate(BUBBLE)
         p9.screenshot(path=os.path.join(OUT, 'motion-lock-mobile.png'))
-        check('390 잠금 말풍선은 “Hi~ 어서와, 난 토리야~❤️”', (mlock['textLock'] or '').strip() == LOCK_TEXT, mlock['textLock'])
+        check('390 잠금 말풍선은 “Hi~ 어서와 난 토리야~❤️”', (mlock['textLock'] or '').strip() == LOCK_TEXT, mlock['textLock'])
         check('390 잠금 말풍선이 화면 오른쪽으로 잘리지 않고 비밀번호 입력창과 겹치지 않는다',
               mlock['lock'] and mlock['lock']['x'] >= 0 and mlock['lock']['right'] <= mlock['win'][0]
               and mlock['lock']['bottom'] <= mlock['field']['y'] + 0.5
