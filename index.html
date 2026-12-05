@@ -303,6 +303,10 @@ html.has-custom-avatar .tori-talk{display:none}
 .lock-btn:active{transform:translateY(1px)}
 .lock-btn:disabled{opacity:.6}
 .lock-btn .lock-ico{font-size:20px;line-height:1}
+/* 입력칸·자물쇠 버튼은 위 제목(Tori Trade Setup & Log ≈ 178px) 글자 폭에 맞춰 좁게, 가운데로.
+   카드 좌우 여백을 그만큼 넓혀(48px) 폼이 카드 안에서 자연스럽게 앉는다. */
+.lock-field,.lock-btn{max-width:248px;margin-left:auto;margin-right:auto}
+.lock-card{padding-left:48px;padding-right:48px}
 
 /* ============================================================ 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:11px;
@@ -1040,8 +1044,13 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 @media (max-width:1080px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .col-side{order:2}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .kpi.kpi-limit{grid-column:span 2}
+  /* 1080px 이하: 12월 매매일지 · 승률 · 🔥 상한가를 한 줄 3열(6칸 중 2칸씩),
+     그 아래 Best 10 · Worst 5 · 기록 일수를 2열(3칸씩)로 놓는다 */
+  .kpis{grid-template-columns:repeat(6,1fr)}
+  .kpi-month,.kpi-rate,.kpi-limit{grid-column:span 2}
+  .kpi-gal,.kpi-days{grid-column:span 3}
+  .kpi-month .kpi-more,.kpi-limit .kpi-more{display:none}
+  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-limit .kpi-foot{font-size:9px;gap:5px}
 }
 @media (max-width:760px){
   body{font-size:14.5px}
@@ -1077,11 +1086,18 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .db-day{width:40px;height:40px;font-size:18px;border-radius:11px}
   .db-right{margin-left:0;width:100%;justify-content:space-between}
   .btn-pick{flex:1;justify-content:center;height:34px}
-  .kpis{gap:9px;margin-top:11px}
+  .kpis{gap:8px;margin-top:11px}
   .kpi{padding:13px 13px 12px;border-radius:18px}
   .kpi-value{font-size:26px}
   .kpi-value.small{font-size:21px}
   .kpi-label{font-size:9.5px}
+  /* 3열에 들어가는 세 카드는 숫자·라벨이 잘리거나 두 줄로 깨지지 않게 더 좁힌다 */
+  .kpi-month,.kpi-rate,.kpi-limit{padding:11px 9px 10px;border-radius:15px}
+  .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-limit .kpi-label{font-size:9px;letter-spacing:0}
+  .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-limit .kpi-value{font-size:23px;margin-top:8px}
+  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-limit .kpi-foot{font-size:8.5px;gap:4px;margin-top:7px}
+  .kpi-rate .kpi-bar.with-donut{margin-right:0}
+  .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-limit .kpi-bar{margin-top:8px;height:4px}
   .mf-grid{grid-template-columns:1fr;padding:11px 13px 0}
   .mf-head{padding:11px 13px}
   .mf-head h3::after{display:none}
@@ -1272,6 +1288,136 @@ html[data-locked] #bg-fx{display:none}
   .thumb .t-frame img{transition:none}
 }
 
+/* 좁은 폰(390px 이하)에서 3열 KPI가 한 줄에 꽉 들어가도록 — 숫자·라벨은 그대로, 여백·글자만 줄인다 */
+@media (max-width:430px){
+  .kpis{gap:6px}
+  .kpi-month,.kpi-rate,.kpi-limit{padding:9px 8px 9px;border-radius:14px}
+  .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-limit .kpi-label{font-size:8.8px;letter-spacing:-.01em}
+  .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-limit .kpi-value{font-size:20px;margin-top:7px;gap:2px}
+  .kpi-month .kpi-value .unit,.kpi-rate .kpi-value .unit,.kpi-limit .kpi-value .unit{font-size:9.5px}
+  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-limit .kpi-foot{font-size:7.8px;gap:3px;margin-top:6px;letter-spacing:-.01em}
+  .kpi-foot-chips{gap:4px;margin-top:7px}
+  .kf-chip{height:22px;padding:0 4px;gap:3px;font-size:9px;border-radius:7px}
+  .kpi-rate .kf-total{display:none}
+  .kpi-limit .kf-sub{display:none}
+  .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-limit .kpi-bar{margin-top:7px;height:3.5px}
+}
+
+/* ============================================================ 기록 일수 — 시나리오 · 일지 리더 */
+.kpi-foot-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+.kf-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;min-width:0;padding:0 6px;border-radius:8px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.045);color:var(--muted);
+  font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s,transform .12s}
+.kf-chip b{color:var(--text);font-weight:850;font-variant-numeric:tabular-nums}
+.kf-chip:hover{border-color:rgba(255,198,92,.5);background:rgba(255,198,92,.10);color:var(--text)}
+.kf-chip:hover b{color:var(--gold)}
+.kf-chip:active{transform:scale(.96)}
+.kf-chip:focus-visible{outline:none;border-color:rgba(255,198,92,.55);box-shadow:0 0 0 3px rgba(255,198,92,.22)}
+
+.reader-card{box-sizing:border-box;width:min(860px, calc(100vw - 32px));max-width:calc(100vw - 32px);min-width:0;
+  max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;border-radius:var(--r-xl);
+  background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.008) 26%), var(--panel-solid);
+  border:1px solid var(--line);box-shadow:0 40px 80px -40px #000;overflow:hidden}
+.reader-head{position:relative;display:flex;align-items:center;gap:9px;padding:15px 56px 15px 17px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;flex:none}
+.reader-head::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.reader-head h3{font-size:15px;font-weight:850;letter-spacing:-0.035em;display:flex;align-items:center;gap:7px}
+.reader-head .sub{font-size:10px;font-weight:750;color:var(--muted);letter-spacing:.03em;padding:3px 9px;border-radius:7px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line-2)}
+.reader-head .g-close{position:absolute;top:12px;right:13px;margin-left:0;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14px;transition:all .15s}
+.reader-head .g-close:hover{background:rgba(255,90,110,.85);border-color:transparent}
+.reader-dates{flex:none;display:flex;gap:6px;overflow-x:auto;padding:9px 14px;border-bottom:1px solid var(--line-2);
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
+.reader-dates::-webkit-scrollbar{height:5px}
+.reader-dates::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.rd-chip{flex:none;display:inline-flex;align-items:baseline;gap:4px;height:29px;padding:0 10px;border-radius:9px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--muted);font-size:11.5px;font-weight:800;
+  letter-spacing:-.01em;cursor:pointer;transition:all .14s}
+.rd-chip .dw{font-size:9px;font-weight:750;color:var(--faint)}
+.rd-chip:hover{color:var(--text);border-color:rgba(255,198,92,.42);background:rgba(255,198,92,.08)}
+.rd-chip.on{color:#1b1305;border-color:transparent;background:linear-gradient(180deg,#ffd98a,#f0b64a);
+  box-shadow:0 8px 18px -12px rgba(255,198,92,.9)}
+.rd-chip.on .dw{color:rgba(27,19,5,.62)}
+html[data-theme="light"] .rd-chip.on{color:#fff;background:linear-gradient(180deg,#d99a2b,#b97c12)}
+html[data-theme="light"] .rd-chip.on .dw{color:rgba(255,255,255,.82)}
+.reader-sheet{flex:1;min-height:0;overflow:auto;padding:14px 16px 18px;overscroll-behavior:contain}
+.reader-foot{flex:none;display:flex;align-items:center;gap:8px;padding:9px 13px;border-top:1px solid var(--line-2);background:rgba(255,255,255,.02)}
+.reader-nav{width:38px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:19px;line-height:1;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--text);cursor:pointer;transition:all .14s}
+.reader-nav:hover:not([disabled]){border-color:rgba(255,198,92,.5);background:rgba(255,198,92,.12);color:var(--gold)}
+.reader-nav:active:not([disabled]){transform:scale(.94)}
+.reader-nav[disabled]{opacity:.28;cursor:default}
+.rf-pos{font-size:11px;font-weight:850;color:var(--muted);font-variant-numeric:tabular-nums;min-width:46px;text-align:center;letter-spacing:.02em}
+.rf-hint{margin-left:auto;font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+.rd-day{display:flex;flex-direction:column;gap:11px}
+.rd-block.rd-wide{grid-column:1/-1}
+.rd-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rd-when{display:inline-flex;align-items:baseline;gap:6px}
+.rd-when b{font-size:21px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.rd-when span{font-size:10.5px;font-weight:750;color:var(--muted)}
+.rd-kind{font-size:9.5px;font-weight:850;padding:3px 8px;border-radius:7px;letter-spacing:.02em}
+.rd-kind.sc{color:#0b1a12;background:linear-gradient(180deg,#8df0c4,#3ecfa0)}
+.rd-kind.jn{color:#1b1305;background:linear-gradient(180deg,#ffd98a,#f0b64a)}
+.rd-head .rd-move{margin-left:auto;font-size:10px;font-weight:800;color:var(--faint);border:1px solid var(--line-2);
+  border-radius:8px;height:26px;padding:0 9px;background:rgba(255,255,255,.04);cursor:pointer;transition:all .14s}
+.rd-head .rd-move:hover{color:var(--gold);border-color:rgba(255,198,92,.45);background:rgba(255,198,92,.09)}
+.rd-idxrow{display:flex;gap:6px;flex-wrap:wrap}
+.rd-idx{display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border-radius:9px;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.03);font-size:10.5px}
+.rd-idx i{font-style:normal;color:var(--faint);font-weight:800;font-size:9.5px}
+.rd-idx b{color:var(--text);font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rd-idx em{font-style:normal;font-size:9.5px;font-weight:850}
+.rd-block{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.022);padding:11px 12px 12px}
+@media (min-width:761px){
+  /* 넓은 화면에서는 메모는 전체 폭, 관심종목·매매원칙은 나란히 */
+  .rd-day{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}
+  .rd-head,.rd-idxrow,.rd-note,.rd-strip,.rd-rate,.rd-thumbs,.rd-block.rd-wide{grid-column:1/-1}
+  .rd-block.rd-wide{grid-column:1/-1}
+}
+.rd-block h4{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:850;letter-spacing:.01em;color:var(--muted)}
+.rd-block h4 .rd-count{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--faint);letter-spacing:.02em}
+.rd-memo{margin-top:7px;font-size:12.5px;line-height:1.72;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.rd-empty{margin-top:7px;font-size:10.5px;line-height:1.6;color:var(--faint)}
+.rd-watch{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.rd-watch li{display:flex;align-items:baseline;gap:8px;font-size:12.5px;line-height:1.5}
+.rd-watch li b{font-weight:850;letter-spacing:-.02em;flex:none}
+.rd-watch li span{font-size:10.5px;color:var(--muted);word-break:break-word}
+.rd-rules{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.rd-rules li{display:flex;gap:7px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.rd-rules li i{font-style:normal;width:14px;flex:none;text-align:center;color:var(--faint)}
+.rd-rules li.on{color:var(--text)}
+.rd-rules li.on i{color:var(--gain);font-weight:900}
+.rd-note{margin-top:-2px;font-size:10.5px;line-height:1.62;color:var(--muted);border-left:2px solid rgba(255,198,92,.42);padding:2px 0 2px 9px}
+.rd-strip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rd-pill{display:inline-flex;align-items:baseline;gap:4px;padding:4px 9px;border-radius:8px;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.03);font-size:10.5px;color:var(--muted);font-weight:750}
+.rd-pill b{color:var(--text);font-weight:850}
+.rd-pill.yes{color:#04140e;border-color:transparent;background:linear-gradient(180deg,#8df0c4,#3ecfa0);font-weight:850}
+.rd-pill.no{color:#24040a;border-color:transparent;background:linear-gradient(180deg,#ffb0bd,#ff7a94);font-weight:850}
+.rd-pill.yes b,.rd-pill.no b{color:inherit}
+html[data-theme="light"] .rd-pill.yes{color:#04231a}
+html[data-theme="light"] .rd-pill.no{color:#2a0309}
+.rd-thumbs{margin-top:0}
+.rd-rate{font-size:10px;color:var(--faint);letter-spacing:.01em}
+.rd-rate b{color:var(--text)}
+@media (max-width:760px){
+  .reader-card{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);border-radius:20px}
+  .reader-head{padding:13px 50px 12px 14px}
+  .reader-head h3{font-size:13.5px}
+  .reader-head .sub{font-size:9px;padding:2px 7px}
+  .reader-dates{padding:8px 11px;gap:5px}
+  .rd-chip{height:27px;padding:0 9px;font-size:11px}
+  .reader-sheet{padding:12px 12px 16px}
+  .reader-foot{justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .reader-nav{width:46px;height:36px}
+  .rf-hint{display:none}
+  .rd-when b{font-size:19px}
+  .rd-memo{font-size:12px}
+  .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+}
+
 </style>
 </head>
 <body>
@@ -1419,6 +1565,25 @@ html[data-locked] #bg-fx{display:none}
       <button type="button" class="g-close" data-act="monthlog-close" aria-label="닫기">✕</button>
     </div>
     <div class="monthlog-body" id="monthlog-body"></div>
+  </div>
+</div>
+
+<!-- ================= 기록 일수 — 시나리오 · 일지 날짜별 리더 ================= -->
+<div class="overlay" id="reader" hidden>
+  <div class="reader-card" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="reader-head">
+      <h3 id="reader-title">🌅 시나리오 모아보기</h3>
+      <span class="sub" id="reader-sub"></span>
+      <button type="button" class="g-close" data-act="reader-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="reader-dates" id="reader-dates" aria-label="기록이 있는 날짜 — 눌러서 바로 보기"></div>
+    <div class="reader-sheet" id="reader-sheet" tabindex="0" aria-live="polite"></div>
+    <div class="reader-foot">
+      <button type="button" class="reader-nav" id="reader-prev" data-act="reader-prev" aria-label="이전 날짜">‹</button>
+      <span class="rf-pos" id="reader-pos"></span>
+      <button type="button" class="reader-nav" id="reader-next" data-act="reader-next" aria-label="다음 날짜">›</button>
+      <span class="rf-hint">← → 키 · 좌우로 밀어 넘기기</span>
+    </div>
   </div>
 </div>
 
@@ -1790,7 +1955,7 @@ const state = {
   deleted: {},
   gallery: {},   // 'YYYY-MM' → { best:[item], worst:[item] }
   galTomb: {},   // 'YYYY-MM' → { '이미지@날짜': 삭제시각 } — 기기 사이에서 지운 항목이 되살아나지 않게
-  ui: { date: '', month: '', tab: 'scenario', viewer: null, gal: null, usEdit: false, studyQuery: '', pendingKind: null },
+  ui: { date: '', month: '', tab: 'scenario', viewer: null, gal: null, usEdit: false, studyQuery: '', pendingKind: null, reader: null },
   v2Checked: false,
   pub: { publishedAt: '', count: 0 }
 };
@@ -3570,7 +3735,7 @@ function renderKPIs() {
     '<article class="kpi kpi-rate">',
     '  <div class="kpi-top"><span class="kpi-label">승률</span><span class="kpi-tag">' + (g.total ? 'Good-T ÷ (Good-T + Bad-T)' : '기록 없음') + '</span></div>',
     '  <div class="kpi-value num ' + (g.total ? (g.rate >= 50 ? 'gain' : 'loss') : 'flat') + '">' + rateTxt + '<span class="unit">%</span></div>',
-    '  <div class="kpi-foot"><span>총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
+    '  <div class="kpi-foot"><span class="kf-total">총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
     '  <div class="kpi-bar' + (g.total ? (g.rate >= 50 ? ' up' : ' down') : '') + (g.rate == null ? '' : ' with-donut') + '"><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
     (g.rate == null ? '' : '<span class="kpi-donut' + (g.rate < 50 ? ' low' : '') + '" style="--v:' + clamp(g.rate, 0, 100).toFixed(1) + '" aria-hidden="true"></span>'),
     '</article>',
@@ -3579,7 +3744,7 @@ function renderKPIs() {
     '<article class="kpi kpi-btn kpi-limit" data-act="open-limitup" title="' + monthNum + '월 🔥 상한가 모아보기">',
     '  <div class="kpi-top"><span class="kpi-label">🔥 상한가<span class="kpi-more">모아보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : monthNum + '월') + '</span></div>',
     '  <div class="kpi-value num fire">' + lu + '<span class="unit">건</span></div>',
-    '  <div class="kpi-foot"><span>이 달 누적 <b>' + lu + '</b>건</span><span class="sep">|</span><span>' + (lu ? '차트의 ' + luShare.toFixed(0) + '%' : '아직 없음') + '</span></div>',
+    '  <div class="kpi-foot"><span>이 달 누적 <b>' + lu + '</b>건</span><span class="sep">|</span><span class="kf-sub">' + (lu ? '차트의 ' + luShare.toFixed(0) + '%' : '아직 없음') + '</span></div>',
     '  <div class="kpi-bar fire"><span style="width:' + luShare.toFixed(1) + '%"></span></div>',
     '</article>',
 
@@ -3593,7 +3758,10 @@ function renderKPIs() {
     '<article class="kpi kpi-days">',
     '  <div class="kpi-top"><span class="kpi-label">기록 일수</span><span class="kpi-tag">' + monthNum + '월</span></div>',
     '  <div class="kpi-value num">' + st.days + '<span class="unit">일</span></div>',
-    '  <div class="kpi-foot"><span>🌅 시나리오 <b>' + st.scDays + '</b></span><span class="sep">|</span><span>🌆 일지 <b>' + st.jDays + '</b></span></div>',
+    '  <div class="kpi-foot kpi-foot-chips">' +
+      '<button type="button" class="kf-chip" data-act="open-scenario-reader" title="' + monthNum + '월 시나리오를 날짜별로 모아보기" aria-label="' + monthNum + '월 시나리오 날짜별로 모아보기">🌅 시나리오 <b>' + st.scDays + '</b></button>' +
+      '<button type="button" class="kf-chip" data-act="open-journal-reader" title="' + monthNum + '월 매매일지를 날짜별로 모아보기" aria-label="' + monthNum + '월 일지 날짜별로 모아보기">🌆 일지 <b>' + st.jDays + '</b></button>' +
+    '  </div>',
     '  <div class="kpi-bar' + (st.days ? ' up' : '') + '"><span style="width:' + clamp(st.days / 22 * 100, 2, 100).toFixed(1) + '%"></span></div>',
     '</article>'
   ].join('\n');
@@ -4964,10 +5132,243 @@ function jumpFromMonthLog(ds) {
 }
 
 /* ============================================================
+   13c. 기록 일수 — 시나리오 / 일지 날짜별 모아보기 · 순차 넘김
+   ============================================================ */
+/* 그 달에 해당 기록이 있는 날짜만 (오래된 날 → 최근 날) */
+function readerDates(month, kind) {
+  return Object.keys(state.entries).filter(function (d) {
+    if (monthOf(d) !== month) return false;
+    const e = state.entries[d];
+    return !!e && (kind === 'scenario' ? hasScenario(e.scenario) : hasJournal(e.journal));
+  }).sort();
+}
+function openReader(kind) {
+  const month = state.ui.month;
+  const dates = readerDates(month, kind);
+  if (!dates.length) {
+    toast(kind === 'scenario' ? '이 달에 시나리오 기록이 아직 없어요' : '이 달에 매매일지 기록이 아직 없어요');
+    return;
+  }
+  /* 지금 보고 있는 날짜에 기록이 있으면 그 날부터, 아니면 가장 최근 날부터 */
+  let idx = dates.indexOf(state.ui.date);
+  if (idx < 0) idx = dates.length - 1;
+  state.ui.reader = { kind: kind, month: month, dates: dates, idx: idx };
+  $('#reader').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderReader();
+  const sheet = $('#reader-sheet');
+  if (sheet) sheet.focus({ preventScroll: true });
+}
+function closeReader() {
+  state.ui.reader = null;
+  $('#reader').hidden = true;
+  const other = !$('#viewer').hidden || !$('#gallery').hidden || !$('#monthlog').hidden ||
+    !$('#settings').hidden || !$('#publish').hidden;
+  document.body.style.overflow = other ? 'hidden' : '';
+}
+function readerStep(delta) {
+  const r = state.ui.reader;
+  if (!r) return;
+  const next = clamp(r.idx + delta, 0, r.dates.length - 1);
+  if (next === r.idx) return;
+  r.idx = next;
+  renderReader();
+}
+function readerJump(ds) {
+  const r = state.ui.reader;
+  if (!r || !ds) return;
+  const i = r.dates.indexOf(ds);
+  if (i < 0 || i === r.idx) return;
+  r.idx = i;
+  renderReader();
+}
+function rdIdxPill(label, ix) {
+  const v = String((ix || {}).value || '').trim();
+  if (!v) return '';
+  const p = Number((ix || {}).pct);
+  const hasP = String((ix || {}).pct) !== '' && isFinite(p);
+  return '<span class="rd-idx"><i>' + esc(label) + '</i><b>' + esc(v) + '</b>' +
+    (hasP ? '<em class="' + tone(p) + '">' + (p > 0 ? '+' : '') + p.toFixed(2) + '%</em>' : '') + '</span>';
+}
+function rdThumbs(items, kind, ds) {
+  return (items || []).map(function (im) {
+    const rm = im.remote ? ' data-remote="' + esc(im.remote) + '"' : '';
+    return '<button type="button" class="ml-thumb ' + kind + '" data-act="ml-open" data-kind="' + kind +
+      '" data-date="' + ds + '" data-id="' + esc(im.id) + '" aria-label="' + dateLong(ds) + ' ' +
+      (kind === 'good' ? 'Good-T' : 'Bad-T') + ' 차트 크게 보기">' +
+      '<img src="' + esc(imgSrc(im)) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
+      '<span class="ml-badge">' + (kind === 'good' ? 'Good-T' : 'Bad-T') + '</span></button>';
+  }).join('');
+}
+function scenarioReaderHTML(ds) {
+  const e = state.entries[ds] || {};
+  const s = e.scenario || {};
+  const d = parseYmd(ds);
+  const memo = String(s.memo || '').trim();
+  const watch = (s.watchlist || []).filter(function (w) { return String(w.name || '').trim(); });
+  const rules = (s.rules || []).filter(function (r) { return r && String(r.text || '').trim(); });
+  const done = rules.filter(function (r) { return r.done; }).length;
+  const idxRow = [['코스피', s.kospi], ['코스닥', s.kosdaq], ['선물', s.futures]].map(function (p) {
+    return rdIdxPill(p[0], p[1]);
+  }).join('');
+  const us = s.us || {};
+  const usNote = String(us.note || '').trim();
+  const stamp = String(s.stamp || '').trim();
+  return '<section class="rd-day" data-date="' + ds + '">' +
+    '<div class="rd-head">' +
+      '<div class="rd-when"><b>' + ds.slice(5).replace('-', '.') + '</b><span>(' + DAYS[d.getDay()] + ')</span></div>' +
+      '<span class="rd-kind sc">🌅 시나리오</span>' +
+      (stamp ? '<span class="rd-rate">' + esc(stamp) + ' 저장</span>' : '') +
+      '<button type="button" class="rd-move" data-act="reader-goto" data-date="' + ds + '">이 날 화면으로 ›</button>' +
+    '</div>' +
+    (idxRow ? '<div class="rd-idxrow">' + idxRow + '</div>' : '') +
+    '<div class="rd-block rd-wide">' +
+      '<h4><span aria-hidden="true">📝</span> 오늘 시나리오 설정</h4>' +
+      (memo ? '<div class="rd-memo">' + esc(memo) + '</div>'
+            : '<div class="rd-empty">이 날 적어 둔 시나리오 메모가 없어요</div>') +
+    '</div>' +
+    '<div class="rd-block">' +
+      '<h4><span aria-hidden="true">🎯</span> 오늘의 관심종목<span class="rd-count">' + watch.length + '종목</span></h4>' +
+      (watch.length ? '<ul class="rd-watch">' + watch.map(function (w) {
+        const mm = String(w.memo || '').trim();
+        return '<li><b>' + esc(w.name) + '</b>' + (mm ? '<span>' + esc(mm) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>' : '<div class="rd-empty">관심종목이 비어 있어요</div>') +
+    '</div>' +
+    '<div class="rd-block">' +
+      '<h4><span aria-hidden="true">🛡</span> 매매원칙 체크<span class="rd-count">' + done + ' / ' + rules.length + '</span></h4>' +
+      (rules.length ? '<ul class="rd-rules">' + rules.map(function (r) {
+        return '<li class="' + (r.done ? 'on' : '') + '"><i>' + (r.done ? '✓' : '○') + '</i><span>' + esc(r.text) + '</span></li>';
+      }).join('') + '</ul>' : '<div class="rd-empty">매매원칙이 비어 있어요</div>') +
+    '</div>' +
+    (usNote ? '<div class="rd-note">🌙 나스닥 아침 소식 · ' + esc(usNote) + '</div>' : '') +
+    '</section>';
+}
+function journalReaderHTML(ds) {
+  const e = state.entries[ds] || {};
+  const j = e.journal || {};
+  const d = parseYmd(ds);
+  const good = j.good || [], bad = j.bad || [], legacy = j.legacy || [];
+  const total = good.length + bad.length;
+  const rate = total ? (good.length / total) * 100 : null;
+  const review = String(j.review || '').trim();
+  const study = String(j.study || '').trim();
+  const follow = followOf(e);
+  const st = monthFollowStats(state.ui.month);
+  const thumbs = rdThumbs(good, 'good', ds) + rdThumbs(bad, 'bad', ds);
+  return '<section class="rd-day" data-date="' + ds + '">' +
+    '<div class="rd-head">' +
+      '<div class="rd-when"><b>' + ds.slice(5).replace('-', '.') + '</b><span>(' + DAYS[d.getDay()] + ')</span></div>' +
+      '<span class="rd-kind jn">🌆 매매일지</span>' +
+      '<button type="button" class="rd-move" data-act="reader-goto" data-date="' + ds + '">이 날 화면으로 ›</button>' +
+    '</div>' +
+    '<div class="rd-strip">' +
+      '<span class="rd-pill ' + (follow === true ? 'yes' : follow === false ? 'no' : '') + '">' +
+        (follow === true ? '⭕ 시나리오대로 매매' : follow === false ? '❌ 시나리오를 어김' : '시나리오 적중 미체크') + '</span>' +
+      '<span class="rd-pill">Good-T <b>' + good.length + '</b></span>' +
+      '<span class="rd-pill">Bad-T <b>' + bad.length + '</b></span>' +
+      (rate == null ? '' : '<span class="rd-pill">승률 <b>' + rate.toFixed(1) + '%</b></span>') +
+    '</div>' +
+    '<div class="rd-rate">이 달 원칙 매매율 <b>' + (st.rate == null ? '—' : st.rate.toFixed(1) + '%') + '</b>' +
+      ' <span>(' + st.yes + '/' + st.days + '일' + (st.lack ? ' · 미체크 ' + st.lack + '일' : '') + ')</span></div>' +
+    (thumbs ? '<div class="ml-thumbs rd-thumbs">' + thumbs + '</div>'
+            : '<div class="rd-empty">이 날 올린 차트가 없어요</div>') +
+    (legacy.length ? '<div class="rd-rate">🗂 미분류 차트 ' + legacy.length + '장</div>' : '') +
+    '<div class="rd-block rd-wide">' +
+      '<h4><span aria-hidden="true">🪞</span> 금일 매매복기</h4>' +
+      (review ? '<div class="rd-memo">' + esc(review) + '</div>'
+              : '<div class="rd-empty">복기 내용이 비어 있어요</div>') +
+    '</div>' +
+    '<div class="rd-block rd-wide">' +
+      '<h4><span aria-hidden="true">📚</span> 공부방 메모</h4>' +
+      (study ? '<div class="rd-memo">' + esc(study) + '</div>'
+             : '<div class="rd-empty">공부방 메모가 비어 있어요</div>') +
+    '</div>' +
+    '</section>';
+}
+function renderReader() {
+  const r = state.ui.reader;
+  if (!r) return;
+  r.dates = readerDates(r.month, r.kind);
+  if (!r.dates.length) { closeReader(); return; }
+  r.idx = clamp(r.idx, 0, r.dates.length - 1);
+  const isSc = r.kind === 'scenario';
+  const mn = Number(r.month.slice(5, 7));
+  const ds = r.dates[r.idx];
+  $('#reader-title').textContent = isSc ? '🌅 ' + mn + '월 시나리오 모아보기' : '🌆 ' + mn + '월 매매일지 모아보기';
+  $('#reader-sub').textContent = monthLabel(r.month) + ' · ' + r.dates.length + '일';
+  $('#reader-dates').innerHTML = r.dates.map(function (dt, i) {
+    const dd = parseYmd(dt);
+    return '<button type="button" class="rd-chip' + (i === r.idx ? ' on' : '') + '" data-act="reader-jump" data-date="' + dt +
+      '" aria-pressed="' + (i === r.idx) + '" title="' + dateLong(dt) + ' ' + (isSc ? '시나리오' : '일지') + '">' +
+      '<span>' + dt.slice(5).replace('-', '.') + '</span><span class="dw">(' + DAYS[dd.getDay()] + ')</span></button>';
+  }).join('');
+  $('#reader-sheet').innerHTML = isSc ? scenarioReaderHTML(ds) : journalReaderHTML(ds);
+  $('#reader-pos').textContent = (r.idx + 1) + ' / ' + r.dates.length;
+  const prev = $('#reader-prev'), next = $('#reader-next');
+  if (prev) prev.disabled = r.idx <= 0;
+  if (next) next.disabled = r.idx >= r.dates.length - 1;
+  const sheet = $('#reader-sheet');
+  if (sheet) sheet.scrollTop = 0;
+  const chip = $('#reader-dates .rd-chip.on');
+  if (chip && chip.scrollIntoView) {
+    const box = $('#reader-dates');
+    const cr = chip.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (cr.left < br.left + 4 || cr.right > br.right - 4) chip.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  hydrateImages($('#reader'));
+}
+function jumpFromReader(ds) {
+  if (!isDate(ds)) return;
+  closeReader();
+  setDate(ds);
+  setTab('scenario');
+}
+/* 모바일 좌우 밀기 · 데스크톱 마우스 끌기로 이전/다음 날짜 */
+function bindReaderSwipe() {
+  const sheet = $('#reader-sheet');
+  if (!sheet) return;
+  const MIN = 40;
+  let sx = 0, sy = 0, active = false, pid = null;
+  const reset = function () { active = false; pid = null; };
+  const start = function (x, y) { sx = x; sy = y; active = true; };
+  const end = function (x, y) {
+    if (!active) return;
+    const dx = x - sx, dy = y - sy;
+    reset();
+    if (Math.abs(dx) >= MIN && Math.abs(dx) > Math.abs(dy)) readerStep(dx < 0 ? 1 : -1);
+  };
+  sheet.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    start(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  sheet.addEventListener('touchmove', function (e) {
+    if (!active || !e.touches || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  sheet.addEventListener('touchend', function (e) {
+    if (!active) return;
+    const t = (e.changedTouches && e.changedTouches[0]) || { clientX: sx, clientY: sy };
+    end(t.clientX, t.clientY);
+  });
+  sheet.addEventListener('touchcancel', reset);
+  sheet.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    pid = e.pointerId; start(e.clientX, e.clientY);
+  });
+  sheet.addEventListener('pointerup', function (e) {
+    if (e.pointerType === 'touch' || !active || pid !== e.pointerId) return;
+    end(e.clientX, e.clientY);
+  });
+  sheet.addEventListener('pointercancel', reset);
+}
+
+/* ============================================================
    14. 동작
    ============================================================ */
 /* ---------- 메인 첫 화면(오늘 · 첫 탭 · 맨 위)으로 ---------- */
-const MODAL_IDS = ['viewer', 'gallery', 'monthlog', 'settings', 'publish'];
+const MODAL_IDS = ['viewer', 'gallery', 'monthlog', 'reader', 'settings', 'publish'];
 function openModals() {
   return MODAL_IDS.filter(function (id) { const el = $('#' + id); return el && !el.hidden; });
 }
@@ -5011,6 +5412,7 @@ function goHome() {
     if (id === 'viewer') closeViewer();
     else if (id === 'gallery') closeGallery();
     else if (id === 'monthlog') closeMonthLog();
+    else if (id === 'reader') closeReader();
     else if (id === 'settings') closeSettings();
     else if (id === 'publish') closePublish();
   });
@@ -5116,6 +5518,13 @@ function handleClick(el, ev) {
     case 'monthlog-close': closeMonthLog(); break;
     case 'ml-open': openViewer(el.dataset.kind, el.dataset.id, { date: el.dataset.date, scope: 'month', month: monthOf(el.dataset.date) }); break;
     case 'ml-jump': jumpFromMonthLog(el.dataset.date); break;
+    case 'open-scenario-reader': openReader('scenario'); break;
+    case 'open-journal-reader': openReader('journal'); break;
+    case 'reader-close': closeReader(); break;
+    case 'reader-prev': readerStep(-1); break;
+    case 'reader-next': readerStep(1); break;
+    case 'reader-jump': readerJump(el.dataset.date); break;
+    case 'reader-goto': jumpFromReader(el.dataset.date); break;
     case 'gallery-close': closeGallery(); break;
     case 'gallery-open': openViewer('gal', el.dataset.id, { mark: state.ui.gal, month: state.ui.month }); break;
     case 'gallery-del': galleryRemove(el.dataset.id); break;
@@ -5307,6 +5716,12 @@ function bindEvents() {
       return;
     }
     if (!$('#gallery').hidden) { if (ev.key === 'Escape') closeGallery(); return; }
+    if (!$('#reader').hidden) {
+      if (ev.key === 'Escape') closeReader();
+      else if (ev.key === 'ArrowLeft' && !inField) readerStep(-1);
+      else if (ev.key === 'ArrowRight' && !inField) readerStep(1);
+      return;
+    }
     if (!$('#monthlog').hidden) { if (ev.key === 'Escape') closeMonthLog(); return; }
     if (!$('#settings').hidden) { if (ev.key === 'Escape') closeSettings(); return; }
     if (!$('#publish').hidden) { if (ev.key === 'Escape') closePublish(); return; }
@@ -5382,6 +5797,7 @@ function bindEvents() {
   $('#viewer').addEventListener('click', function (ev) { if (ev.target === this) closeViewer(); });
   $('#gallery').addEventListener('click', function (ev) { if (ev.target === this) closeGallery(); });
   $('#monthlog').addEventListener('click', function (ev) { if (ev.target === this) closeMonthLog(); });
+  $('#reader').addEventListener('click', function (ev) { if (ev.target === this) closeReader(); });
   $('#settings').addEventListener('click', function (ev) { if (ev.target === this) closeSettings(); });
   $('#publish').addEventListener('click', function (ev) { if (ev.target === this) closePublish(); });
 }
@@ -6586,6 +7002,7 @@ function init() {
 
   bindEvents();
   bindViewerSwipe();
+  bindReaderSwipe();
   bindLock();
   wireButtons();
   try { new Image().src = './tori-avatar-talk.jpg'; } catch (e) {}   /* 말하는 프레임 미리 받기 */
@@ -6624,6 +7041,8 @@ function init() {
     monthStats: monthStats, imgStats: imgStats, galleryOf: galleryOf, entryOf: entryOf,
     openGallery: openGallery, closeGallery: closeGallery, openViewer: openViewer, closeViewer: closeViewer,
     openMonthLog: openMonthLog, closeMonthLog: closeMonthLog, monthLogRows: monthLogRows, todayKst: todayKst,
+    reader: { open: openReader, close: closeReader, step: readerStep, jump: readerJump, dates: readerDates, render: renderReader,
+              state: function () { return state.ui.reader; } },
     viewerStep: viewerStep, viewerItems: viewerItems, loadGuestData: loadGuestData,
     publishGuest: publishGuest, publishSummary: publishSummary, applyModeChrome: applyModeChrome,
     renderAll: renderAll, hash: hashText, enterMode: enterMode, save: save,
