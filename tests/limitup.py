@@ -429,7 +429,9 @@ def run():
                 out.push({ cls: e.className, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) }); });
             return { cards: out, docW: document.documentElement.scrollWidth, win: innerWidth,
                      datebar: Math.round(document.querySelector('.db-right').getBoundingClientRect().right) }; }""")
-        check('390 상한가 카드는 두 칸을 다 쓴다', any('kpi-limit' in c['cls'] and c['w'] > 300 for c in mk['cards']),
+        check('390 상한가 카드는 12월 매매일지·승률과 한 줄 3열',
+              any('kpi-limit' in c['cls'] and c['w'] < 150 for c in mk['cards'])
+              and len({c['y'] for c in mk['cards'] if any(k in c['cls'] for k in ('kpi-month', 'kpi-rate', 'kpi-limit'))}) == 1,
               [c for c in mk['cards'] if 'kpi-limit' in c['cls']])
         check('390 카드가 화면 안에 들어온다', all(c['x'] >= 0 and c['x'] + c['w'] <= mk['win'] + 1 for c in mk['cards']), mk['docW'])
         check('390 가로 넘침 없음', mk['docW'] <= mk['win'] + 1, mk['docW'])

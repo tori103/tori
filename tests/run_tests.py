@@ -18,6 +18,8 @@ from harness import (serve, new_context, collect_errors, unlock, OUT, ASSETS, Fa
 from playwright.sync_api import sync_playwright
 
 RESULTS = []
+SHOTS_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'shots'))
+os.makedirs(SHOTS_DIR, exist_ok=True)
 REPO = 'tori103/stock-journal--data'
 KST = timezone(timedelta(hours=9))
 TODAY = datetime.now(KST).strftime('%Y-%m-%d')
@@ -121,6 +123,41 @@ FAKE_CLOCK = """
 })();
 """
 
+# 12d — KPI 3열 · 기록 일수 리더가 볼 수 있도록 12월에 시나리오·일지를 여러 날 심는다
+READER_SEED = """
+() => {
+  const E = TT.state.entries;
+  const blank = () => ({demo: false, updatedAt: Date.now(),
+    scenario: {kospi:{value:'',pct:null,trend:'',asOf:'',status:''}, kosdaq:{value:'',pct:null,trend:'',asOf:'',status:''},
+               futures:{value:'',pct:null,trend:'',asOf:'',status:''}, stamp:'', at:'', source:'',
+               us:{note:'',issues:[],indices:[],up:[],down:[]}, memo:'', watchlist:[], watchImages:[], rules:[]},
+    journal: {good:[],bad:[],legacy:[],review:'',study:'',followScenario:null}});
+  E['2026-12-01'] = blank();
+  E['2026-12-01'].scenario.memo = '12/01 시나리오 메모\\n두 번째 줄';
+  E['2026-12-01'].scenario.kospi = {value:'5,300.12', pct:0.8, trend:'up', asOf:'12/01 장 마감', status:'CLOSE'};
+  E['2026-12-01'].scenario.kosdaq = {value:'712.44', pct:-0.42, trend:'down', asOf:'12/01 장 마감', status:'CLOSE'};
+  E['2026-12-01'].scenario.stamp = '12/01 08:12';
+  E['2026-12-01'].scenario.watchlist = [{name:'삼성전자', memo:'눌림 대기'}, {name:'알테오젠', memo:''}];
+  E['2026-12-01'].scenario.rules = [{text:'침착하게!! 눌림 한번 더 기달리기!!', done:true},
+                                    {text:'급하면 계좌 박살난다', done:false}];
+  E['2026-12-01'].journal.review = '12/01 복기 내용';
+  E['2026-12-01'].journal.study = '12/01 공부방';
+  E['2026-12-01'].journal.followScenario = true;
+  E['2026-12-02'] = blank();
+  E['2026-12-02'].scenario.memo = '12/02 시나리오 메모';
+  E['2026-12-02'].journal.review = '12/02 매매복기 본문';
+  E['2026-12-02'].journal.study = '12/02 공부방 기준봉';
+  E['2026-12-02'].journal.good = [{id:'g1', name:'익절', w:640, h:400, ts:1}];
+  E['2026-12-02'].journal.bad = [{id:'b1', name:'손절', w:640, h:400, ts:2}];
+  E['2026-12-02'].journal.followScenario = false;
+  E['2026-12-03'] = blank();
+  E['2026-12-03'].journal.review = '12/03 복기';
+  E['2026-12-03'].journal.good = [{id:'g2', name:'익절2', w:640, h:400, ts:3}];
+  TT.state.ui.month = '2026-12';
+  TT.setDate('2026-12-02');
+  TT.renderAll();
+}
+"""
 
 def fresh(pg, date='2026-12-02'):
     """예시 데이터를 비우고 테스트용 날짜로 이동."""
@@ -2017,6 +2054,181 @@ def run():
         dh3 = d.evaluate("() => ({date: TT.state.ui.date, y: window.scrollY, d: document.querySelector('#date-input').value})")
         check('1440 제목을 눌러도 오늘 첫 화면으로', dh3['date'] == TODAY and dh3['d'] == TODAY and dh3['y'] == 0, dh3)
         cd.close()
+
+        # ---------------------------------------------------------------- 12d. 모바일 KPI 3열 · 기록 일수 리더
+        print('\n[12d] 모바일 KPI 3열 한 줄 · 기록 일수 시나리오/일지 리더')
+        ck = new_context(browser, mobile=True)
+        kp = ck.new_page()
+        collect_errors(kp, errs)
+        kp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(kp)
+        kp.wait_for_timeout(900)
+        kp.evaluate(READER_SEED)
+        kp.wait_for_timeout(350)
+        k = kp.evaluate("""() => {
+            const pick = (s) => Array.from(document.querySelectorAll(s));
+            const boxes = pick('#kpis .kpi').map(c => { const b = c.getBoundingClientRect(); return {cls: c.className, x: b.x, y: b.y, w: b.width, h: b.height}; });
+            const three = pick('#kpis .kpi-month, #kpis .kpi-rate, #kpis .kpi-limit').map(c => {
+                const cb = c.getBoundingClientRect();
+                const lab = c.querySelector('.kpi-label'), val = c.querySelector('.kpi-value');
+                const lb = lab.getBoundingClientRect(), vb = val.getBoundingClientRect();
+                return {y: cb.y, oy: c.offsetTop, x: cb.x, w: cb.width, right: cb.right, left: cb.left,
+                        labW: lb.width, labH: lb.height, labIn: lb.left >= cb.left - 0.5 && lb.right <= cb.right + 0.5,
+                        valW: vb.width, valH: vb.height, valIn: vb.left >= cb.left - 0.5 && vb.right <= cb.right + 0.5,
+                        labTxt: lab.textContent.trim(), valTxt: val.textContent.trim()};
+            });
+            const two = pick('#kpis .kpi-gal, #kpis .kpi-days').map(c => { const b = c.getBoundingClientRect(); return {y: c.offsetTop, w: b.width}; });
+            return {boxes, three, two, docW: document.documentElement.scrollWidth, win: innerWidth};
+        }""")
+        th = k['three']
+        check('390px — 12월 매매일지·승률·상한가 세 카드가 같은 y(한 줄 3열)',
+              len(th) == 3 and len({c['oy'] for c in th}) == 1, [(c['labTxt'], c['oy'], round(c['w'])) for c in th])
+        check('390px — 세 카드 폭이 같다(3열 균등)', max(c['w'] for c in th) - min(c['w'] for c in th) <= 1.5,
+              [round(c['w']) for c in th])
+        check('390px — 카드 라벨·숫자가 잘리지 않고 한 줄',
+              all(c['labIn'] and c['valIn'] and c['labH'] < 20 and c['valH'] < 34 for c in th),
+              [(c['labTxt'], round(c['labH'], 1), round(c['valH'], 1)) for c in th])
+        check('390px — 가로 넘침 없음(스크롤폭 = 화면폭)', k['docW'] <= k['win'] + 1, (k['docW'], k['win']))
+        check('390px — 그 아래 Best/WORST·기록 일수 2열(같은 y)',
+              len(k['two']) == 2 and abs(k['two'][0]['y'] - k['two'][1]['y']) <= 1
+              and k['two'][0]['y'] >= max(c['oy'] for c in th) + 40, [(x['y'], round(x['w'])) for x in k['two']])
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'kpi-3col-mobile.png'), clip=kp.evaluate("""() => {
+            const a = document.querySelector('#kpis').getBoundingClientRect();
+            return {x: 0, y: Math.max(0, a.y - 6), width: innerWidth, height: Math.min(a.height + 12, innerHeight)}; }"""))
+
+        chip = kp.evaluate("""() => [...document.querySelectorAll('.kf-chip')].map(e => ({txt: e.textContent.trim(), act: e.dataset.act,
+            h: e.getBoundingClientRect().height, cur: getComputedStyle(e).cursor}))""")
+        st = kp.evaluate("() => TT.monthStats('2026-12')")
+        check('기록 일수 카드의 🌅 시나리오 · 🌆 일지가 눌러지는 칩',
+              len(chip) == 2 and chip[0]['act'] == 'open-scenario-reader' and chip[1]['act'] == 'open-journal-reader'
+              and all(c['cur'] == 'pointer' and c['h'] >= 20 for c in chip), chip)
+        check('칩 숫자 = 그 달 시나리오·일지 기록 일수',
+              str(st['scDays']) in chip[0]['txt'] and str(st['jDays']) in chip[1]['txt'], (chip, st['scDays'], st['jDays']))
+
+        # --- 시나리오 리더: 시나리오 내용만 · 좌우 순차 넘김
+        kp.click('[data-act="open-scenario-reader"]')
+        kp.wait_for_timeout(400)
+        r1 = kp.evaluate("""() => ({open: !document.querySelector('#reader').hidden,
+            title: document.querySelector('#reader-title').textContent,
+            body: document.querySelector('#reader-sheet').innerText,
+            pos: document.querySelector('#reader-pos').textContent,
+            dates: [...document.querySelectorAll('#reader-dates .rd-chip')].map(c => c.dataset.date),
+            prev: document.querySelector('#reader-prev').disabled, next: document.querySelector('#reader-next').disabled})""")
+        check('시나리오 칩 → 시나리오 리더가 열린다', r1['open'] and '시나리오' in r1['title'], r1['title'])
+        check('첫 화면에 그 달 시나리오 내용(메모·관심종목·매매원칙)',
+              '12/02 시나리오 메모' in r1['body'] and '오늘의 관심종목' in r1['body'] and '매매원칙' in r1['body'], r1['body'][:80])
+        check('시나리오 리더에는 일지 내용이 섞이지 않는다',
+              '매매복기' not in r1['body'] and '공부방' not in r1['body'], r1['body'][:80])
+        check('날짜 칩 목록 · 위치 표시', len(r1['dates']) == 3 and r1['pos'].startswith('2 / 3'), (r1['dates'], r1['pos']))
+        kp.click('[data-act="reader-next"]')
+        kp.wait_for_timeout(300)
+        check('› 버튼 → 다음 날짜로', kp.inner_text('#reader-pos').startswith('3 / 3')
+              and kp.evaluate("() => document.querySelector('#reader-next').disabled"), kp.inner_text('#reader-pos'))
+        kp.keyboard.press('ArrowLeft')
+        kp.wait_for_timeout(300)
+        check('← 키 → 이전 날짜로', kp.inner_text('#reader-pos').startswith('2 / 3'), kp.inner_text('#reader-pos'))
+        kp.click('#reader-dates .rd-chip[data-date="2026-12-01"]')
+        kp.wait_for_timeout(300)
+        s1 = kp.inner_text('#reader-sheet')
+        check('날짜 칩으로 12/01 바로 점프 — 그날 시나리오만',
+              kp.inner_text('#reader-pos').startswith('1 / 3') and '12/01 시나리오 메모' in s1 and '삼성전자' in s1
+              and '침착하게' in s1 and '5,300.12' in s1, s1[:80])
+        check('12/01 시나리오 리더에 12/02 복기가 없다', '12/02 매매복기' not in s1)
+
+        def reader_swipe(pg, direction, dx=120):
+            return pg.evaluate("""(dir) => {
+                const sheet = document.querySelector('#reader-sheet');
+                const b = sheet.getBoundingClientRect();
+                const y0 = b.top + Math.min(120, b.height / 2);
+                const x0 = dir === 'left' ? b.right - 30 : b.left + 30;
+                const mk = (x) => new Touch({identifier: 11, target: sheet, clientX: x, clientY: y0, pageX: x, pageY: y0,
+                                              screenX: x, screenY: y0, radiusX: 2, radiusY: 2, force: 1});
+                const send = (type, touches, changed) => sheet.dispatchEvent(new TouchEvent(type, {
+                    touches: touches, targetTouches: touches, changedTouches: changed, bubbles: true, cancelable: true}));
+                const x1 = dir === 'left' ? x0 - 120 : x0 + 120;
+                send('touchstart', [mk(x0)], [mk(x0)]);
+                [0.4, 0.8, 1].forEach(t => send('touchmove', [mk(x0 + (x1 - x0) * t)], [mk(x0 + (x1 - x0) * t)]));
+                send('touchend', [], [mk(x1)]);
+                return true;
+            }""", direction)
+
+        reader_swipe(kp, 'left')
+        kp.wait_for_timeout(350)
+        check('모바일 스와이프(왼쪽) → 다음 날짜', kp.inner_text('#reader-pos').startswith('2 / 3'), kp.inner_text('#reader-pos'))
+        reader_swipe(kp, 'right')
+        kp.wait_for_timeout(350)
+        check('모바일 스와이프(오른쪽) → 이전 날짜', kp.inner_text('#reader-pos').startswith('1 / 3'), kp.inner_text('#reader-pos'))
+        kp.click('#reader-dates .rd-chip[data-date="2026-12-01"]')
+        kp.wait_for_timeout(300)
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'scenario-reader-modal.png'))
+        kp.keyboard.press('Escape')
+        kp.wait_for_timeout(300)
+        check('Esc로 리더 닫힘 · 스크롤 잠금 해제',
+              kp.evaluate("() => document.querySelector('#reader').hidden") and kp.evaluate("() => document.body.style.overflow") == '')
+
+        # --- 일지 리더
+        kp.click('[data-act="open-journal-reader"]')
+        kp.wait_for_timeout(400)
+        j1 = kp.evaluate("""() => ({title: document.querySelector('#reader-title').textContent,
+            body: document.querySelector('#reader-sheet').innerText,
+            pos: document.querySelector('#reader-pos').textContent,
+            thumbs: document.querySelectorAll('#reader-sheet .ml-thumb').length})""")
+        check('일지 칩 → 매매일지 리더가 열린다', '매매일지' in j1['title'], j1['title'])
+        check('첫 화면에 그날 복기·공부방·Good/Bad-T·적중 여부',
+              '12/02 매매복기 본문' in j1['body'] and '12/02 공부방 기준봉' in j1['body']
+              and 'Good-T' in j1['body'] and '시나리오' in j1['body'] and j1['thumbs'] == 2, j1['body'][:100])
+        check('적중 여부가 ❌로 보인다', '어김' in j1['body'], j1['body'][:80])
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'journal-reader-modal.png'))
+        kp.click('[data-act="reader-prev"]')
+        kp.wait_for_timeout(300)
+        check('‹ 버튼 → 이전 날짜(12/01) 일지', kp.inner_text('#reader-pos').startswith('1 / 3')
+              and '12/01 복기 내용' in kp.inner_text('#reader-sheet') and '시나리오대로' in kp.inner_text('#reader-sheet'),
+              kp.inner_text('#reader-pos'))
+        check('일지 리더에 그날 시나리오 메모 본문은 없다', '12/01 시나리오 메모' not in kp.inner_text('#reader-sheet'))
+        kp.click('[data-act="reader-goto"]')
+        kp.wait_for_timeout(500)
+        check('“이 날 화면으로” → 리더를 닫고 그 날짜 화면으로',
+              kp.evaluate("() => document.querySelector('#reader').hidden") and kp.evaluate("() => TT.state.ui.date") == '2026-12-01',
+              kp.evaluate("() => TT.state.ui.date"))
+
+        # --- 1440은 5열 한 줄 그대로
+        kp.set_viewport_size({'width': 1440, 'height': 950})
+        kp.evaluate("() => TT.renderAll()")
+        kp.wait_for_timeout(400)
+        desk = kp.evaluate("""() => [...document.querySelectorAll('#kpis .kpi')].map(c => c.offsetTop)""")
+        check('1440px는 다섯 카드가 한 줄(5열) 그대로', len(set(desk)) == 1, desk)
+        ck.close()
+
+        # --- 게스트(2027)에서도 같은 리더
+        cgr = new_context(browser, mobile=True)
+        cgr.route('**/guest/data.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=json.dumps(GUEST_PAYLOAD, ensure_ascii=False)))
+        cgr.route('**/guest/images/**', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'image/png'}, body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+        gr = cgr.new_page()
+        collect_errors(gr, errs)
+        gr.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(gr, '2027')
+        gr.wait_for_timeout(1000)
+        gr.evaluate("() => TT.setDate('2026-12-01')")
+        gr.wait_for_timeout(300)
+        gr.click('[data-act="open-scenario-reader"]')
+        gr.wait_for_timeout(400)
+        gs = gr.evaluate("""() => ({body: document.querySelector('#reader-sheet').innerText,
+            pos: document.querySelector('#reader-pos').textContent,
+            prev: document.querySelector('#reader-prev').disabled, next: document.querySelector('#reader-next').disabled})""")
+        check('게스트도 시나리오 리더 — 발행된 시나리오 내용',
+              '게스트 시나리오 메모' in gs['body'] and '삼성전자' in gs['body'], gs['body'][:80])
+        check('게스트는 하루치뿐 — 위치 1/1, 좌우 버튼 비활성', gs['pos'].startswith('1 / 1') and gs['prev'] and gs['next'], gs['pos'])
+        gr.keyboard.press('Escape')
+        gr.click('[data-act="open-journal-reader"]')
+        gr.wait_for_timeout(400)
+        gj = gr.inner_text('#reader-sheet')
+        check('게스트 일지 리더 — 복기·공부방·차트',
+              '게스트 복기 내용' in gj and '게스트 공부방 기준봉 메모' in gj and 'Good-T' in gj, gj[:80])
+        check('게스트 리더도 읽기 전용(입력칸 없음)',
+              gr.evaluate("() => document.querySelectorAll('#reader textarea, #reader input').length") == 0)
+        cgr.close()
 
         # ---------------------------------------------------------------- 13. 미리보기 스크린샷
         print('\n[13] 미리보기 스크린샷')
