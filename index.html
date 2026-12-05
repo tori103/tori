@@ -145,7 +145,7 @@ html:not([data-locked]) .lock-screen{display:none}
     radial-gradient(620px 420px at 92% 104%, rgba(255,154,77,.10), transparent 60%),
     var(--ink);}
 /* 잠금 카드 — 테두리 선 없이, 뒤에서 올라오는 화살표가 은은히 비쳐 보이는 글래스 */
-.lock-card{position:relative;z-index:1;width:100%;max-width:380px;padding:34px 26px 24px;border-radius:26px;text-align:center;
+.lock-card{position:relative;z-index:1;width:100%;max-width:344px;padding:26px 22px 18px;border-radius:22px;text-align:center;
   background:
     linear-gradient(158deg, rgba(255,255,255,.10), rgba(255,255,255,.035) 40%, rgba(255,255,255,.012) 76%),
     rgba(9,12,18,.30);
@@ -208,7 +208,7 @@ html[data-theme="light"] .lock-fx .fx-blue{color:rgba(44,106,235,.85);text-shado
   background:radial-gradient(closest-side, rgba(255,90,90,.24), transparent 72%);filter:blur(18px)}
 .lock-card.shake{animation:shake .42s}
 @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
-.lock-logo{position:relative;width:100px;height:100px;margin:0 auto 18px;border-radius:32px;padding:4px;
+.lock-logo{position:relative;width:84px;height:84px;margin:0 auto 12px;border-radius:26px;padding:3px;
   background:conic-gradient(from 200deg, #ff4d4d, #ff6ea9, #ff9a4d, #ff4d4d);
   box-shadow:0 0 0 6px rgba(255,90,90,.10), 0 20px 40px -20px rgba(255,77,77,.8);
   transform-origin:50% 86%;
@@ -220,7 +220,7 @@ html[data-theme="light"] .lock-fx .fx-blue{color:rgba(44,106,235,.85);text-shado
   52%{transform:translateY(-3px) rotate(2.6deg) scale(1.024)}
   76%{transform:translateY(-1px) rotate(-2.2deg) scale(1.01)}
 }
-.lock-logo img{width:100%;height:100%;object-fit:cover;border-radius:28px}
+.lock-logo img{width:100%;height:100%;object-fit:cover;border-radius:22px}
 
 /* 토리 말풍선 — 8초마다 토리 입(왼쪽)에서 오른쪽으로 펼쳐졌다가 스르륵 사라진다 */
 @keyframes toriBubble{
@@ -241,7 +241,7 @@ html[data-theme="light"] .lock-fx .fx-blue{color:rgba(44,106,235,.85);text-shado
   animation:toriBubble 8s cubic-bezier(.22,.9,.3,1) infinite}
 /* 꼬리는 말풍선 밖으로 나가야 해서 overflow 는 열어 두고, 긴 대사는 좁은 화면에서 두 줄로 접는다 */
 .tori-bubble .tb-txt{display:block;word-break:keep-all;overflow-wrap:break-word;line-height:1.32}
-.tori-bubble.is-lock{left:calc(50% + 52px);top:96px;max-width:min(320px, calc(50% - 52px))}
+.tori-bubble.is-lock{left:calc(50% + 46px);top:34px;max-width:min(320px, calc(50% - 46px))}
 .tori-bubble.is-lock::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #ffe9dc}
 html[data-theme="light"] .lock-bg-arrows .arr{color:rgba(228,62,62,.6);text-shadow:0 0 10px rgba(255,90,90,.35)}
@@ -253,7 +253,7 @@ html[data-theme="light"] .tori-bubble.is-lock::after{border-right-color:#ffe8da}
 .tori-talk{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
   border-radius:28px;opacity:0;pointer-events:none;
   animation:toriTalk 8s steps(1,end) infinite}
-.lock-logo .tori-talk{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}   /* 테두리 링(패딩 4px)은 가리지 않고 사진 위에만 */
+.lock-logo .tori-talk{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}   /* 테두리 링(패딩 3px)은 가리지 않고 사진 위에만 */
 .brand-ring .tori-talk{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:19px}
 @keyframes toriTalk{
   0%,7%{opacity:0}
@@ -280,26 +280,29 @@ html.has-custom-avatar .tori-talk{display:none}
   .tori-talk{animation:none;opacity:0}
   .lock-bg-arrows,.lock-fx{display:none}
 }
-.lock-card h1{font-size:20px;letter-spacing:-0.04em;font-weight:850}
-.lock-form{margin-top:22px}
+.lock-card h1{font-size:18px;letter-spacing:-0.04em;font-weight:850}
+.lock-form{margin-top:16px}
 .lock-field{position:relative;display:flex;align-items:center}
-.lock-field input{width:100%;height:50px;padding:0 46px 0 16px;border-radius:14px;border:1px solid var(--line);
-  background:var(--field);font-size:18px;letter-spacing:.32em;text-align:center;color:var(--text);transition:border-color .18s, box-shadow .18s}
+.lock-field input{width:100%;height:44px;padding:0 42px 0 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--field);font-size:16px;letter-spacing:.3em;text-align:center;color:var(--text);transition:border-color .18s, box-shadow .18s}
 .lock-field input::placeholder{letter-spacing:.06em;font-size:12.5px;color:var(--faint)}
 .lock-field input:focus{outline:none;border-color:rgba(255,140,90,.65);box-shadow:0 0 0 4px rgba(255,120,80,.12)}
 .lock-field.is-err input{border-color:var(--loss);box-shadow:0 0 0 4px var(--loss-soft)}
-.lock-eye{position:absolute;right:7px;width:36px;height:36px;border-radius:11px;color:var(--muted);font-size:15px;transition:background .15s,color .15s}
+.lock-eye{position:absolute;right:6px;width:32px;height:32px;border-radius:10px;color:var(--muted);font-size:14px;transition:background .15s,color .15s}
 .lock-eye:hover{background:var(--panel-3);color:var(--text)}
-.lock-msg{min-height:19px;margin-top:9px;font-size:11.5px;color:var(--loss);font-weight:700}
-.lock-keep{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 16px;font-size:11.5px;color:var(--muted);cursor:pointer;user-select:none}
-.lock-keep input{width:15px;height:15px;accent-color:#ff6b6b}
-.lock-btn{position:relative;width:100%;height:50px;border-radius:14px;font-weight:850;font-size:14.5px;color:#fff;
-  background:linear-gradient(135deg,#ff4d4d,#ff6ea9 52%,#ff9a4d);display:flex;align-items:center;justify-content:center;gap:8px;
-  box-shadow:0 18px 34px -22px rgba(255,77,77,.95), inset 0 1px 0 rgba(255,255,255,.28);transition:transform .12s, filter .18s}
+.lock-msg{min-height:16px;margin-top:6px;font-size:11px;color:var(--loss);font-weight:700}
+.lock-keep{display:flex;align-items:center;justify-content:center;gap:7px;margin:11px 0 0;font-size:10.5px;color:var(--faint);cursor:pointer;user-select:none}
+.lock-keep input{width:14px;height:14px;accent-color:#ff6b6b}
+.lock-btn{position:relative;width:100%;height:44px;border-radius:12px;font-weight:850;font-size:13.5px;color:#fff;
+  background:linear-gradient(135deg, rgba(255,77,77,.62), rgba(255,110,169,.56) 54%, rgba(255,154,77,.62));
+  -webkit-backdrop-filter:blur(2px) saturate(140%);backdrop-filter:blur(2px) saturate(140%);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 16px 30px -22px rgba(255,77,77,.6), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.08);
+  transition:transform .12s, filter .18s, background .18s}
 .lock-btn:hover{filter:brightness(1.05)}
 .lock-btn:active{transform:translateY(1px)}
 .lock-btn:disabled{opacity:.6}
-.lock-btn .lock-ico{font-size:23px;line-height:1}
+.lock-btn .lock-ico{font-size:20px;line-height:1}
 
 /* ============================================================ 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:11px;
@@ -414,14 +417,18 @@ html[data-theme="light"] .db-day.is-today{color:#9a3412}
 .btn-pick b{font-size:10.5px;font-weight:850;padding:1px 6px;border-radius:7px;background:rgba(255,198,92,.20);color:#ffd79a}
 .btn-pick.worst{color:#ffd3da;border-color:rgba(255,122,138,.34);background:linear-gradient(180deg, rgba(255,122,138,.16), rgba(255,122,138,.05))}
 .btn-pick.worst b{background:rgba(255,122,138,.22);color:#ffc2cb}
+.btn-pick.lu{color:#ffd0c0;border-color:rgba(255,107,61,.38);background:linear-gradient(180deg, rgba(255,107,61,.18), rgba(255,107,61,.05))}
+.btn-pick.lu b{background:rgba(255,107,61,.24);color:#ffc4b0}
 .btn-pick:hover{filter:brightness(1.14);transform:translateY(-1px)}
 html[data-theme="light"] .btn-pick{color:#8a5300}
 html[data-theme="light"] .btn-pick b{color:#8a5300}
 html[data-theme="light"] .btn-pick.worst{color:#a41330}
 html[data-theme="light"] .btn-pick.worst b{color:#a41330}
+html[data-theme="light"] .btn-pick.lu{color:#b8340f}
+html[data-theme="light"] .btn-pick.lu b{color:#b8340f}
 
 /* ============================================================ KPI */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
 .kpi{position:relative;padding:16px 16px 14px;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;
   background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.008) 52%), var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .18s, border-color .18s}
@@ -429,10 +436,18 @@ html[data-theme="light"] .btn-pick.worst b{color:#a41330}
   background:linear-gradient(90deg, transparent, var(--card-accent, rgba(255,255,255,.35)), transparent);opacity:.9}
 .kpi::after{content:"";position:absolute;width:150px;height:150px;right:-70px;top:-90px;border-radius:50%;
   background:radial-gradient(closest-side, var(--card-glow, rgba(255,255,255,.06)), transparent 72%);pointer-events:none}
-.kpi:nth-child(1){--card-accent:var(--gain);--card-glow:rgba(62,224,161,.14)}
-.kpi:nth-child(2){--card-accent:var(--gold);--card-glow:rgba(255,198,92,.12)}
-.kpi:nth-child(3){--card-accent:#ff9a4d;--card-glow:rgba(255,154,77,.12)}
-.kpi:nth-child(4){--card-accent:#8ea3ff;--card-glow:rgba(142,163,255,.12)}
+.kpi.kpi-month{--card-accent:var(--gain);--card-glow:rgba(62,224,161,.14)}
+.kpi.kpi-rate{--card-accent:var(--gold);--card-glow:rgba(255,198,92,.12)}
+.kpi.kpi-limit{--card-accent:#ff5f43;--card-glow:rgba(255,84,58,.20)}
+.kpi.kpi-gal{--card-accent:#ff9a4d;--card-glow:rgba(255,154,77,.12)}
+.kpi.kpi-days{--card-accent:#8ea3ff;--card-glow:rgba(142,163,255,.12)}
+/* 🔥 상한가 — 승률 옆 불씨 카드 */
+.kpi.kpi-limit{background:linear-gradient(180deg, rgba(255,110,70,.10), rgba(255,110,70,.015) 58%), var(--panel)}
+.kpi.kpi-limit:hover{border-color:rgba(255,120,80,.42);box-shadow:0 20px 38px -24px rgba(255,70,40,.85), var(--shadow)}
+.kpi.kpi-limit .kpi-value.fire{color:#ffa079}
+html[data-theme="light"] .kpi.kpi-limit .kpi-value.fire{color:#c2350f}
+.kpi.kpi-limit .kpi-value.fire .unit{color:#ff9a75}
+.kpi-bar.fire>span{background:linear-gradient(90deg,#ffb36b,#ff3b2f)}
 .kpi.kpi-btn{cursor:pointer}
 .kpi.kpi-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
 .kpi.kpi-btn:hover .kpi-more{color:var(--gold);opacity:1}
@@ -492,14 +507,21 @@ html[data-theme="light"] .kpi-donut.low{background:conic-gradient(from -90deg, v
 .mcard[data-key="futures"]{background:linear-gradient(180deg, rgba(255,198,92,.07), rgba(255,255,255,.008));border-color:rgba(255,198,92,.18)}
 .mc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .mc-name{font-size:10px;font-weight:850;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.mc-pct{font-size:10px;font-weight:850;padding:2px 7px;border-radius:7px;white-space:nowrap;letter-spacing:.01em}
-.mc-pct.up{color:#ffb3b3;background:rgba(255,107,107,.14)}
-.mc-pct.down{color:#b8d6ff;background:rgba(89,165,255,.14)}
-.mc-pct.flat{color:var(--muted);background:var(--panel-3)}
-html[data-theme="light"] .mc-pct.up{color:#b91c1c}
-html[data-theme="light"] .mc-pct.down{color:#1d4ed8}
+/* 상승·하락은 한국 주식 기준 — 상승 빨간색 · 하락 파란색 (보합/미입력은 중립색) */
+.mc-pct{font-size:12px;font-weight:900;padding:3px 9px;border-radius:8px;white-space:nowrap;letter-spacing:-0.01em;line-height:1.25;
+  border:1px solid transparent;box-shadow:0 2px 8px -6px rgba(0,0,0,.6)}
+.mc-pct.up{color:#ff9d9d;background:rgba(255,77,77,.22);border-color:rgba(255,110,110,.42)}
+.mc-pct.down{color:#a9cdff;background:rgba(64,140,255,.22);border-color:rgba(96,160,255,.42)}
+.mc-pct.flat{color:var(--muted);background:var(--panel-3);border-color:var(--line-2)}
+html[data-theme="light"] .mc-pct.up{color:#fff;background:#e03131;border-color:#c92a2a}
+html[data-theme="light"] .mc-pct.down{color:#fff;background:#1d63d8;border-color:#1a52b8}
+html[data-theme="light"] .mc-pct.flat{color:#64748b;background:#eef2f7;border-color:#dbe3ee}
 .mc-input{width:100%;margin-top:6px;border:0;background:transparent;padding:0;font-size:23px;font-weight:850;
-  letter-spacing:-0.05em;color:var(--text);border-bottom:1px dashed transparent;transition:border-color .15s}
+  letter-spacing:-0.05em;color:var(--text);border-bottom:1px dashed transparent;transition:border-color .15s,color .15s}
+.mc-input.up{color:#ff8a8a}
+.mc-input.down{color:#7fb6ff}
+html[data-theme="light"] .mc-input.up{color:#d32f2f}
+html[data-theme="light"] .mc-input.down{color:#1d4ed8}
 .mc-input::placeholder{color:var(--faint);font-size:15px;font-weight:600;letter-spacing:-0.02em}
 .mc-input:hover{border-bottom-color:var(--line)}
 .mc-input:focus{outline:none;border-bottom-color:var(--ember-3)}
@@ -665,6 +687,18 @@ html[data-theme="light"] .rule input[type=checkbox]{border-color:rgba(15,23,42,.
   box-shadow:0 6px 16px -8px rgba(255,198,92,.95)}
 .t-mark.on.worst{background:linear-gradient(180deg,#ff96a4,#ef3f5c);color:#fff;box-shadow:0 6px 16px -8px rgba(239,63,92,.95)}
 .t-mark.worst:hover{background:var(--loss-2);color:#fff}
+/* 🔥 상한가 — 차트 카드·라이트박스 토글과 썸네일 뱃지 */
+.t-mark.lu{top:32px;height:20px;font-size:8px;padding:0 6px;color:#ffd0c0;
+  background:rgba(255,84,58,.22);border-color:rgba(255,120,80,.5)}
+.t-mark.lu.solo{top:6px}
+.t-mark.lu:hover{background:linear-gradient(180deg,#ff8a5b,#e8382f);color:#fff;border-color:transparent}
+.t-mark.on.lu{background:linear-gradient(180deg,#ff8a5b,#e8382f);color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px -8px rgba(232,56,47,.95)}
+.t-lu-flag{position:absolute;right:6px;bottom:23px;z-index:2;display:inline-flex;align-items:center;gap:2px;
+  height:18px;padding:0 6px;border-radius:7px;font-size:8px;font-weight:900;letter-spacing:-.01em;color:#fff;
+  background:linear-gradient(180deg,#ff8a5b,#e8382f);box-shadow:0 4px 12px -4px rgba(232,56,47,.9), 0 0 0 1px rgba(255,180,140,.5);
+  animation:luPop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes luPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 .t-move{position:absolute;left:6px;bottom:22px;display:flex;gap:4px;z-index:2}
 .t-move .lg-btn{height:20px;padding:0 7px;font-size:9px;font-weight:850;border-radius:6px;
   background:rgba(5,8,13,.72);border:1px solid rgba(255,255,255,.16);color:#cbd5e1;backdrop-filter:blur(6px);letter-spacing:.02em}
@@ -815,6 +849,18 @@ html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
 .gallery-head{position:relative;display:flex;align-items:center;gap:9px;padding:15px 17px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;flex:none}
 .gallery-head::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 #gallery[data-mark="worst"] .gallery-head::before{background:linear-gradient(90deg,transparent,var(--loss),transparent)}
+/* 🔥 상한가 모아보기 — Best 10 모달과 같은 틀, 불빛 톤만 붉은 금빛 */
+#gallery[data-mark="limitUp"] .gallery-head::before{background:linear-gradient(90deg,transparent,#ff6b3d,#ffc65c,transparent)}
+#gallery[data-mark="limitUp"] .gallery-head h3{color:#ffb08a}
+#gallery[data-mark="limitUp"] .g-thumb:hover{border-color:rgba(255,107,61,.55)}
+#gallery[data-mark="limitUp"] .g-thumb .g-lu{position:absolute;top:6px;left:6px;z-index:2;display:inline-flex;align-items:center;gap:2px;
+  height:18px;padding:0 6px;border-radius:7px;font-size:8px;font-weight:900;color:#fff;
+  background:linear-gradient(180deg,#ff8a5b,#e8382f);box-shadow:0 4px 12px -4px rgba(232,56,47,.9)}
+#gallery[data-mark="limitUp"] .g-thumb .g-meta{display:block;padding:16px 8px 6px}
+#gallery[data-mark="limitUp"] .g-thumb .g-meta .d{margin-right:5px}
+#gallery[data-mark="limitUp"] .g-thumb .g-coach{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;
+  overflow:hidden;line-height:1.28;margin-top:2px;font-size:8.5px;color:#ffd9c2}
+#gallery[data-mark="limitUp"] .gallery-note.warn{color:#ff8a5b}
 .gallery-head h3{font-size:15px;font-weight:850;letter-spacing:-0.035em;display:flex;align-items:center;gap:7px}
 .gallery-head .sub{font-size:10px;font-weight:750;color:var(--muted);letter-spacing:.03em;padding:3px 9px;border-radius:7px;
   background:rgba(255,255,255,.04);border:1px solid var(--line-2)}
@@ -995,6 +1041,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .layout{grid-template-columns:minmax(0,1fr)}
   .col-side{order:2}
   .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi.kpi-limit{grid-column:span 2}
 }
 @media (max-width:760px){
   body{font-size:14.5px}
@@ -1009,7 +1056,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .brand-ring .tori-talk{border-radius:16px}
   .tori-bubble{font-size:9.5px;padding:3px 8px 4px;border-radius:10px}
   .tori-bubble.is-header{left:calc(100% + 9px);margin-top:-8px}
-  .tori-bubble.is-lock{left:calc(50% + 54px);top:90px;max-width:min(320px, calc(50% - 54px))}
+  .tori-bubble.is-lock{left:calc(50% + 46px);top:30px;max-width:min(320px, calc(50% - 46px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
   .brand-text{flex:0 1 auto;padding-left:8px;margin-top:0}
@@ -1044,6 +1091,11 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .jt-block{padding:12px 14px 13px}
   .legacy{margin:0 14px}
   .thumbs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px}
+  /* 좁은 카드에서는 🔥 버튼·뱃지를 아이콘만 남겨 차트를 가리지 않는다 */
+  .t-mark.lu{width:22px;padding:0;justify-content:center;font-size:0}
+  .t-mark.lu::before{content:"🔥";font-size:10px;line-height:1}
+  .t-lu-flag{height:16px;padding:0 5px;font-size:0}
+  .t-lu-flag::before{content:"🔥";font-size:9px;line-height:1}
   .wl-row{grid-template-columns:minmax(0,1fr) auto auto;row-gap:6px}
   .wl-row input.name{grid-column:1;grid-row:1}
   .wl-row .wl-quote{grid-row:1;grid-column:2}
@@ -1195,6 +1247,9 @@ html[data-locked] #bg-fx{display:none}
   background:rgba(62,224,161,.16);color:#6ef2bd;border:1px solid rgba(62,224,161,.32)}
 .viewer-title .vkind.bad{background:rgba(239,63,92,.18);color:#ffb3c0;border-color:rgba(239,63,92,.36)}
 .viewer-title .vkind.gal{background:rgba(255,198,92,.16);color:#ffd79a;border-color:rgba(255,198,92,.34)}
+.viewer-title .vkind.limitUp{background:rgba(255,107,61,.2);color:#ffb08a;border-color:rgba(255,107,61,.38)}
+.btn.btn-fire{background:linear-gradient(180deg,#ff8a5b,#e8382f);border-color:transparent;color:#fff}
+.btn.btn-fire:hover{filter:brightness(1.08)}
 .vcoach-ro{font-size:10.5px;color:#f0d9b0}
 
 @media (max-width:760px){
@@ -1257,7 +1312,7 @@ html[data-locked] #bg-fx{display:none}
   </div>
   <form class="lock-card" id="lock-form" autocomplete="off" novalidate>
     <div class="lock-logo"><img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="100" height="100"><img class="tori-talk" src="tori-avatar-talk.jpg" alt="" aria-hidden="true" width="100" height="100"></div>
-    <span class="tori-bubble is-lock" aria-hidden="true"><span class="tb-txt">Hi~ 어서와, 난 토리야~❤️</span></span>
+    <span class="tori-bubble is-lock" aria-hidden="true"><span class="tb-txt">Hi~ 어서와 난 토리야~❤️</span></span>
     <h1>Tori Trade Setup &amp; Log</h1>
     <div class="lock-form">
       <div class="lock-field" id="lock-field">
@@ -1265,8 +1320,8 @@ html[data-locked] #bg-fx{display:none}
         <button type="button" class="lock-eye" id="lock-eye" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">👁</button>
       </div>
       <div class="lock-msg" id="lock-msg" role="alert" aria-live="assertive"></div>
-      <label class="lock-keep" for="lock-keep"><input type="checkbox" id="lock-keep"><span>이 브라우저에서 24시간 유지</span></label>
       <button type="submit" class="lock-btn" id="lock-submit" aria-label="잠금 해제"><span class="lock-ico" aria-hidden="true">🔓</span></button>
+      <label class="lock-keep" for="lock-keep"><input type="checkbox" id="lock-keep"><span>이 브라우저에서 24시간 유지</span></label>
     </div>
   </form>
 </div>
@@ -1318,6 +1373,7 @@ html[data-locked] #bg-fx{display:none}
         <span class="date-status" id="date-status"></span>
         <button type="button" class="btn-pick" data-act="open-best" title="이 달의 Best 10 갤러리">★ Best 10 <b id="cnt-best">0</b></button>
         <button type="button" class="btn-pick worst" data-act="open-worst" title="이 달의 Worst 5 갤러리">⚠ Worst 5 <b id="cnt-worst">0</b></button>
+        <button type="button" class="btn-pick lu" data-act="open-limitup" title="이 달의 🔥 상한가 모아보기">🔥 상한가 <b id="cnt-limitu">0</b></button>
       </div>
     </div>
 
@@ -1383,6 +1439,7 @@ html[data-locked] #bg-fx{display:none}
       <textarea class="viewer-coach" id="viewer-coach" rows="1" maxlength="140" placeholder="이 차트의 타점 코칭 한 줄 — 어디서 진입·청산했어야 했는지" aria-label="차트 타점 코칭"></textarea>
     </div>
     <div class="viewer-foot">
+      <button type="button" class="btn btn-sm admin-only" data-act="viewer-limitu" id="viewer-limitu">🔥 상한가</button>
       <button type="button" class="btn btn-sm admin-only" data-act="viewer-mark" id="viewer-mark">★ Best</button>
       <button type="button" class="btn btn-sm btn-danger admin-only" data-act="viewer-del">🗑 이 날짜에서 삭제</button>
       <span class="swipe-hint">← 좌우로 밀어 넘기기 →</span>
@@ -1550,6 +1607,11 @@ const IMG_TARGET = 900 * 1024;
 const WATCH_MAX = 10;
 const BEST_MAX = 10;
 const WORST_MAX = 5;
+/* 갤러리 세 목록 — best/worst는 개수 제한, limitUp(🔥 상한가)은 제한 없이 그 달 누적 */
+const GAL_KEYS = ['best', 'worst', 'limitUp'];
+const GAL_TITLE = { best: '★ Best 10', worst: '⚠ Worst 5', limitUp: '🔥 상한가' };
+function galMax(mark) { return mark === 'limitUp' ? Infinity : (mark === 'best' ? BEST_MAX : WORST_MAX); }
+function galLabel(mark) { return GAL_TITLE[mark] || '갤러리'; }
 
 const HASH_ADMIN = 'b280279a0ef279d0b9f0bdc4162591dbbc6312abac67120527b20d65c7de5dbf'; // 1119
 const HASH_GUEST = '5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e'; // 2027
@@ -1914,15 +1976,19 @@ function normalizeGallery(g) {
     const v = g[m] || {};
     out[m] = {
       best: (Array.isArray(v.best) ? v.best : []).filter(i => keepImg(i) || !!(i && i.imageId)).map(normalizeGalleryItem).slice(0, BEST_MAX),
-      worst: (Array.isArray(v.worst) ? v.worst : []).filter(i => keepImg(i) || !!(i && i.imageId)).map(normalizeGalleryItem).slice(0, WORST_MAX)
+      worst: (Array.isArray(v.worst) ? v.worst : []).filter(i => keepImg(i) || !!(i && i.imageId)).map(normalizeGalleryItem).slice(0, WORST_MAX),
+      /* 🔥 상한가 — 개수 제한 없이 그 달에 체크한 만큼 모두 남긴다 */
+      limitUp: (Array.isArray(v.limitUp) ? v.limitUp : []).filter(i => keepImg(i) || !!(i && i.imageId)).map(normalizeGalleryItem)
     };
   });
   return out;
 }
 
 function galleryOf(m) {
-  if (!state.gallery[m]) state.gallery[m] = { best: [], worst: [] };
-  return state.gallery[m];
+  if (!state.gallery[m]) state.gallery[m] = { best: [], worst: [], limitUp: [] };
+  const g = state.gallery[m];
+  GAL_KEYS.forEach(function (k) { if (!Array.isArray(g[k])) g[k] = []; });
+  return g;
 }
 
 function entryOf(date) {
@@ -2185,10 +2251,8 @@ function serialGalleryItem(im) {
 function serialGallery(g) {
   const out = {};
   Object.keys(g || {}).forEach(function (m) {
-    out[m] = {
-      best: (g[m].best || []).map(serialGalleryItem),
-      worst: (g[m].worst || []).map(serialGalleryItem)
-    };
+    out[m] = {};
+    GAL_KEYS.forEach(function (k) { out[m][k] = (g[m][k] || []).map(serialGalleryItem); });
   });
   return out;
 }
@@ -2406,7 +2470,7 @@ function eachImage(fn) {
       .forEach(function (p) { (p[1] || []).forEach(function (im) { fn(im, d, p[0]); }); });
   });
   Object.keys(state.gallery).forEach(function (m) {
-    ['best', 'worst'].forEach(function (k) {
+    GAL_KEYS.forEach(function (k) {
       (state.gallery[m][k] || []).forEach(function (im) { fn(im, '', 'gallery'); });
     });
   });
@@ -2551,11 +2615,9 @@ function applyRemoteMonth(data) {
        (예전에는 원격 목록으로 통째로 갈아 끼워 '★ Best'가 방금 사라지는 원인이었다) */
     const tomb = mergeGalleryTomb(state.galTomb[m], data && data.galleryTomb);
     if (Object.keys(tomb).length) state.galTomb[m] = tomb; else delete state.galTomb[m];
-    const cur = state.gallery[m] || { best: [], worst: [] };
-    const merged = {
-      best: mergeGalleryItems(cur.best, rem.best, tomb, BEST_MAX),
-      worst: mergeGalleryItems(cur.worst, rem.worst, tomb, WORST_MAX)
-    };
+    const cur = galleryOf(m);
+    const merged = {};
+    GAL_KEYS.forEach(function (k) { merged[k] = mergeGalleryItems(cur[k], rem[k], tomb, galMax(k)); });
     if (JSON.stringify(cur) !== JSON.stringify(merged)) { state.gallery[m] = merged; changed = true; }
   }
   return changed;
@@ -2564,7 +2626,7 @@ function applyRemoteMonth(data) {
 function monthKeys() {
   const months = {};
   Object.keys(state.entries).forEach(function (d) { if (hasContent(state.entries[d])) months[monthOf(d)] = 1; });
-  Object.keys(state.gallery).forEach(function (m) { if ((state.gallery[m].best || []).length || (state.gallery[m].worst || []).length) months[m] = 1; });
+  Object.keys(state.gallery).forEach(function (m) { if (GAL_KEYS.some(function (k) { return (state.gallery[m][k] || []).length; })) months[m] = 1; });
   Object.keys(state.deleted).forEach(function (d) { months[monthOf(d)] = 1; });
   return Object.keys(months).sort();
 }
@@ -2643,6 +2705,15 @@ async function pullRemote() {
   return changed;
 }
 
+function serialMonthTomb(m) {
+  /* 한 달의 삭제 기억만(월 파일 galleryTomb는 '이미지@날짜' 키 사전이다) */
+  const out = {};
+  const t = state.galTomb[m] || {};
+  const floor = Date.now() - GAL_TOMB_TTL;
+  Object.keys(t).forEach(function (k) { if ((Number(t[k]) || 0) >= floor) out[k] = Number(t[k]); });
+  return out;
+}
+
 function monthPayload(m) {
   const entries = {};
   Object.keys(state.entries).sort().forEach(function (d) {
@@ -2654,9 +2725,9 @@ function monthPayload(m) {
   const deleted = {};
   Object.keys(state.deleted).forEach(function (d) { if (monthOf(d) === m) deleted[d] = new Date(state.deleted[d]).toISOString(); });
   const g = state.gallery[m];
-  const gallery = g ? { best: (g.best || []).map(serialGalleryItem), worst: (g.worst || []).map(serialGalleryItem) } : { best: [], worst: [] };
+  const gallery = g ? serialGallery({ [m]: g })[m] : { best: [], worst: [], limitUp: [] };
   return { app: APP_ID, schema: SCHEMA, month: m, updatedAt: new Date().toISOString(), entries: entries, deleted: deleted,
-    gallery: gallery, galleryTomb: serialGalleryTomb(state.galTomb[m] || {}) };
+    gallery: gallery, galleryTomb: serialMonthTomb(m) };
 }
 
 /* 원격에 이미 있던 같은 달의 기록을 합친다 — 내 기기에 없는 날짜를 지우지 않는다. */
@@ -2699,10 +2770,8 @@ function mergeMonthPayload(m, local, remote) {
   const lg = (local && local.gallery) || { best: [], worst: [] };
   const rg = (remote && remote.gallery) || { best: [], worst: [] };
   const tomb = mergeGalleryTomb(local && local.galleryTomb, remote && remote.galleryTomb);
-  const gallery = {
-    best: mergeGalleryItems(lg.best, rg.best, tomb, BEST_MAX),
-    worst: mergeGalleryItems(lg.worst, rg.worst, tomb, WORST_MAX)
-  };
+  const gallery = {};
+  GAL_KEYS.forEach(function (k) { gallery[k] = mergeGalleryItems(lg[k], rg[k], tomb, galMax(k)); });
   return { app: APP_ID, schema: SCHEMA, month: m, updatedAt: new Date().toISOString(), entries: entries, deleted: deleted,
     gallery: gallery, galleryTomb: tomb };
 }
@@ -2714,7 +2783,9 @@ function canonicalMonth(o) {
   const del = {};
   Object.keys(o.deleted || {}).sort().forEach(function (d) { del[d] = o.deleted[d]; });
   const g = o.gallery || {};
-  return JSON.stringify({ entries: ents, deleted: del, gallery: { best: g.best || [], worst: g.worst || [] } });
+  const gal = {};
+  GAL_KEYS.forEach(function (k) { gal[k] = g[k] || []; });
+  return JSON.stringify({ entries: ents, deleted: del, gallery: gal });
 }
 
 /* 월 기록 JSON에는 이미지 원본(base64)을 넣지 않는다 — 원본은 images/ 경로에 있고,
@@ -2731,7 +2802,7 @@ function stripRemoteSrc(monthDoc) {
     (s.watchImages || []).forEach(clean);
   });
   const g = doc.gallery || {};
-  ['best', 'worst'].forEach(function (k) { (g[k] || []).forEach(clean); });
+  GAL_KEYS.forEach(function (k) { (g[k] || []).forEach(clean); });
   return doc;
 }
 
@@ -2875,7 +2946,7 @@ async function pushMonth(m, attempt) {
   }).sort();
   const hasDel = Object.keys(state.deleted).some(function (d) { return monthOf(d) === m; });
   const g = state.gallery[m];
-  const hasGal = !!(g && ((g.best || []).length || (g.worst || []).length));
+  const hasGal = !!(g && GAL_KEYS.some(function (k) { return (g[k] || []).length; }));
   if (!dates.length && !hasDel && !hasGal) return;
 
   for (let i = 0; i < dates.length; i++) {
@@ -2886,7 +2957,8 @@ async function pushMonth(m, attempt) {
     }
   }
   if (g) {
-    const all = (g.best || []).concat(g.worst || []);
+    const all = [];
+    GAL_KEYS.forEach(function (k) { (g[k] || []).forEach(function (x) { all.push(x); }); });
     for (let i = 0; i < all.length; i++) await uploadImage(all[i], all[i].date || ('gallery/' + m));
   }
 
@@ -2988,7 +3060,7 @@ function renderSignature() {
   });
   Object.keys(state.gallery).sort().forEach(function (m) {
     const g = state.gallery[m] || {};
-    parts.push(m + ':' + im(g.best) + '/' + im(g.worst));
+    parts.push(m + ':' + im(g.best) + '/' + im(g.worst) + '/' + im(g.limitUp));
   });
   parts.push(JSON.stringify(state.settings.rules) + '|' + (state.settings.avatar ? 1 : 0));
   return parts.join('\n');
@@ -3275,7 +3347,8 @@ const TORI_DOG_LINES = [
   '형, 저 간식 눌림목 왔어요',
   '발바닥 한 번 보여드릴까요? 🐾',
   '형이 웃으면 저도 꼬리 흔들려요',
-  '오늘은 산책 코스 좀 바꿔 볼까요?'
+  '오늘은 산책 코스 좀 바꿔 볼까요?',
+  '내가 옆에서 다 기록해 두고 있어 🐶'
 ];
 /* 게스트(친구)가 2027로 들어왔을 때 피식 웃을 수 있는 맞이 대사 */
 const TORI_GUEST_LINES = [
@@ -3291,7 +3364,14 @@ const TORI_GUEST_LINES = [
   '와 주셔서 고마워요! 발도장 한 번 찍어 주세요 🐾',
   '이 화면 예쁘죠? 우리 형이 새벽에 만든 거예요',
   '친구분, 우리 형 비결은 손절이 짧다는 거예요',
-  '형 친구분이면 저도 반가워요, 어서 앉으세요'
+  '형 친구분이면 저도 반가워요, 어서 앉으세요',
+  '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾'
+];
+/* 잠금 화면 인사 — 기본 인사 다음에 두 문구가 이어서 나온다 */
+const LOCK_GREETINGS = [
+  'Hi~ 어서와 난 토리야~❤️',
+  '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾',
+  '내가 옆에서 다 기록해 두고 있어 🐶'
 ];
 let toriDeck = [];
 let toriDeckWeather = '';
@@ -3396,6 +3476,31 @@ function startToriBubble() {
   }
 }
 
+/* 잠금 화면 인사 — 8초 주기마다 '첫 인사 → 두 문구' 순서로 돌린다 */
+let lockGreetIdx = 0;
+let lockGreetTimer = 0;
+function lockGreetNext() {
+  const el = document.querySelector('.tori-bubble.is-lock');
+  if (!el) return '';
+  lockGreetIdx = (lockGreetIdx + 1) % LOCK_GREETINGS.length;
+  const txt = el.querySelector('.tb-txt');
+  if (txt) txt.textContent = LOCK_GREETINGS[lockGreetIdx]; else el.textContent = LOCK_GREETINGS[lockGreetIdx];
+  return LOCK_GREETINGS[lockGreetIdx];
+}
+function startLockGreeting() {
+  const el = document.querySelector('.tori-bubble.is-lock');
+  if (!el || el.dataset.greetOn) return;
+  el.dataset.greetOn = '1';
+  lockGreetIdx = 0;
+  const txt = el.querySelector('.tb-txt');
+  if (txt) txt.textContent = LOCK_GREETINGS[0]; else el.textContent = LOCK_GREETINGS[0];
+  el.addEventListener('animationiteration', lockGreetNext);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    clearInterval(lockGreetTimer);
+    lockGreetTimer = setInterval(lockGreetNext, 8000);
+  }
+}
+
 /* ============================================================
    7. 렌더 — 날짜 바 / KPI / 시장뷰
    ============================================================ */
@@ -3437,6 +3542,8 @@ function renderDateBar() {
   const g = galleryOf(state.ui.month);
   $('#cnt-best').textContent = (g.best || []).length;
   $('#cnt-worst').textContent = (g.worst || []).length;
+  const lu = $('#cnt-limitu');
+  if (lu) lu.textContent = (g.limitUp || []).length;
 }
 
 function renderKPIs() {
@@ -3449,16 +3556,18 @@ function renderKPIs() {
   const rateTxt = g.rate == null ? '—' : g.rate.toFixed(1);
   const totalPct = g.total ? Math.max(2, (g.good / g.total) * 100) : 0;
   const totalPctB = g.total ? (100 - totalPct) : 0;
+  const lu = (gal.limitUp || []).length;
+  const luShare = g.total ? clamp(lu / g.total * 100, lu ? 4 : 0, 100) : (lu ? 100 : 0);
 
   const html = [
-    '<article class="kpi kpi-btn" data-act="open-monthlog" title="' + monthNum + '월 매매일지 전체 모아보기">',
+    '<article class="kpi kpi-btn kpi-month" data-act="open-monthlog" title="' + monthNum + '월 매매일지 전체 모아보기">',
     '  <div class="kpi-top"><span class="kpi-label">' + monthNum + '월 매매일지<span class="kpi-more">전체 보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : '기록') + '</span></div>',
     '  <div class="kpi-value num">' + g.total + '<span class="unit">장</span></div>',
     '  <div class="kpi-foot"><span>Good-T <b class="gain">' + g.good + '</b></span><span class="sep">|</span><span>Bad-T <b class="loss">' + g.bad + '</b></span></div>',
     '  <div class="kpi-bar split"><span style="width:' + totalPct.toFixed(1) + '%"></span><span class="b" style="width:' + totalPctB.toFixed(1) + '%"></span></div>',
     '</article>',
 
-    '<article class="kpi">',
+    '<article class="kpi kpi-rate">',
     '  <div class="kpi-top"><span class="kpi-label">승률</span><span class="kpi-tag">' + (g.total ? 'Good-T ÷ (Good-T + Bad-T)' : '기록 없음') + '</span></div>',
     '  <div class="kpi-value num ' + (g.total ? (g.rate >= 50 ? 'gain' : 'loss') : 'flat') + '">' + rateTxt + '<span class="unit">%</span></div>',
     '  <div class="kpi-foot"><span>총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
@@ -3466,14 +3575,22 @@ function renderKPIs() {
     (g.rate == null ? '' : '<span class="kpi-donut' + (g.rate < 50 ? ' low' : '') + '" style="--v:' + clamp(g.rate, 0, 100).toFixed(1) + '" aria-hidden="true"></span>'),
     '</article>',
 
-    '<article class="kpi kpi-btn" data-act="open-best" title="이 달의 Best 10 보기">',
+    /* 🔥 상한가 — 승률 바로 옆, 그 달 누적 건수(제한 없음) */
+    '<article class="kpi kpi-btn kpi-limit" data-act="open-limitup" title="' + monthNum + '월 🔥 상한가 모아보기">',
+    '  <div class="kpi-top"><span class="kpi-label">🔥 상한가<span class="kpi-more">모아보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : monthNum + '월') + '</span></div>',
+    '  <div class="kpi-value num fire">' + lu + '<span class="unit">건</span></div>',
+    '  <div class="kpi-foot"><span>이 달 누적 <b>' + lu + '</b>건</span><span class="sep">|</span><span>' + (lu ? '차트의 ' + luShare.toFixed(0) + '%' : '아직 없음') + '</span></div>',
+    '  <div class="kpi-bar fire"><span style="width:' + luShare.toFixed(1) + '%"></span></div>',
+    '</article>',
+
+    '<article class="kpi kpi-btn kpi-gal" data-act="open-best" title="이 달의 Best 10 보기">',
     '  <div class="kpi-top"><span class="kpi-label">Best 10 · Worst 5</span><span class="kpi-tag">' + monthNum + '월</span></div>',
     '  <div class="kpi-value num small"><span class="gain">' + (gal.best || []).length + '</span><span class="unit">/10</span><span class="slash">·</span><span class="loss">' + (gal.worst || []).length + '</span><span class="unit">/5</span></div>',
     '  <div class="kpi-foot"><span>★ Best <b>' + (gal.best || []).length + '</b>장</span><span class="sep">|</span><span>⚠ Worst <b>' + (gal.worst || []).length + '</b>장</span></div>',
     '  <div class="kpi-bar split"><span style="width:' + clamp((gal.best || []).length / BEST_MAX * 100, 0, 100).toFixed(1) + '%"></span><span class="b" style="width:' + clamp((gal.worst || []).length / WORST_MAX * 100, 0, 100).toFixed(1) + '%"></span></div>',
     '</article>',
 
-    '<article class="kpi">',
+    '<article class="kpi kpi-days">',
     '  <div class="kpi-top"><span class="kpi-label">기록 일수</span><span class="kpi-tag">' + monthNum + '월</span></div>',
     '  <div class="kpi-value num">' + st.days + '<span class="unit">일</span></div>',
     '  <div class="kpi-foot"><span>🌅 시나리오 <b>' + st.scDays + '</b></span><span class="sep">|</span><span>🌆 일지 <b>' + st.jDays + '</b></span></div>',
@@ -3546,9 +3663,9 @@ function idxCardHTML(key, label, ph) {
   const m = e.scenario[key] || blankIndex();
   let pctCls = 'flat', pctTxt = '—';
   if (m.pct != null && isFinite(m.pct)) { pctCls = tone(m.pct); pctTxt = fmtPct(m.pct); }
-  return '<div class="mcard" data-key="' + key + '">' +
+  return '<div class="mcard" data-key="' + key + '" data-tone="' + pctCls + '">' +
     '<div class="mc-top"><span class="mc-name">' + label + '</span><span class="mc-pct ' + pctCls + '">' + pctTxt + '</span></div>' +
-    '<input class="mc-input num" data-model="scenario.' + key + '.value" value="' + esc(m.value) + '" placeholder="' + esc(ph) + '" inputmode="decimal" aria-label="' + label + ' 지수">' +
+    '<input class="mc-input num' + (pctCls === 'flat' ? '' : ' ' + pctCls) + '" data-model="scenario.' + key + '.value" value="' + esc(m.value) + '" placeholder="' + esc(ph) + '" inputmode="decimal" aria-label="' + label + ' 지수">' +
     '<div class="mc-foot">' + (m.asOf ? esc(m.asOf) : '직접 입력하거나 불러오기를 눌러 주세요') + '</div>' +
     '</div>';
 }
@@ -3706,6 +3823,7 @@ function findMark(mark, month, date, imageId) {
   const g = galleryOf(month);
   return (g[mark] || []).find(function (x) { return x.imageId === imageId && x.date === date; }) || null;
 }
+function findLimitUp(month, date, imageId) { return findMark('limitUp', month, date, imageId); }
 function thumbsHTML(kind, images, mark) {
   if (!images || !images.length) return '';
   const date = state.ui.date;
@@ -3715,6 +3833,10 @@ function thumbsHTML(kind, images, mark) {
     const on = mark ? !!findMark(mark, monthOf(date), date, im.id) : false;
     const markBtn = mark ? ('<button type="button" class="t-mark' + (on ? ' on' : '') + (mark === 'worst' ? ' worst' : '') + '" data-act="toggle-mark" data-mark="' + mark + '" data-kind="' + kind + '" data-id="' + im.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' +
       (mark === 'best' ? '이 달 Best 10에 등록/해제' : '이 달 Worst 5에 등록/해제') + '">' + (mark === 'best' ? '★ Best' : '⚠ Worst') + '</button>') : '';
+    /* 🔥 상한가 — 차트 카드마다 원클릭 체크(개수 제한 없음). 관심종목 캡처에는 달지 않는다 */
+    const luOn = kind !== 'watch' && !!findLimitUp(monthOf(date), date, im.id);
+    const luBtn = kind === 'watch' ? '' : ('<button type="button" class="t-mark lu' + (luOn ? ' on' : '') + (markBtn ? '' : ' solo') + '" data-act="toggle-mark" data-mark="limitUp" data-kind="' + kind + '" data-id="' + im.id + '" aria-pressed="' + (luOn ? 'true' : 'false') + '" title="이 달 🔥 상한가로 체크/해제">🔥 상한가</button>');
+    const luFlag = luOn ? '<span class="t-lu-flag" aria-hidden="true">🔥 상한가</span>' : '';
     const moveBtn = kind === 'legacy' ? ('<div class="t-move admin-only">' +
       '<button type="button" class="lg-btn good" data-act="move-img" data-to="good" data-id="' + im.id + '">Good-T</button>' +
       '<button type="button" class="lg-btn bad" data-act="move-img" data-to="bad" data-id="' + im.id + '">Bad-T</button>' +
@@ -3723,8 +3845,9 @@ function thumbsHTML(kind, images, mark) {
       '<div class="t-frame">' +
         '<img src="' + esc(imgSrc(im)) + '" data-img="' + esc(im.id) + '"' + remote + ' alt="' + esc(im.name || '차트 이미지') + '" loading="lazy">' +
         '<button type="button" class="t-open" data-act="open-img" data-kind="' + kind + '" data-id="' + im.id + '" aria-label="' + esc(im.name || '차트 이미지') + ' 크게 보기"></button>' +
-        markBtn + moveBtn +
+        markBtn + luBtn + moveBtn +
         '<button type="button" class="t-del admin-only" data-act="del-img" data-kind="' + kind + '" data-id="' + im.id + '" aria-label="이미지 삭제">✕</button>' +
+        luFlag +
         '<span class="t-name">' + esc(im.name || '차트 이미지') + '</span>' +
       '</div>' +
       '<div class="t-foot">' + tagChipsHTML(im, kind, guest) +
@@ -3769,9 +3892,9 @@ function toggleTag(kind, id, tag, dateArg) {
   const at = im.tags.indexOf(tag);
   if (at >= 0) im.tags.splice(at, 1); else im.tags.push(tag);
   if (!im.tags.length) delete im.tags;
-  /* 갤러리(Best/Worst)에 올린 같은 이미지에도 태그를 맞춰 준다 */
+  /* 갤러리(Best/Worst/상한가)에 올린 같은 이미지에도 태그를 맞춰 준다 */
   const g = state.gallery[monthOf(date)];
-  if (g) ['best', 'worst'].forEach(function (k) {
+  if (g) GAL_KEYS.forEach(function (k) {
     (g[k] || []).forEach(function (x) { if (x.imageId === id && x.date === date) x.tags = (im.tags || []).slice(); });
   });
   const e = entryOf(date);
@@ -4229,7 +4352,7 @@ function deleteImage(kind, id, dateArg) {
   if (gone) idbImgDel(imgKey(gone));
   const m = monthOf(date);
   if (state.gallery[m]) {
-    ['best', 'worst'].forEach(function (k) {
+    GAL_KEYS.forEach(function (k) {
       (state.gallery[m][k] || []).forEach(function (x) {
         if (x.imageId === id && x.date === date) galTombMark(m, x);
       });
@@ -4263,43 +4386,89 @@ function moveImage(id, to) {
   toast(to === 'good' ? 'Good-T(익절)로 옮겼어요 · 승률에 반영됩니다' : 'Bad-T(손절)로 옮겼어요 · 승률에 반영됩니다');
 }
 
+function galSortLimitUp(arr) {
+  /* 상한가는 최근 날짜가 위로 오게 정리해 둔다 */
+  arr.sort(function (a, b) {
+    return String(b.date || '').localeCompare(String(a.date || '')) || ((Number(b.addedAt) || 0) - (Number(a.addedAt) || 0));
+  });
+}
+/* 갤러리 한 칸 토글(공통) — 이미지 항목(im)이 없어도 이름·경로만으로 기록된다 */
+function galToggle(mark, date, imageId, im) {
+  const m = monthOf(date);
+  const g = galleryOf(m);
+  const arr = g[mark] || (g[mark] = []);
+  const max = galMax(mark);
+  const at = arr.findIndex(function (x) { return x.imageId === imageId && x.date === date; });
+  if (at >= 0) {
+    const gone = arr.splice(at, 1)[0];
+    galTombMark(m, gone);
+    return { on: false, n: arr.length, m: m };
+  }
+  if (arr.length >= max) return { full: true, max: max, n: arr.length, m: m };
+  const item = { id: uid(), date: date, imageId: imageId,
+    name: (im && im.name) || '차트 이미지', w: (im && im.w) || 0, h: (im && im.h) || 0, ts: (im && im.ts) || Date.now(),
+    remote: (im && im.remote) || '', addedAt: Date.now(),
+    tags: ((im && im.tags) || []).slice(), coach: (im && im.coach) || '' };
+  galTombClear(m, item);
+  arr.push(item);
+  if (mark === 'limitUp') galSortLimitUp(arr);
+  return { on: true, n: arr.length, m: m, item: item };
+}
+function markToast(mark, r) {
+  if (r.full) {
+    toast(galLabel(mark) + '은 최대 ' + r.max + '장까지예요 · 먼저 하나를 해제해 주세요');
+    return;
+  }
+  if (mark === 'limitUp') toast(r.on ? ('🔥 상한가 체크! 이 달 ' + r.n + '건') : ('🔥 상한가에서 뺐어요 · 이 달 ' + r.n + '건'));
+  else if (mark === 'best') toast(r.on ? ('이 달 Best 10에 등록했어요 (' + r.n + '/' + BEST_MAX + ')') : 'Best 10에서 뺐어요');
+  else toast(r.on ? ('이 달 Worst 5에 등록했어요 (' + r.n + '/' + WORST_MAX + ')') : 'Worst 5에서 뺐어요');
+}
+function afterMarkChange() {
+  renderDateBar();
+  renderKPIs();
+  renderPatternStats();
+  if (state.ui.gal) renderGallery();
+  if (!$('#monthlog').hidden) renderMonthLog();
+  save();
+}
+
 function toggleMark(kind, id, mark, dateArg) {
   if (state.mode === 'guest') return;
   const date = dateArg || state.ui.date;
   const e = entryOf(date);
   const im = imageListOf(kind, e).find(function (x) { return x.id === id; });
   if (!im) return;
-  const m = monthOf(date);
-  const g = galleryOf(m);
-  const arr = g[mark];
-  const max = mark === 'best' ? BEST_MAX : WORST_MAX;
-  const at = arr.findIndex(function (x) { return x.imageId === id && x.date === date; });
-  if (at >= 0) {
-    const gone = arr.splice(at, 1)[0];
-    galTombMark(m, gone);
-    toast(mark === 'best' ? 'Best 10에서 뺐어요' : 'Worst 5에서 뺐어요');
-  } else {
-    if (arr.length >= max) {
-      toast((mark === 'best' ? 'Best 10' : 'Worst 5') + '은 최대 ' + max + '장까지예요 · 먼저 하나를 해제해 주세요');
-      return;
-    }
-    const item = { id: uid(), date: date, imageId: id, name: im.name, w: im.w, h: im.h, ts: im.ts,
-      remote: im.remote || '', addedAt: Date.now(), tags: (im.tags || []).slice(), coach: im.coach || '' };
-    galTombClear(m, item);
-    arr.push(item);
-    toast(mark === 'best' ? '이 달 Best 10에 등록했어요 (' + arr.length + '/' + max + ')' : '이 달 Worst 5에 등록했어요 (' + arr.length + '/' + max + ')');
-    if (mark === 'best') {
-      const btn = document.querySelector('[data-act="toggle-mark"][data-mark="best"][data-id="' + id + '"]');
-      Spark.burst(btn || $('#cnt-best'), 'gold');
-    }
+  const r = galToggle(mark, date, id, im);
+  markToast(mark, r);
+  if (r.on && !r.full) {
+    const sel = '[data-act="toggle-mark"][data-mark="' + mark + '"][data-id="' + id + '"]';
+    if (mark === 'limitUp') Spark.burst(document.querySelector(sel) || $('#cnt-limitu') || $('#kpis'), 'fire');
+    else if (mark === 'best') Spark.burst(document.querySelector(sel) || $('#cnt-best'), 'gold');
   }
   e.updatedAt = Date.now();
   renderPanel();
-  renderDateBar();
-  renderKPIs();
-  renderPatternStats();
-  if (state.ui.gal) renderGallery();
-  save();
+  afterMarkChange();
+  if (state.ui.viewer) renderViewer();
+}
+
+/* 라이트박스에서 본 차트(일지 이미지 또는 갤러리 항목)의 🔥 상한가 토글 */
+function viewerToggleLimitUp() {
+  const v = state.ui.viewer;
+  if (!v || state.mode === 'guest') return;
+  const list = viewerList(v);
+  const it = list[viewerFindIndex(list, v)];
+  if (!it || !it.img) return;
+  const date = it.gal ? (it.img.date || '') : it.date;
+  const imageId = it.gal ? (it.img.imageId || '') : it.img.id;
+  if (!date || !imageId) return;
+  const target = it.gal ? (galLinkedImage(it.img) || it.img) : it.img;
+  const r = galToggle('limitUp', date, imageId, target);
+  markToast('limitUp', r);
+  if (r.on && !r.full) Spark.burst($('#viewer-limitu') || $('#cnt-limitu'), 'fire');
+  if (!it.gal) { const en = entryOf(it.date); en.updatedAt = Date.now(); }
+  renderPanel();
+  afterMarkChange();
+  renderViewer();
 }
 
 function galLinkedImage(item) {
@@ -4405,12 +4574,12 @@ function renderViewer() {
   iv.alt = it.img.name || '차트 이미지';
   const remote = it.gal ? galRemote(it.img) : (it.img.remote || '');
   if (remote && state.mode !== 'guest') iv.setAttribute('data-remote', remote); else iv.removeAttribute('data-remote');
-  const KIND_LABEL = { good: 'Good-T', bad: 'Bad-T', watch: '관심종목', legacy: '이전 기록', gal: v.mark === 'best' ? 'Best 10' : 'Worst 5' };
+  const KIND_LABEL = { good: 'Good-T', bad: 'Bad-T', watch: '관심종목', legacy: '이전 기록', gal: galLabel(v.mark) };
   const ds = it.gal ? (it.img.date || '') : it.date;
   $('#viewer-title').innerHTML = '<b>' + esc(it.img.name || '차트 이미지') + '</b>' +
     '<span class="vcount">' + (idx + 1) + ' / ' + list.length + '</span>' +
     (ds ? '<span class="vdate">' + vdateLabel(ds) + '</span>' : '') +
-    '<span class="vkind ' + it.kind + (it.gal ? ' gal' : '') + '">' + (KIND_LABEL[it.kind] || '차트') + '</span>';
+    '<span class="vkind ' + (it.kind === 'gal' && v.mark === 'limitUp' ? 'limitUp' : it.kind) + (it.gal ? ' gal' : '') + '">' + (KIND_LABEL[it.kind] || '차트') + '</span>';
   $('#viewer-strip').innerHTML = list.map(function (x, i) {
     const r = x.gal ? galRemote(x.img) : (x.img.remote || '');
     const rm = (r && state.mode !== 'guest') ? ' data-remote="' + esc(r) + '"' : '';
@@ -4423,12 +4592,25 @@ function renderViewer() {
   const markBtn = $('#viewer-mark');
   const mark = it.gal ? v.mark : markOf(it.kind);
   if (markBtn) {
-    if (!mark) { markBtn.style.display = 'none'; }
+    if (!mark || mark === 'limitUp') { markBtn.style.display = 'none'; }
     else {
       markBtn.style.display = '';
       const on = it.gal ? true : !!findMark(mark, monthOf(ds), ds, it.img.id);
-      markBtn.textContent = (mark === 'best' ? '★ Best' : '⚠ Worst') + (on ? ' 해제' : ' 등록');
+      markBtn.textContent = galLabel(mark) + (on ? ' 해제' : ' 등록');
       markBtn.className = 'btn btn-sm admin-only' + (on ? ' btn-primary' : '');
+    }
+  }
+  /* 🔥 상한가 — 어떤 차트를 보고 있든 바로 체크/해제(갤러리 항목은 연결된 이미지 id로) */
+  const luBtn = $('#viewer-limitu');
+  if (luBtn) {
+    const luId = it.gal ? (it.img.imageId || '') : it.img.id;
+    const luOn = !!(ds && luId && findLimitUp(monthOf(ds), ds, luId));
+    if (!luId) luBtn.style.display = 'none';
+    else {
+      luBtn.style.display = '';
+      luBtn.textContent = '🔥 상한가' + (luOn ? ' 해제' : ' 등록');
+      luBtn.className = 'btn btn-sm admin-only' + (luOn ? ' btn-fire' : '');
+      luBtn.setAttribute('aria-pressed', luOn ? 'true' : 'false');
     }
   }
   /* 태그 · 1줄 코칭 — 일지 이미지에 붙이고, Best/Worst에서는 연결된 그 이미지를 고친다 */
@@ -4500,7 +4682,7 @@ function viewerToggleMark() {
     const gone = (g[v.mark] || []).find(function (x) { return x.id === it.img.id; });
     if (gone) galTombMark(month, gone);
     g[v.mark] = (g[v.mark] || []).filter(function (x) { return x.id !== it.img.id; });
-    toast((v.mark === 'best' ? 'Best 10' : 'Worst 5') + '에서 뺐어요');
+    toast(galLabel(v.mark) + '에서 뺐어요');
     renderDateBar();
     renderKPIs();
     renderPanel();
@@ -4527,7 +4709,7 @@ function setImageCoach(kind, id, text) {
   const t = String(text || '').slice(0, 140);
   if (t) im.coach = t; else delete im.coach;
   const g = state.gallery[monthOf(date)];
-  if (g) ['best', 'worst'].forEach(function (k) {
+  if (g) GAL_KEYS.forEach(function (k) {
     (g[k] || []).forEach(function (x) { if (x.imageId === id && x.date === date) x.coach = t; });
   });
   claimEntry(entryOf(date));
@@ -4560,7 +4742,7 @@ function viewerCoachSet(text) {
   const t = String(text || '').slice(0, 140);
   if (t) target.coach = t; else delete target.coach;
   const g = state.gallery[monthOf(it.gal ? (it.img.date || state.ui.date) : it.date)];
-  if (g) ['best', 'worst'].forEach(function (k) {
+  if (g) GAL_KEYS.forEach(function (k) {
     (g[k] || []).forEach(function (x) { if (x.imageId === target.id) x.coach = target.coach || ''; });
   });
   if (!it.gal) claimEntry(entryOf(it.date));
@@ -4641,29 +4823,44 @@ function closeGallery() {
 function renderGallery() {
   const mark = state.ui.gal;
   if (!mark) return;
+  const isLU = mark === 'limitUp';
   $('#gallery').setAttribute('data-mark', mark);
   const month = state.ui.month;
   const g = galleryOf(month);
   const list = g[mark] || [];
-  const max = mark === 'best' ? BEST_MAX : WORST_MAX;
-  $('#gallery-title').textContent = mark === 'best' ? '★ Best 10' : '⚠ Worst 5';
-  $('#gallery-sub').textContent = monthLabel(month) + ' · ' + list.length + ' / ' + max + '장';
+  const max = galMax(mark);
+  $('#gallery-title').textContent = galLabel(mark);
+  $('#gallery-sub').textContent = monthLabel(month) + ' · ' + list.length + (isLU ? '건' : ' / ' + max + '장');
   $('#gallery-grid').innerHTML = list.length ? list.map(function (x) {
     const r = galRemote(x);
     const rm = (r && state.mode !== 'guest') ? ' data-remote="' + esc(r) + '"' : '';
     return '<div class="g-thumb">' +
       '<img src="' + esc(galSrc(x)) + '"' + rm + ' alt="' + esc(x.name || '차트') + '" data-act="gallery-open" data-id="' + x.id + '">' +
+      (isLU ? '<span class="g-lu" aria-hidden="true">🔥 상한가</span>' : '') +
       '<button type="button" class="g-del admin-only" data-act="gallery-del" data-id="' + x.id + '" aria-label="갤러리에서 빼기">✕</button>' +
       '<div class="g-meta">' + (x.date ? '<span class="d">' + dateDot(x.date).slice(5) + '</span><span class="n">' + esc(x.name || '') + '</span>' : '<span class="n">' + esc(x.name || '직접 첨부') + '</span>') +
         (galCoach(x) ? '<span class="g-coach">' + esc(galCoach(x)) + '</span>' : '') + '</div>' +
       '</div>';
-  }).join('') : ('<div class="g-empty">' + (mark === 'best'
-    ? '이 달 Best 10이 비어 있습니다<br>매매일지의 <b>Good-T</b> 썸네일에서 <b>★ Best</b>를 누르거나, 아래 <b>+ 이미지 첨부</b>로 바로 올려 두세요'
-    : '이 달 Worst 5가 비어 있습니다<br>매매일지의 <b>Bad-T</b> 썸네일에서 <b>⚠ Worst</b>를 누르거나, 아래 <b>+ 이미지 첨부</b>로 바로 올려 두세요') + '</div>');
+  }).join('') : ('<div class="g-empty">' + (isLU
+    ? '이 달 🔥 상한가가 아직 없습니다<br>매매일지 차트 카드의 <b>🔥 상한가</b> 버튼(또는 라이트박스 아래 버튼)을 누르면 여기에 날짜순으로 모입니다'
+    : mark === 'best'
+      ? '이 달 Best 10이 비어 있습니다<br>매매일지의 <b>Good-T</b> 썸네일에서 <b>★ Best</b>를 누르거나, 아래 <b>+ 이미지 첨부</b>로 바로 올려 두세요'
+      : '이 달 Worst 5가 비어 있습니다<br>매매일지의 <b>Bad-T</b> 썸네일에서 <b>⚠ Worst</b>를 누르거나, 아래 <b>+ 이미지 첨부</b>로 바로 올려 두세요') + '</div>');
   const slots = $('#gallery-slots');
-  if (slots) slots.innerHTML = Array.from({ length: max }, function (_, i) { return '<i class="' + (i < list.length ? 'on' : '') + '"></i>'; }).join('');
-  $('#gallery-note').textContent = list.length >= max ? (mark === 'best' ? 'Best 10이 가득 찼어요 · 하나를 빼야 더 넣을 수 있습니다' : 'Worst 5가 가득 찼어요 · 하나를 빼야 더 넣을 수 있습니다') : '썸네일을 눌러 크게 볼 수 있어요 · 월 단위로 모입니다';
-  $('#gallery-note').className = 'gallery-note' + (list.length >= max ? ' warn' : '');
+  if (slots) {
+    slots.hidden = isLU;
+    slots.innerHTML = isLU ? '' : Array.from({ length: max }, function (_, i) { return '<i class="' + (i < list.length ? 'on' : '') + '"></i>'; }).join('');
+  }
+  const addBtn = $('#gallery [data-act="gallery-add"]');
+  if (addBtn) addBtn.style.display = isLU ? 'none' : '';
+  const note = $('#gallery-note');
+  if (isLU) {
+    note.textContent = list.length ? '날짜순(최근 먼저) · 썸네일을 눌러 크게 넘겨 볼 수 있어요' : '차트 카드의 🔥 상한가로 체크한 기록이 여기에 모입니다';
+    note.className = 'gallery-note';
+  } else {
+    note.textContent = list.length >= max ? (mark === 'best' ? 'Best 10이 가득 찼어요 · 하나를 빼야 더 넣을 수 있습니다' : 'Worst 5가 가득 찼어요 · 하나를 빼야 더 넣을 수 있습니다') : '썸네일을 눌러 크게 볼 수 있어요 · 월 단위로 모입니다';
+    note.className = 'gallery-note' + (list.length >= max ? ' warn' : '');
+  }
   hydrateImages($('#gallery'));
 }
 function galleryRemove(id) {
@@ -4822,7 +5019,7 @@ function goHome() {
   state.ui.studyQuery = '';
   const si = $('#study-search-input');
   if (si) si.value = '';
-  setDate(todayKst(), true);                       // 오늘 날짜로 (모바일 패널 스크롤은 건너뛰다)
+  setDate(todayKst(), true);                       // 오늘 날짜로 (맨 위 이동은 아래에서 한 번만)
   setTab(defaultTab(new Date().getHours()));       // 시간대 첫 탭
   document.body.style.overflow = '';
   window.scrollTo({ top: 0, behavior: 'auto' });   // 맨 위
@@ -4841,9 +5038,9 @@ function setDate(ds, noScroll) {
   renderCalendar();
   if (state.ui.studyQuery) renderStudyList();
   maybeAutoMarket();
-  if (!noScroll && window.innerWidth <= 1040) {
-    const p = $('#panel');
-    if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* 날짜를 바꿈(캘린더·‹ ›·오늘) → 그 날짜의 맨 위 화면으로 — 모바일에서도 다시 올릴 필요 없게 */
+  if (!noScroll) {
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
   updateHomeFab();
 }
@@ -4914,6 +5111,7 @@ function handleClick(el, ev) {
 
     case 'open-best': openGallery('best'); break;
     case 'open-worst': openGallery('worst'); break;
+    case 'open-limitup': openGallery('limitUp'); break;
     case 'open-monthlog': openMonthLog(); break;
     case 'monthlog-close': closeMonthLog(); break;
     case 'ml-open': openViewer(el.dataset.kind, el.dataset.id, { date: el.dataset.date, scope: 'month', month: monthOf(el.dataset.date) }); break;
@@ -4984,6 +5182,7 @@ function handleClick(el, ev) {
     case 'viewer-next': viewerStep(1); break;
     case 'viewer-jump': if (state.ui.viewer) { state.ui.viewer.key = el.dataset.key || ''; state.ui.viewer.id = el.dataset.id || ''; renderViewer(); } break;
     case 'viewer-mark': viewerToggleMark(); break;
+    case 'viewer-limitu': viewerToggleLimitUp(); break;
     case 'tag-viewer': viewerToggleTag(el.dataset.tag); break;
     case 'viewer-del': {
       const v = state.ui.viewer;
@@ -5390,7 +5589,7 @@ function importJSON(file) {
    16. 게스트 발행 — 공개 저장소 guest/
    ============================================================ */
 function publishSummary() {
-  let days = 0, imgs = 0, best = 0, worst = 0;
+  let days = 0, imgs = 0, best = 0, worst = 0, lu = 0;
   Object.keys(pruneEntries()).forEach(function (d) {
     const e = state.entries[d];
     if (!e) return;
@@ -5400,8 +5599,9 @@ function publishSummary() {
   Object.keys(state.gallery).forEach(function (m) {
     best += (state.gallery[m].best || []).length;
     worst += (state.gallery[m].worst || []).length;
+    lu += (state.gallery[m].limitUp || []).length;
   });
-  return { days: days, imgs: imgs, best: best, worst: worst };
+  return { days: days, imgs: imgs, best: best, worst: worst, limitUp: lu };
 }
 function refreshPubUi() {
   const st = $('#pub-state');
@@ -5421,7 +5621,7 @@ function openPublish() {
   const s = publishSummary();
   $('#pub-summary').innerHTML =
     '<li>기록 ' + s.days + '일</li><li>이미지 ' + s.imgs + '장</li>' +
-    '<li>★ Best ' + s.best + '</li><li>⚠ Worst ' + s.worst + '</li>' +
+    '<li>★ Best ' + s.best + '</li><li>⚠ Worst ' + s.worst + '</li><li>🔥 상한가 ' + s.limitUp + '</li>' +
     '<li>' + esc(PUB_REPO.owner + '/' + PUB_REPO.repo) + ' · guest/</li>';
   $('#pub-log').innerHTML = '';
   $('#btn-publish-go').disabled = false;
@@ -5454,8 +5654,8 @@ function buildGuestPayload() {
   const gallery = {};
   Object.keys(state.gallery).forEach(function (m) {
     const g = state.gallery[m];
-    const out = { best: [], worst: [] };
-    ['best', 'worst'].forEach(function (k) {
+    const out = { best: [], worst: [], limitUp: [] };
+    GAL_KEYS.forEach(function (k) {
       (g[k] || []).forEach(function (x) {
         const linked = galLinkedImage(x);
         const remote = linked ? linked.remote : x.remote;
@@ -5468,7 +5668,7 @@ function buildGuestPayload() {
         out[k].push(o);
       });
     });
-    if (out.best.length || out.worst.length) gallery[m] = out;
+    if (out.best.length || out.worst.length || out.limitUp.length) gallery[m] = out;
   });
   return {
     doc: {
@@ -5544,7 +5744,8 @@ async function publishGuest() {
       }
       const g = state.gallery[m];
       if (g) {
-        const items = (g.best || []).concat(g.worst || []);
+        const items = [];
+        GAL_KEYS.forEach(function (k) { (g[k] || []).forEach(function (x) { items.push(x); }); });
         for (let i = 0; i < items.length; i++) {
           if (!galLinkedImage(items[i])) await uploadImage(items[i], 'gallery/' + m);
         }
@@ -5555,7 +5756,8 @@ async function publishGuest() {
     const paths = built.paths;
     log('   기록 ' + Object.keys(built.doc.entries).length + '일 · 이미지 ' + paths.length + '장 · Best ' +
       Object.keys(built.doc.gallery).reduce(function (a, m) { return a + built.doc.gallery[m].best.length; }, 0) +
-      ' · Worst ' + Object.keys(built.doc.gallery).reduce(function (a, m) { return a + built.doc.gallery[m].worst.length; }, 0));
+      ' · Worst ' + Object.keys(built.doc.gallery).reduce(function (a, m) { return a + built.doc.gallery[m].worst.length; }, 0) +
+      ' · 🔥 상한가 ' + Object.keys(built.doc.gallery).reduce(function (a, m) { return a + (built.doc.gallery[m].limitUp || []).length; }, 0));
 
     const pubCfg = { owner: PUB_REPO.owner, repo: PUB_REPO.repo, branch: PUB_REPO.branches[0], token: gh.token };
     const existing = await ghTreeSet(pubCfg, PUB_REPO.branches[PUB_REPO.branches.length - 1]);
@@ -6035,16 +6237,19 @@ const Spark = (function () {
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     const gold = tone !== 'red';
+    const fire = tone === 'fire';
     const n = 16;
     for (let i = 0; i < n; i++) {
       const dot = document.createElement('i');
       dot.className = 'spark-dot';
       dot.style.left = cx + 'px';
       dot.style.top = cy + 'px';
-      dot.style.background = gold
-        ? (i % 3 === 0 ? '#fff2c9' : '#ffc65c')
-        : (i % 3 === 0 ? '#ffd0d8' : '#ef3f5c');
-      dot.style.boxShadow = '0 0 8px ' + (gold ? 'rgba(255,198,92,.95)' : 'rgba(239,63,92,.9)');
+      dot.style.background = fire
+        ? (i % 3 === 0 ? '#fff2c9' : i % 3 === 1 ? '#ffc65c' : '#ff6b52')
+        : gold
+          ? (i % 3 === 0 ? '#fff2c9' : '#ffc65c')
+          : (i % 3 === 0 ? '#ffd0d8' : '#ef3f5c');
+      dot.style.boxShadow = '0 0 8px ' + (fire ? 'rgba(255,140,80,.95)' : gold ? 'rgba(255,198,92,.95)' : 'rgba(239,63,92,.9)');
       const size = 2 + Math.random() * 3.4;
       dot.style.width = size + 'px';
       dot.style.height = size + 'px';
@@ -6200,6 +6405,8 @@ async function enterMode(mode) {
   }
   applyModeChrome();
   renderAll();
+  /* 잠금을 풀면 localStorage 목록을 다시 읽으므로, 원본(base64)은 IndexedDB에서 다시 채운다 */
+  if (state.mode === 'admin') initImageCache();
   startToriBubble();
   refreshPubUi();
   refreshLockUi();
@@ -6407,6 +6614,7 @@ function init() {
 
   state.ready = true;
   if (isLocked()) LockFx.start();
+  startLockGreeting();          /* 잠금 화면 인사도 8초마다 다음 문구로 */
   updateHomeFab();
   layoutHeaderBubble();
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutHeaderBubble); } catch (e) {}
@@ -6433,6 +6641,10 @@ function init() {
     viewerList: viewerList, viewerToggleTag: viewerToggleTag, viewerCoachSet: viewerCoachSet,
     openMonthViewer: function (ds, kind, id) { openViewer(kind, id, { scope: 'month', month: monthOf(ds), date: ds }); },
     gal: { merge: mergeGalleryItems, key: galItemKey, tomb: function () { return state.galTomb; } },
+    limitUp: { of: findLimitUp, toggle: galToggle, count: function (m) { return (galleryOf(m).limitUp || []).length; },
+               label: galLabel, max: galMax },
+    applyRemoteMonth: applyRemoteMonth, monthPayload: monthPayload, buildGuestPayload: buildGuestPayload,
+    lockGreetings: { list: LOCK_GREETINGS, next: lockGreetNext, current: function () { const el = document.querySelector('.tori-bubble.is-lock'); return el ? el.textContent.trim() : ''; } },
     spark: Spark, particles: Particles, marketPhase: marketPhase, applyMarketMood: applyMarketMood,
     HASH: { admin: HASH_ADMIN, guest: HASH_GUEST }, defaultTabForHour: defaultTab
   };
