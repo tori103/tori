@@ -3,7 +3,7 @@
 
 검사 항목
   · 잠금 인사 'Hi~ 어서와 난 토리야~❤️' (쉼표 없음) + 2.8초 순환(기본 → 새 문구 2개)
-  · 헤더 말풍선 순환 목록에 새 문구 2개(게스트 맞이 포함)
+  · 헤더 말풍선 순환 목록에 새 문구 2개(게스트 맞이 포함) · 강아지 멘트는 잠금 3번째 인사와 같은 문구
   · 승률 옆 🔥 상한가 KPI 카드(이번 달 누적 건수) · 날짜 바 빠른 진입
   · 차트 카드·라이트박스에서 원클릭 체크/해제(+썸네일 🔥 뱃지, 스파크)
   · Best 10과 달리 개수 제한 없이 누적(12건)
@@ -28,7 +28,8 @@ HERE = harness.ROOT
 SHOTS = os.path.join(os.path.dirname(HERE), 'shots')   # work/shots
 LU1 = '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾'   # 옛 게스트 문구 — 게스트 맞이 목록(헤더 풀)에서 빠져야 한다
 LUN = '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾'   # 잠금 화면 2번째 인사
-LU2 = '내가 옆에서 다 기록해 두고 있어 🐶'   # 헤더 강아지 일상 멘트
+LU2 = '내가 옆에서 기록해 주고 있어 🐶'   # 헤더 강아지 일상 멘트 — 잠금 3번째 인사와 같은 문구
+LU2_OLD = '내가 옆에서 다 기록해 두고 있어 🐶'   # 헤더에서 걷어낸 옛 문구
 LOCK2 = '내가 옆에서 기록해 주고 있어 🐶'   # 잠금 화면 3번째 인사
 LOCK0 = 'Hi~ 어서와 난 토리야~❤️'
 
@@ -106,8 +107,10 @@ def run():
     check('잠금 인사 2번째 멘트만 +1초 — 문구 교체 때 animation-duration 을 문구 시간으로 다시 잡는다',
           'el.style.animationDuration = (lockGreetMs(lockGreetIdx) / 1000) + \'s\';' in html)
     i_guest = html.find('const TORI_GUEST_LINES')
-    check('강아지 말풍선 목록 뒤에 “내가 옆에서 다 기록해 두고 있어 🐶”',
-          i_dog >= 0 and LU2 in html[i_dog:i_guest])
+    check('강아지 말풍선 목록 뒤에 “내가 옆에서 기록해 주고 있어 🐶” (잠금 3번째 인사와 같은 문구)',
+          i_dog >= 0 and LU2 in html[i_dog:i_guest] and LU2_OLD not in html[i_dog:i_guest])
+    check('옛 헤더 문구 “내가 옆에서 다 기록해 두고 있어” 는 문서 전체에서 사라졌다',
+          LU2_OLD not in html)
     g_block = html[i_guest:i_guest + 2600] if i_guest >= 0 else ''
     check('게스트 맞이 목록에는 옛 문구 “여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾” 가 없다',
           i_guest >= 0 and LU1 not in g_block, g_block.count(LU1))
@@ -190,7 +193,8 @@ def run():
         pg.wait_for_timeout(900)
         pool = pg.evaluate("() => ({ pool: TT.bubble.pool(), guest: TT.bubble.guest, dog: TT.bubble.dog })")
         check('헤더 순환 풀에 옛 문구 “여긴 우리 형이…” 가 없다', LU1 not in pool['pool'])
-        check('헤더 순환 풀에 “내가 옆에서 다 기록해 두고 있어 🐶” 가 들어 있다', LU2 in pool['pool'])
+        check('헤더 순환 풀에 “내가 옆에서 기록해 주고 있어 🐶” 가 들어 있다',
+              LU2 in pool['pool'] and LU2_OLD not in pool['pool'])
         check('게스트 맞이 멘트 목록은 13개로 남고 옛 문구가 없다',
               LU1 not in pool['guest'] and len(pool['guest']) == 13, (len(pool['guest']), [t for t in pool['guest'] if LU1 in t]))
         check('강아지 일상 멘트 목록에 “내가 옆에서…” 가 들어 있다', LU2 in pool['dog'])
