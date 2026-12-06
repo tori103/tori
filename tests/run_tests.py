@@ -304,7 +304,13 @@ def run():
         check('“시장뷰 차트 · 지수 캡처” 박스 삭제됨', '시장뷰 차트' not in panel and '지수 캡처' not in panel)
         check('넥스트레이드 칸이 없다', '넥스트레이드' not in pg.inner_text('#market-fixed'), pg.inner_text('#market-fixed')[:80])
         mkt = pg.inner_text('#market-fixed')
-        check('시장뷰가 코스피·코스닥·선물지수', all(k in mkt for k in ['코스피', '코스닥', '선물지수']))
+        check('마켓뷰 제목은 “📡 마켓뷰”', '📡 마켓뷰' in mkt, mkt.split('\n')[0])
+        check('마켓뷰가 KOSPI·KOSDAQ·K200 F', all(k in mkt for k in ['KOSPI', 'KOSDAQ', 'K200 F']))
+        check('지수 입력칸의 aria-label 은 한국어(코스피/코스닥/선물지수)',
+              pg.evaluate("""() => ['kospi','kosdaq','futures'].map(k => {
+                  const i = document.querySelector('.mcard[data-key="' + k + '"] .mc-input');
+                  return i ? i.getAttribute('aria-label') : ''; })""") == ['코스피 지수', '코스닥 지수', '선물 지수'],
+              pg.evaluate("() => Array.from(document.querySelectorAll('.mc-input')).map(i => i.getAttribute('aria-label'))"))
         check('나스닥 아침 소식 박스가 있다', '나스닥 아침 소식' in mkt)
         rules = pg.inner_text('#block-rules')
         check('기본 매매원칙 5개 문구', all(t in rules for t in [
@@ -1832,7 +1838,8 @@ def run():
               mh['actions'] and inside(mh['actions'], mh['topbar'])
               and mh['actions']['y'] >= mh['title']['bottom'] - 0.5,
               (mh['actions'], mh['title']))
-        check('390에서도 잠금 말풍선은 2.8초 주기', mh['anim'] == ['toriBubble', '2.8s', 'infinite'], mh['anim'])
+        check('390에서도 잠금 말풍선은 문구별 2.8/3.8초 주기', mh['anim'][:2] in (['toriBubble', '2.8s'], ['toriBubble', '3.8s'])
+              and mh['anim'][2] == 'infinite', mh['anim'])
         check('390 왼쪽 토리 사진이 커졌다(52px급)',
               mh['avatar'] and 50 <= mh['avatar']['w'] <= 60, mh['avatar'])
         check('390 헤더에서도 토리 입이 움직이는 프레임이 준비돼 있다',
@@ -2351,6 +2358,112 @@ def run():
         pv2.close()
         pv.close()
         ctx.close()
+
+        # ---------------------------------------------------------------- 13b. 잠금 화면 — 첫 터치로 바로 입력 · 인사 표시 시간
+        print('\n[13b] 잠금 화면 — 자물쇠를 누르기 전에 비밀번호 칸을 눌러도 즉시 입력 · 인사 2.8/3.8/2.8초')
+        ACTIVE = "() => document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null"
+        VALUE = "() => document.querySelector('#lock-input').value"
+
+        # (1) 데스크톱 — 페이지를 연 직후 클릭만으로 포커스·타자
+        lctx = browser.new_context(viewport={'width': 1280, 'height': 950})
+        lpg = lctx.new_page()
+        collect_errors(lpg, errs)
+        lpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        lpg.wait_for_selector('#lock-input', state='visible')
+        lpg.wait_for_timeout(800)
+        check('데스크톱 — 첫 화면에서 비밀번호 칸을 저절로 잡아 두지 않는다(iOS 키보드 먹통 원인 제거)',
+              lpg.evaluate(ACTIVE) != 'lock-input', lpg.evaluate(ACTIVE))
+        dbox = lpg.query_selector('#lock-input').bounding_box()
+        lpg.mouse.click(dbox['x'] + dbox['width'] / 2, dbox['y'] + dbox['height'] / 2)
+        lpg.wait_for_timeout(150)
+        check('데스크톱 — 첫 클릭으로 activeElement=#lock-input', lpg.evaluate(ACTIVE) == 'lock-input', lpg.evaluate(ACTIVE))
+        lpg.keyboard.type('1119')
+        check('데스크톱 — 클릭 직후 타자가 바로 들어간다', lpg.evaluate(VALUE) == '1119', lpg.evaluate(VALUE))
+        lpg.keyboard.press('Enter')
+        try:
+            lpg.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+            unlocked_desktop = True
+        except Exception:
+            unlocked_desktop = False
+        check('데스크톱 — 클릭·타자·Enter 만으로 잠금이 풀린다', unlocked_desktop)
+        lctx.close()
+
+        # (2) 모바일 390 터치 — 자물쇠 버튼 없이 입력칸을 탭만 해도 포커스
+        mctx = new_context(browser, mobile=True)
+        mpg = mctx.new_page()
+        collect_errors(mpg, errs)
+        mpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        mpg.wait_for_selector('#lock-input', state='visible')
+        mpg.wait_for_timeout(800)
+        check('390 — 첫 화면에서 비밀번호 칸이 미리 포커스되어 있지 않다', mpg.evaluate(ACTIVE) != 'lock-input', mpg.evaluate(ACTIVE))
+        cover = mpg.evaluate("""() => { const i = document.querySelector('#lock-input'); const r = i.getBoundingClientRect();
+            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { top: top ? (top.id || top.tagName) : null, pe: getComputedStyle(i).pointerEvents,
+                     us: getComputedStyle(i).userSelect }; }""")
+        check('390 — 입력칸 한가운데를 덮는 레이어가 없다', cover['top'] == 'lock-input' and cover['pe'] == 'auto', cover)
+        mbox = mpg.query_selector('#lock-input').bounding_box()
+        mcx, mcy = mbox['x'] + mbox['width'] / 2, mbox['y'] + mbox['height'] / 2
+        mpg.touchscreen.tap(mcx, mcy)
+        mpg.wait_for_timeout(200)
+        check('390 — 자물쇠를 누르기 전 입력칸을 탭하면 바로 #lock-input 포커스',
+              mpg.evaluate(ACTIVE) == 'lock-input', mpg.evaluate(ACTIVE))
+        mpg.keyboard.type('1119')
+        check('390 — 탭 직후 타자가 바로 들어간다', mpg.evaluate(VALUE) == '1119', mpg.evaluate(VALUE))
+        mpg.touchscreen.tap(mbox['x'] + 15, mcy)   # 입력칸 왼쪽 테두리 안쪽을 다시 탭
+        mpg.wait_for_timeout(150)
+        check('390 — 입력칸 안쪽 여백을 다시 탭해도 계속 포커스 유지', mpg.evaluate(ACTIVE) == 'lock-input', mpg.evaluate(ACTIVE))
+        # 카드 여백(입력칸·제목 밖)을 탭해도 입력칸으로 — iOS 히트테스트가 어긋나도 입력 가능
+        mpg.evaluate("() => { const i = document.querySelector('#lock-input'); i.blur(); }")
+        card = mpg.query_selector('.lock-card').bounding_box()
+        mpg.touchscreen.tap(card['x'] + 6, card['y'] + card['height'] / 2)   # 카드 왼쪽 여백(입력칸 밖)
+        mpg.wait_for_timeout(200)
+        check('390 — 카드 여백을 탭해도 비밀번호 칸으로 포커스(안전망)', mpg.evaluate(ACTIVE) == 'lock-input', mpg.evaluate(ACTIVE))
+        mpg.evaluate("() => { const i = document.querySelector('#lock-input'); i.value = ''; }")
+        mpg.touchscreen.tap(mcx, mcy)
+        mpg.wait_for_timeout(150)
+        mpg.keyboard.type('1119')
+        mpg.keyboard.press('Enter')
+        try:
+            mpg.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+            unlocked_mobile = True
+        except Exception:
+            unlocked_mobile = False
+        check('390 — 입력칸 탭 → 타자 → Enter 만으로 잠금이 풀린다', unlocked_mobile)
+        mctx.close()
+
+        # (3) 인사 표시 시간 — 1번 2.8초 · 2번 3.8초(+1초) · 3번 2.8초
+        gctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+        gpg = gctx.new_page()
+        collect_errors(gpg, errs)
+        gpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        gpg.wait_for_selector('#lock-input', state='visible')
+        meta = gpg.evaluate("() => ({ ms: TT.lockGreetings.ms, list: TT.lockGreetings.list })")
+        check('잠금 인사 표시 시간은 [2.8초, 3.8초, 2.8초]', meta['ms'] == [2800, 3800, 2800], meta['ms'])
+        GREET = """(sec) => new Promise((resolve) => {
+            const el = document.querySelector('.tori-bubble.is-lock');
+            const txt = el && (el.querySelector('.tb-txt') || el);
+            if (!txt) return resolve(null);
+            const t0 = performance.now();
+            const out = [{ ms: 0, t: txt.textContent.trim(), dur: getComputedStyle(el).animationDuration }];
+            const mo = new MutationObserver(() => {
+                out.push({ ms: Math.round(performance.now() - t0), t: txt.textContent.trim(),
+                           dur: getComputedStyle(el).animationDuration });
+            });
+            mo.observe(txt, { childList: true, characterData: true, subtree: true });
+            setTimeout(() => { mo.disconnect(); resolve({ changes: out }); }, sec * 1000);
+        })"""
+        gr = gpg.evaluate(GREET, 9.9)
+        ch = (gr or {}).get('changes') or []
+        gaps = [round((ch[i + 1]['ms'] - ch[i]['ms']) / 1000.0, 2) for i in range(len(ch) - 1)]
+        check('잠금 인사는 9.9초 안에 세 번 바뀐다(2.8+3.8+2.8)', len(ch) >= 4, [c['t'] for c in ch])
+        if len(ch) >= 4:
+            check('두 번째 인사는 3.8초를 머문다(+1초)', 3.5 <= gaps[1] <= 4.1, gaps)
+            check('세 번째 인사는 2.8초 그대로', 2.5 <= gaps[2] <= 3.1, gaps)
+            check('2번째 인사 동안 말풍선 animation-duration 도 3.8s', ch[1]['dur'] == '3.8s', [c['dur'] for c in ch])
+            check('1·3번째 인사는 2.8s', ch[0]['dur'] == '2.8s' and [c['dur'] for c in ch[2:]] == ['2.8s', '2.8s'],
+                  [c['dur'] for c in ch])
+        gctx.close()
+
         browser.close()
 
     httpd.shutdown()

@@ -96,8 +96,11 @@ def run():
     check('잠금 말풍선 주기는 2.8초(CSS animation-duration:2.8s)',
           '.tori-bubble.is-lock{' in html and 'animation-duration:2.8s' in html)
     check('헤더 말풍선 주기는 8초 그대로', 'animation:toriBubble 8s' in html)
-    check('reduced motion 잠금 인사 타이머도 2.8초(LOCK_GREET_MS = 2800)',
-          'LOCK_GREET_MS = 2800' in html and 'setInterval(lockGreetNext, LOCK_GREET_MS)' in html)
+    check('reduced motion 잠금 인사 타이머도 문구별 2.8·3.8·2.8초(LOCK_GREET_MS = [2800, 3800, 2800])',
+          'const LOCK_GREET_MS = [2800, 3800, 2800];' in html
+          and 'lockGreetTimer = setTimeout(' in html and 'setInterval(lockGreetNext' not in html)
+    check('잠금 인사 2번째 멘트만 +1초 — 문구 교체 때 animation-duration 을 문구 시간으로 다시 잡는다',
+          'el.style.animationDuration = (lockGreetMs(lockGreetIdx) / 1000) + \'s\';' in html)
     i_guest = html.find('const TORI_GUEST_LINES')
     check('강아지 말풍선 목록 뒤에 “내가 옆에서 다 기록해 두고 있어 🐶”',
           i_dog >= 0 and LU2 in html[i_dog:i_guest])
@@ -128,6 +131,17 @@ def run():
         t_after = pg.evaluate("() => TT.lockGreetings.current()")
         check('3초 안에 잠금 인사가 저절로 다음 문구로 바뀐다(2.8초 주기)',
               t_after in (LOCK0, LU1, LU2) and t_after != before, (before, t_after))
+        g_ms = pg.evaluate("() => TT.lockGreetings.ms")
+        check('잠금 인사 표시 시간은 문구별 2.8·3.8·2.8초', g_ms == [2800, 3800, 2800], g_ms)
+        g2 = pg.evaluate("() => { const el = document.querySelector('.tori-bubble.is-lock');\n            return { t: el.textContent.trim(), dur: getComputedStyle(el).animationDuration }; }")
+        check('2번째 인사가 떠 있는 동안 말풍선 주기가 3.8초로 늘어난다',
+              g2['t'] == LU1 and g2['dur'] == '3.8s', g2)
+        g3 = pg.evaluate("""() => { TT.lockGreetings.next(); const el = document.querySelector('.tori-bubble.is-lock');
+            return { t: el.textContent.trim(), dur: getComputedStyle(el).animationDuration }; }""")
+        check('3번째 인사는 다시 2.8초', g3['t'] == LU2 and g3['dur'] == '2.8s', g3)
+        pg.evaluate("() => { TT.lockGreetings.next(); }")
+        g1 = pg.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-lock')).animationDuration")
+        check('첫 인사로 돌아오면 다시 2.8초', g1 == '2.8s', g1)
 
         # ---------------------------------------------------------------- 2. 헤더 말풍선 풀
         print('\n[2] 헤더 말풍선 순환 목록')
