@@ -2056,7 +2056,7 @@ def run():
         cd.close()
 
         # ---------------------------------------------------------------- 12d. 모바일 KPI 3열 · 기록 일수 리더
-        print('\n[12d] 모바일 KPI 3열 한 줄 · 기록 일수 시나리오/일지 리더')
+        print('\n[12d] 모바일 KPI 3열 한 줄(기록 일수·매매일지·승률) ·  기록 일수 시나리오/일지 리더')
         ck = new_context(browser, mobile=True)
         kp = ck.new_page()
         collect_errors(kp, errs)
@@ -2068,7 +2068,7 @@ def run():
         k = kp.evaluate("""() => {
             const pick = (s) => Array.from(document.querySelectorAll(s));
             const boxes = pick('#kpis .kpi').map(c => { const b = c.getBoundingClientRect(); return {cls: c.className, x: b.x, y: b.y, w: b.width, h: b.height}; });
-            const three = pick('#kpis .kpi-month, #kpis .kpi-rate, #kpis .kpi-limit').map(c => {
+            const three = pick('#kpis .kpi-days, #kpis .kpi-month, #kpis .kpi-rate').map(c => {
                 const cb = c.getBoundingClientRect();
                 const lab = c.querySelector('.kpi-label'), val = c.querySelector('.kpi-value');
                 const lb = lab.getBoundingClientRect(), vb = val.getBoundingClientRect();
@@ -2077,24 +2077,63 @@ def run():
                         valW: vb.width, valH: vb.height, valIn: vb.left >= cb.left - 0.5 && vb.right <= cb.right + 0.5,
                         labTxt: lab.textContent.trim(), valTxt: val.textContent.trim()};
             });
-            const two = pick('#kpis .kpi-gal, #kpis .kpi-days').map(c => { const b = c.getBoundingClientRect(); return {y: c.offsetTop, w: b.width}; });
-            return {boxes, three, two, docW: document.documentElement.scrollWidth, win: innerWidth};
+            const chips = pick('#kpis .kpi-days .kf-chip').map(c => { const b = c.getBoundingClientRect();
+                const cb = document.querySelector('#kpis .kpi-days').getBoundingClientRect();
+                return {l: b.left, r: b.right, w: b.width, inCard: b.left >= cb.left - 0.5 && b.right <= cb.right + 0.5, txt: c.textContent.trim()}; });
+            return {boxes, three, chips, docW: document.documentElement.scrollWidth, win: innerWidth};
         }""")
         th = k['three']
-        check('390px — 12월 매매일지·승률·상한가 세 카드가 같은 y(한 줄 3열)',
+        check('390px — KPI는 기록 일수·12월 매매일지·승률 세 장만',
+              len(k['boxes']) == 3 and sorted(b['cls'].split()[-1] for b in k['boxes']) == ['kpi-days', 'kpi-month', 'kpi-rate'],
+              [b['cls'] for b in k['boxes']])
+        check('390px — 순서가 기록 일수 → 매매일지 → 승률',
+              len(th) == 3 and th[0]['labTxt'].startswith('기록 일수') and th[1]['labTxt'].startswith('12월 매매일지')
+              and th[2]['labTxt'].startswith('승률') and th[0]['x'] < th[1]['x'] < th[2]['x'],
+              [(c['labTxt'], round(c['x'])) for c in th])
+        check('390px — 세 카드가 같은 y(한 줄 3열)',
               len(th) == 3 and len({c['oy'] for c in th}) == 1, [(c['labTxt'], c['oy'], round(c['w'])) for c in th])
         check('390px — 세 카드 폭이 같다(3열 균등)', max(c['w'] for c in th) - min(c['w'] for c in th) <= 1.5,
               [round(c['w']) for c in th])
         check('390px — 카드 라벨·숫자가 잘리지 않고 한 줄',
               all(c['labIn'] and c['valIn'] and c['labH'] < 20 and c['valH'] < 34 for c in th),
               [(c['labTxt'], round(c['labH'], 1), round(c['valH'], 1)) for c in th])
+        check('390px — 기록 일수 카드의 시나리오·일지 칩이 카드 안에 들어온다',
+              len(k['chips']) == 2 and all(c['inCard'] and c['w'] > 0 for c in k['chips']), k['chips'])
         check('390px — 가로 넘침 없음(스크롤폭 = 화면폭)', k['docW'] <= k['win'] + 1, (k['docW'], k['win']))
-        check('390px — 그 아래 Best/WORST·기록 일수 2열(같은 y)',
-              len(k['two']) == 2 and abs(k['two'][0]['y'] - k['two'][1]['y']) <= 1
-              and k['two'][0]['y'] >= max(c['oy'] for c in th) + 40, [(x['y'], round(x['w'])) for x in k['two']])
         kp.screenshot(path=os.path.join(SHOTS_DIR, 'kpi-3col-mobile.png'), clip=kp.evaluate("""() => {
             const a = document.querySelector('#kpis').getBoundingClientRect();
             return {x: 0, y: Math.max(0, a.y - 6), width: innerWidth, height: Math.min(a.height + 12, innerHeight)}; }"""))
+
+        # --- 시장뷰 코스피·코스닥·선물지수도 한 줄 3열 (지수·등락률·기준 시각이 칸 안에)
+        kp.evaluate("""() => { const e = TT.entryOf(TT.state.ui.date);
+            e.scenario.kospi = { value: '5,241.55', pct: -5.01, trend: 'down', asOf: '12/04 장 마감', status: 'CLOSE' };
+            e.scenario.kosdaq = { value: '732.20', pct: -3.87, trend: 'down', asOf: '12/04 장 마감', status: 'CLOSE' };
+            e.scenario.futures = { value: '830.80', pct: 0, trend: 'flat', asOf: '12/04 장 마감', status: 'CLOSE' };
+            TT.renderAll(); window.scrollTo(0, 0); }""")
+        kp.wait_for_timeout(400)
+        mkv = kp.evaluate("""() => { const cards = [...document.querySelectorAll('.mf-grid .mcard')].map(c => {
+            const b = c.getBoundingClientRect();
+            const inp = c.querySelector('.mc-input'), pct = c.querySelector('.mc-pct'), nm = c.querySelector('.mc-name'), ft = c.querySelector('.mc-foot');
+            const ib = inp.getBoundingClientRect(), pb = pct.getBoundingClientRect(), nb = nm.getBoundingClientRect(), fb = ft.getBoundingClientRect();
+            return { key: c.dataset.key, x: b.x, y: b.y, w: b.width, right: b.right,
+              inpIn: ib.left >= b.left - 0.5 && ib.right <= b.right + 0.5, inpSW: inp.scrollWidth, inpCW: inp.clientWidth,
+              pctIn: pb.left >= b.left - 0.5 && pb.right <= b.right + 0.5, pctH: Math.round(pb.height),
+              nameOverlap: nb.right > pb.left + 0.5, footIn: fb.left >= b.left - 0.5 && fb.right <= b.right + 0.5,
+              footSW: ft.scrollWidth, footCW: ft.clientWidth, val: inp.value };
+          });
+          return { cards, win: innerWidth, docW: document.documentElement.scrollWidth }; }""")
+        mc2 = mkv['cards']
+        check('390px — 시장뷰 코스피·코스닥·선물지수가 세로로 쌓이지 않고 한 줄 3열',
+              len(mc2) == 3 and len({round(c['y']) for c in mc2}) == 1 and max(c['w'] for c in mc2) - min(c['w'] for c in mc2) <= 1.5,
+              [(c['key'], round(c['x']), round(c['y']), round(c['w'])) for c in mc2])
+        check('390px — 지수 숫자·등락률·기준 시각이 칸 안에 들어간다(겹침 없음)',
+              all(c['inpIn'] and c['pctIn'] and c['footIn'] and not c['nameOverlap']
+                  and c['pctH'] >= 12 and c['inpSW'] <= c['inpCW'] + 1 for c in mc2), mkv)
+        check('390px — 시장뷰도 가로 넘침 없음', mkv['docW'] <= mkv['win'] + 1, (mkv['docW'], mkv['win']))
+        check('390px — 지수 값이 실제로 보인다', [c['val'] for c in mc2] == ['5,241.55', '732.20', '830.80'], [c['val'] for c in mc2])
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'datebar-3btn-mobile.png'))
+        check('datebar-3btn-mobile.png 저장(날짜 바 3버튼 + KPI 3열 + 시장뷰 3열)',
+              os.path.exists(os.path.join(SHOTS_DIR, 'datebar-3btn-mobile.png')))
 
         chip = kp.evaluate("""() => [...document.querySelectorAll('.kf-chip')].map(e => ({txt: e.textContent.trim(), act: e.dataset.act,
             h: e.getBoundingClientRect().height, cur: getComputedStyle(e).cursor}))""")
@@ -2191,12 +2230,15 @@ def run():
               kp.evaluate("() => document.querySelector('#reader').hidden") and kp.evaluate("() => TT.state.ui.date") == '2026-12-01',
               kp.evaluate("() => TT.state.ui.date"))
 
-        # --- 1440은 5열 한 줄 그대로
+        # --- 1440도 같은 세 장이 한 줄
         kp.set_viewport_size({'width': 1440, 'height': 950})
         kp.evaluate("() => TT.renderAll()")
         kp.wait_for_timeout(400)
-        desk = kp.evaluate("""() => [...document.querySelectorAll('#kpis .kpi')].map(c => c.offsetTop)""")
-        check('1440px는 다섯 카드가 한 줄(5열) 그대로', len(set(desk)) == 1, desk)
+        desk = kp.evaluate("""() => { const c = [...document.querySelectorAll('#kpis .kpi')];
+            return {n: c.length, y: [...new Set(c.map(e => e.offsetTop))], w: c.map(e => Math.round(e.getBoundingClientRect().width)),
+                    order: c.map(e => e.querySelector('.kpi-label').textContent.trim())}; }""")
+        check('1440px는 기록 일수·매매일지·승률 세 장이 한 줄(3열)',
+              desk['n'] == 3 and len(desk['y']) == 1 and max(desk['w']) - min(desk['w']) <= 1.5, desk)
         ck.close()
 
         # --- 게스트(2027)에서도 같은 리더

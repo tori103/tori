@@ -138,8 +138,8 @@ def run():
         check('순환을 끝까지 돌리면 두 문구가 실제로 나온다', LU1 in seen and LU2 in seen)
         ctx.close()
 
-        # ---------------------------------------------------------------- 3. KPI 카드 · 모달 열기
-        print('\n[3] 승률 옆 🔥 상한가 KPI 카드')
+        # ---------------------------------------------------------------- 3. 날짜 바 3버튼 · 모달 열기
+        print('\n[3] 날짜 바 🔥 상한가 버튼 · 모달 열기')
         ctx = new_context(b)
         pg = ctx.new_page()
         collect_errors(pg, errs)
@@ -153,16 +153,19 @@ def run():
             return { cls: e.className, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width),
                      label: (e.querySelector('.kpi-label') || {}).textContent || '',
                      value: (e.querySelector('.kpi-value') || {}).textContent || '' }; })""")
-        check('KPI 카드는 5장', len(cards) == 5, len(cards))
-        check('승률 바로 옆이 🔥 상한가 카드', len(cards) >= 3 and 'kpi-rate' in cards[1]['cls'] and 'kpi-limit' in cards[2]['cls'],
+        check('KPI 카드는 3장(기록 일수·매매일지·승률) — 상한가·Best KPI 카드는 없다',
+              len(cards) == 3 and not any('kpi-limit' in c['cls'] or 'kpi-gal' in c['cls'] for c in cards),
               [c['label'] for c in cards])
-        check('데스크톱 한 줄 5칸으로 나란히', len(set(c['y'] for c in cards)) == 1 and
-              all(abs(cards[i + 1]['x'] - (cards[i]['x'] + cards[i]['w'] + 12)) < 1.5 for i in range(4)),
+        check('KPI 순서는 기록 일수 → 매매일지 → 승률',
+              [c['label'].strip() for c in cards][0].startswith('기록 일수')
+              and cards[1]['label'].strip().startswith('12월 매매일지') and cards[2]['label'].strip().startswith('승률'),
+              [c['label'] for c in cards])
+        check('데스크톱 한 줄 3칸으로 나란히', len(set(c['y'] for c in cards)) == 1 and
+              all(abs(cards[i + 1]['x'] - (cards[i]['x'] + cards[i]['w'] + 12)) < 1.5 for i in range(2)),
               [(c['x'], c['y'], c['w']) for c in cards])
-        check('처음엔 0건', '0' in cards[2]['value'] and '건' in cards[2]['value'], cards[2]['value'])
         check('날짜 바에 🔥 상한가 빠른 진입 버튼', pg.is_visible('[data-act="open-limitup"].btn-pick') and
               pg.inner_text('#cnt-limitu').strip() == '0')
-        pg.click('#kpis .kpi-limit')
+        pg.click('[data-act="open-limitup"].btn-pick')
         pg.wait_for_timeout(300)
         modal = pg.evaluate("""() => ({ open: !document.querySelector('#gallery').hidden,
             title: document.querySelector('#gallery-title').textContent.trim(),
@@ -183,13 +186,13 @@ def run():
         pg.click('[data-act="toggle-mark"][data-mark="limitUp"][data-id="img-01"]')
         pg.wait_for_timeout(250)
         after = pg.evaluate("""() => ({ cnt: document.querySelector('#cnt-limitu').textContent.trim(),
-            kpi: document.querySelector('#kpis .kpi-limit .kpi-value').textContent.trim(),
+            kpi: document.querySelectorAll('#kpis .kpi-limit').length,
             on: !!document.querySelector('.thumb [data-mark="limitUp"].on'),
             flag: (document.querySelector('.thumb .t-lu-flag') || {}).textContent || '',
             sparks: document.querySelectorAll('#spark-layer .spark-dot').length,
             n: TT.limitUp.count('2026-12') })""")
         check('체크하면 이번 달 카운트가 1건', after['cnt'] == '1' and after['n'] == 1, after)
-        check('KPI 카드도 1건으로 바뀐다', '1' in after['kpi'] and '건' in after['kpi'], after['kpi'])
+        check('날짜 바 버튼 숫자도 1건으로 바뀐다(KPI에는 상한가 카드 없음)', after['cnt'] == '1' and after['kpi'] == 0, after)
         check('버튼이 켜지고 썸네일에 🔥 상한가 뱃지', after['on'] and '상한가' in after['flag'], after['flag'])
         check('체크 순간 붉은/금빛 스파크가 터진다', after['sparks'] > 0, after['sparks'])
         pg.wait_for_timeout(900)
@@ -427,17 +430,24 @@ def run():
         mk = pgm.evaluate("""() => { const out = [];
             document.querySelectorAll('#kpis .kpi').forEach(function (e) { const r = e.getBoundingClientRect();
                 out.push({ cls: e.className, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) }); });
-            return { cards: out, docW: document.documentElement.scrollWidth, win: innerWidth,
+            const btns = Array.from(document.querySelectorAll('.db-right .btn-pick')).map(function (e) { const r = e.getBoundingClientRect();
+                return { txt: e.textContent.trim(), y: Math.round(r.y), w: Math.round(r.width), r: Math.round(r.right), sw: e.scrollWidth, cw: e.clientWidth }; });
+            return { cards: out, btns: btns, docW: document.documentElement.scrollWidth, win: innerWidth,
                      datebar: Math.round(document.querySelector('.db-right').getBoundingClientRect().right) }; }""")
-        check('390 상한가 카드는 12월 매매일지·승률과 한 줄 3열',
-              any('kpi-limit' in c['cls'] and c['w'] < 150 for c in mk['cards'])
-              and len({c['y'] for c in mk['cards'] if any(k in c['cls'] for k in ('kpi-month', 'kpi-rate', 'kpi-limit'))}) == 1,
-              [c for c in mk['cards'] if 'kpi-limit' in c['cls']])
+        check('390 KPI는 기록 일수·매매일지·승률 세 장이 한 줄 3열',
+              len(mk['cards']) == 3 and any('kpi-days' in c['cls'] for c in mk['cards'])
+              and not any('kpi-limit' in c['cls'] or 'kpi-gal' in c['cls'] for c in mk['cards'])
+              and len({c['y'] for c in mk['cards']}) == 1,
+              [(c['cls'].split()[-1], c['y'], c['w']) for c in mk['cards']])
+        check('390 날짜 바 Best 10 · Worst 5 · 🔥 상한가 세 버튼이 한 줄',
+              len(mk['btns']) == 3 and len({b['y'] for b in mk['btns']}) == 1
+              and all(b['sw'] <= b['cw'] + 1 for b in mk['btns']),
+              [(b['txt'], b['y'], b['w'], b['sw'], b['cw']) for b in mk['btns']])
         check('390 카드가 화면 안에 들어온다', all(c['x'] >= 0 and c['x'] + c['w'] <= mk['win'] + 1 for c in mk['cards']), mk['docW'])
         check('390 가로 넘침 없음', mk['docW'] <= mk['win'] + 1, mk['docW'])
         check('390 날짜 바 버튼도 화면 안', mk['datebar'] <= mk['win'] + 1, mk['datebar'])
-        mc = pgm.evaluate("() => ({ cnt: document.querySelector('#cnt-limitu').textContent.trim(), kpi: document.querySelector('#kpis .kpi-limit .kpi-value').textContent.trim() })")
-        check('390 에서도 체크한 3건이 카드에 보인다', mc['cnt'] == '3' and '3' in mc['kpi'], mc)
+        mc = pgm.evaluate("() => ({ cnt: document.querySelector('#cnt-limitu').textContent.trim(), kpi: document.querySelectorAll('#kpis .kpi-limit').length })")
+        check('390 에서도 체크한 3건이 날짜 바 버튼에 보인다', mc['cnt'] == '3' and mc['kpi'] == 0, mc)
         pgm.screenshot(path=os.path.join(SHOTS, 'limitup-mobile.png'))
         pgm.evaluate("() => { const el = document.querySelector('#block-good'); if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); }")
         pgm.wait_for_timeout(500)
@@ -486,10 +496,10 @@ def run():
         pg3.wait_for_timeout(1200)
         gm = pg3.evaluate("""() => ({ mode: TT.state.mode,
             cnt: document.querySelector('#cnt-limitu').textContent.trim(),
-            kpi: document.querySelector('#kpis .kpi-limit .kpi-value').textContent.trim(),
+            kpi: document.querySelectorAll('#kpis .kpi-limit').length,
             markBtns: Array.from(document.querySelectorAll('.thumb [data-act="toggle-mark"]')).filter(function (e) { return e.offsetParent !== null; }).length,
             markInDom: document.querySelectorAll('.thumb [data-act="toggle-mark"]').length })""")
-        check('게스트도 상한가 12건을 본다', gm['mode'] == 'guest' and gm['cnt'] == '12' and '12' in gm['kpi'], gm)
+        check('게스트도 상한가 12건을 본다', gm['mode'] == 'guest' and gm['cnt'] == '12' and gm['kpi'] == 0, gm)
         check('게스트는 체크 버튼이 보이지 않는다(읽기 전용)', gm['markBtns'] == 0 and gm['markInDom'] >= 0, gm)
         pg3.click('[data-act="open-limitup"].btn-pick')
         pg3.wait_for_timeout(400)

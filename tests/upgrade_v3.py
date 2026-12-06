@@ -99,7 +99,8 @@ def run():
         first = pg.evaluate("""() => ({n: TT.galleryOf('2026-12').best.length,
             cnt: document.querySelector('#cnt-best').textContent,
             on: document.querySelector('#block-good .thumb .t-mark').className,
-            kpi: document.querySelector('#kpis').innerText.indexOf('Best 10') >= 0})""")
+            kpi: document.querySelector('[data-act="open-best"].btn-pick') !== null
+                 && document.querySelector('[data-act="open-worst"].btn-pick') !== null})""")
         check('★ Best 클릭 즉시 Best 10에 들어간다(목록·카운트·배지)',
               first['n'] == 1 and first['cnt'] == '1' and 'on' in first['on'], first)
         item = pg.evaluate("() => TT.galleryOf('2026-12').best[0]")
@@ -376,32 +377,38 @@ def run():
         # 합성값이 최대 6~7%(≈17/255)까지 나온다. '은은함'의 뜻은 충분히 옅다는 것이므로 18까지 허용한다.
         check('파티클이 은은하게(알파 3~5% 수준) 그려진다', 0 < alpha['maxAlpha'] <= 18 and alpha['painted'] > 50, alpha)
         phases = pg.evaluate("""() => {
-            const out = {};
-            const set = (h, m) => { window.__kst = h * 60 + m; return TT.marketPhase(); };
-            return {now: TT.marketPhase()};
+            const real = Date.now;
+            const at = (y, mo, d, h) => { Date.now = () => Date.UTC(y, mo, d, h - 9, 0, 0); return TT.marketPhase(); };
+            const out = {now: TT.marketPhase(),
+                         friLive: at(2026, 11, 4, 10), friPre: at(2026, 11, 4, 8), friAfter: at(2026, 11, 4, 20),
+                         sat: at(2026, 11, 5, 10), sun: at(2026, 11, 6, 10)};
+            Date.now = real;
+            return out;
         }""")
         check('지금 시각의 장 시간대를 계산한다', phases['now'] in ('pre', 'live', 'after'), phases)
+        check('평일 장중은 live · 장전은 pre · 장후는 after',
+              phases['friLive'] == 'live' and phases['friPre'] == 'pre' and phases['friAfter'] == 'after', phases)
+        check('토·일 주말에는 장중 시각에도 after', phases['sat'] == 'after' and phases['sun'] == 'after', phases)
         pg.evaluate("() => document.documentElement.setAttribute('data-market', 'live')")
         pg.wait_for_timeout(800)
         live = pg.evaluate("""() => {
-            const b = document.querySelector('#live-badge');
-            const s = getComputedStyle(b);
             const rail = getComputedStyle(document.querySelector('#topbar-live'));
-            return {disp: s.display, anim: getComputedStyle(b.querySelector('i')).animationName,
-                    rail: rail.opacity, railAnim: rail.animationName};
+            return {badge: !!document.querySelector('#live-badge'),
+                    rail: rail.opacity, railAnim: rail.animationName,
+                    text: document.querySelector('.db-right') ? document.querySelector('.db-right').innerText : ''};
         }""")
-        check('장중에는 LIVE 맥박 점과 헤더 광택 흐름이 켜진다',
-              live['disp'] != 'none' and live['anim'] == 'livePulse' and float(live['rail']) > 0.9, live)
+        check('날짜 바에서 ● LIVE 배지를 없셨다(장중에도 보이지 않음)',
+              not live['badge'] and 'LIVE' not in live['text'], live)
+        check('장중에는 헤더 광택 흐름만 켜진다', float(live['rail']) > 0.9 and live['railAnim'] == 'liveSheen', live)
         dark = pg.evaluate("""() => {
             document.documentElement.setAttribute('data-market', 'pre');
             const pre = getComputedStyle(document.querySelector('#market-mood')).opacity;
-            const live = getComputedStyle(document.querySelector('#live-badge')).display;
             document.documentElement.setAttribute('data-market', 'after');
             const after = getComputedStyle(document.querySelector('#market-mood')).opacity;
-            return {pre: pre, after: after, live: live};
+            return {pre: pre, after: after, badge: !!document.querySelector('#live-badge')};
         }""")
-        check('장전·장후에는 분위기 레이어가 켜지고 LIVE는 꺼진다',
-              float(dark['pre']) > 0 and float(dark['after']) > 0 and dark['live'] == 'none', dark)
+        check('장전·장후에는 분위기 레이어가 켜지고 LIVE 배지는 없다',
+              float(dark['pre']) > 0 and float(dark['after']) > 0 and not dark['badge'], dark)
         pg.evaluate("() => TT.applyMarketMood()")
 
         spark = pg.evaluate("""() => {
@@ -441,15 +448,15 @@ def run():
             const after = box();
             document.documentElement.setAttribute('data-market', 'live');
             const live = box();
-            const b = document.querySelector('#live-badge');
             const a = box();
             return {docW: document.documentElement.scrollWidth, win: window.innerWidth,
                     hAfter: Math.round(after.height), hLive: Math.round(live.height),
                     wAfter: Math.round(after.width), wLive: Math.round(live.width),
-                    badgeInHeader: b.getBoundingClientRect().top >= 0};
+                    badge: !!document.querySelector('#live-badge')};
         }""")
         check('가로 넘침 없음', den['docW'] <= den['win'] + 1, den)
-        check('LIVE 표시가 헤더 높이·너비를 바꾸지 않는다', den['hAfter'] == den['hLive'] and den['wAfter'] == den['wLive'], den)
+        check('장중 분위기(data-market=live)가 헤더 높이·너비를 바꾸지 않는다',
+              den['hAfter'] == den['hLive'] and den['wAfter'] == den['wLive'] and not den['badge'], den)
         pg.screenshot(path=os.path.join(OUT, 'upgrade-v3-desktop.png'), full_page=True)
 
         # ============================================================ 모바일 화면
@@ -472,7 +479,7 @@ def run():
             document.documentElement.setAttribute('data-market', 'after'); const a = b();
             document.documentElement.setAttribute('data-market', 'live'); const l = b();
             return [Math.round(a), Math.round(l)]; }""")
-        check('390 LIVE 표시가 헤더 높이를 바꾸지 않는다', mh2[0] == mh2[1], mh2)
+        check('390 장중 분위기가 헤더 높이를 바꾸지 않는다', mh2[0] == mh2[1], mh2)
         pm.screenshot(path=os.path.join(OUT, 'upgrade-v3-mobile.png'), full_page=True)
         pm.click('#block-good .thumb .t-open')
         pm.wait_for_timeout(500)
@@ -509,7 +516,7 @@ def run():
         g.goto(harness.ORIGIN + '/index.html', wait_until='load')
         unlock(g, '2027')
         g.wait_for_timeout(800)
-        g.evaluate("() => TT.setDate('2026-12-04')")
+        g.evaluate("() => { TT.setDate('2026-12-04'); TT.setTab('journal'); }")
         g.wait_for_timeout(400)
         gs = g.evaluate("""() => ({mode: document.documentElement.getAttribute('data-mode'),
             chips: Array.from(document.querySelectorAll('#block-good .tag-chip')).map(e => [e.tagName, e.textContent]),

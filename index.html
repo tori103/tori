@@ -432,7 +432,7 @@ html[data-theme="light"] .btn-pick.lu{color:#b8340f}
 html[data-theme="light"] .btn-pick.lu b{color:#b8340f}
 
 /* ============================================================ KPI */
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 .kpi{position:relative;padding:16px 16px 14px;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;
   background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.008) 52%), var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .18s, border-color .18s}
@@ -442,16 +442,7 @@ html[data-theme="light"] .btn-pick.lu b{color:#b8340f}
   background:radial-gradient(closest-side, var(--card-glow, rgba(255,255,255,.06)), transparent 72%);pointer-events:none}
 .kpi.kpi-month{--card-accent:var(--gain);--card-glow:rgba(62,224,161,.14)}
 .kpi.kpi-rate{--card-accent:var(--gold);--card-glow:rgba(255,198,92,.12)}
-.kpi.kpi-limit{--card-accent:#ff5f43;--card-glow:rgba(255,84,58,.20)}
-.kpi.kpi-gal{--card-accent:#ff9a4d;--card-glow:rgba(255,154,77,.12)}
 .kpi.kpi-days{--card-accent:#8ea3ff;--card-glow:rgba(142,163,255,.12)}
-/* 🔥 상한가 — 승률 옆 불씨 카드 */
-.kpi.kpi-limit{background:linear-gradient(180deg, rgba(255,110,70,.10), rgba(255,110,70,.015) 58%), var(--panel)}
-.kpi.kpi-limit:hover{border-color:rgba(255,120,80,.42);box-shadow:0 20px 38px -24px rgba(255,70,40,.85), var(--shadow)}
-.kpi.kpi-limit .kpi-value.fire{color:#ffa079}
-html[data-theme="light"] .kpi.kpi-limit .kpi-value.fire{color:#c2350f}
-.kpi.kpi-limit .kpi-value.fire .unit{color:#ff9a75}
-.kpi-bar.fire>span{background:linear-gradient(90deg,#ffb36b,#ff3b2f)}
 .kpi.kpi-btn{cursor:pointer}
 .kpi.kpi-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
 .kpi.kpi-btn:hover .kpi-more{color:var(--gold);opacity:1}
@@ -1044,13 +1035,10 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 @media (max-width:1080px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .col-side{order:2}
-  /* 1080px 이하: 12월 매매일지 · 승률 · 🔥 상한가를 한 줄 3열(6칸 중 2칸씩),
-     그 아래 Best 10 · Worst 5 · 기록 일수를 2열(3칸씩)로 놓는다 */
-  .kpis{grid-template-columns:repeat(6,1fr)}
-  .kpi-month,.kpi-rate,.kpi-limit{grid-column:span 2}
-  .kpi-gal,.kpi-days{grid-column:span 3}
-  .kpi-month .kpi-more,.kpi-limit .kpi-more{display:none}
-  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-limit .kpi-foot{font-size:9px;gap:5px}
+  /* 1080px 이하: 기록 일수 · 매매일지 · 승률 3장을 한 줄 3열로 그대로 유지 */
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi-month .kpi-more{display:none}
+  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-days .kpi-foot{font-size:9px;gap:5px}
 }
 @media (max-width:760px){
   body{font-size:14.5px}
@@ -1084,21 +1072,33 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .date-status{order:2}
   .db-meta b{font-size:12.5px}
   .db-day{width:40px;height:40px;font-size:18px;border-radius:11px}
-  .db-right{margin-left:0;width:100%;justify-content:space-between}
-  .btn-pick{flex:1;justify-content:center;height:34px}
+  /* 날짜 바 — Best 10 · Worst 5 · 🔥 상한가 세 버튼을 한 줄 3열로 고르게 */
+  .db-right{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .db-right .date-status{grid-column:1/-1;order:2}
+  .btn-pick{min-width:0;justify-content:center;height:32px;padding:0 6px;gap:5px;font-size:11px;
+    white-space:nowrap;letter-spacing:-0.03em}
+  .btn-pick b{font-size:9.5px;padding:1px 4px;border-radius:6px}
   .kpis{gap:8px;margin-top:11px}
   .kpi{padding:13px 13px 12px;border-radius:18px}
   .kpi-value{font-size:26px}
   .kpi-value.small{font-size:21px}
   .kpi-label{font-size:9.5px}
   /* 3열에 들어가는 세 카드는 숫자·라벨이 잘리거나 두 줄로 깨지지 않게 더 좁힌다 */
-  .kpi-month,.kpi-rate,.kpi-limit{padding:11px 9px 10px;border-radius:15px}
-  .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-limit .kpi-label{font-size:9px;letter-spacing:0}
-  .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-limit .kpi-value{font-size:23px;margin-top:8px}
-  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-limit .kpi-foot{font-size:8.5px;gap:4px;margin-top:7px}
+  .kpi-month,.kpi-rate,.kpi-days{padding:11px 9px 10px;border-radius:15px}
+  .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-days .kpi-label{font-size:9px;letter-spacing:0}
+  .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-days .kpi-value{font-size:23px;margin-top:8px}
+  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-days .kpi-foot{font-size:8.5px;gap:4px;margin-top:7px}
   .kpi-rate .kpi-bar.with-donut{margin-right:0}
-  .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-limit .kpi-bar{margin-top:8px;height:4px}
-  .mf-grid{grid-template-columns:1fr;padding:11px 13px 0}
+  .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-days .kpi-bar{margin-top:8px;height:4px}
+  /* 시장뷰 — 코스피 · 코스닥 · 선물지수도 세로로 쌓지 않고 한 줄 3열 */
+  .mf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px 11px 0}
+  .mcard{padding:9px 8px 8px;border-radius:12px}
+  .mc-top{gap:4px}
+  .mc-name{font-size:8.5px;letter-spacing:.02em}
+  .mc-pct{font-size:9.5px;padding:2px 5px;border-radius:6px}
+  .mc-input{margin-top:4px;font-size:15px;letter-spacing:-0.06em}
+  .mc-input::placeholder{font-size:10px}
+  .mc-foot{margin-top:3px;font-size:8px;letter-spacing:0}
   .mf-head{padding:11px 13px}
   .mf-head h3::after{display:none}
   .us-box{margin:11px 13px 13px}
@@ -1220,12 +1220,6 @@ html[data-market="pre"] .market-mood{opacity:1;background:
 html[data-market="after"] .market-mood{opacity:1;background:
   radial-gradient(120% 58% at 50% -12%, rgba(76,96,255,.10), transparent 60%),
   linear-gradient(180deg, rgba(8,13,30,.55), transparent 62%)}
-.live-badge{display:none;align-items:center;gap:5px;height:23px;padding:0 9px;border-radius:999px;
-  font-size:9px;font-weight:900;letter-spacing:.15em;color:#4bf3b6;
-  border:1px solid rgba(62,224,161,.45);background:rgba(62,224,161,.10);white-space:nowrap}
-html[data-market="live"] .live-badge{display:inline-flex}
-.live-badge i{width:6px;height:6px;border-radius:50%;background:#3ef0b0;animation:livePulse 1.7s ease-out infinite}
-@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(62,224,161,.55)}70%{box-shadow:0 0 0 7px rgba(62,224,161,0)}100%{box-shadow:0 0 0 0 rgba(62,224,161,0)}}
 .topbar-live{position:absolute;left:0;right:0;bottom:0;height:2px;pointer-events:none;opacity:0;z-index:2;transition:opacity .6s;
   background:linear-gradient(90deg,transparent,rgba(62,224,161,0) 12%,rgba(62,224,161,.8) 46%,rgba(255,214,120,.9) 54%,rgba(62,224,161,0) 88%,transparent);
   background-size:220% 100%}
@@ -1283,7 +1277,6 @@ html[data-locked] #bg-fx{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   #bg-fx{display:none}
-  .live-badge i{animation:none}
   .topbar-live{animation:none}
   .thumb .t-frame img{transition:none}
 }
@@ -1291,16 +1284,27 @@ html[data-locked] #bg-fx{display:none}
 /* 좁은 폰(390px 이하)에서 3열 KPI가 한 줄에 꽉 들어가도록 — 숫자·라벨은 그대로, 여백·글자만 줄인다 */
 @media (max-width:430px){
   .kpis{gap:6px}
-  .kpi-month,.kpi-rate,.kpi-limit{padding:9px 8px 9px;border-radius:14px}
-  .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-limit .kpi-label{font-size:8.8px;letter-spacing:-.01em}
-  .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-limit .kpi-value{font-size:20px;margin-top:7px;gap:2px}
-  .kpi-month .kpi-value .unit,.kpi-rate .kpi-value .unit,.kpi-limit .kpi-value .unit{font-size:9.5px}
-  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-limit .kpi-foot{font-size:7.8px;gap:3px;margin-top:6px;letter-spacing:-.01em}
+  .kpi-month,.kpi-rate,.kpi-days{padding:9px 8px 9px;border-radius:14px}
+  .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-days .kpi-label{font-size:8.8px;letter-spacing:-.01em}
+  .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-days .kpi-value{font-size:20px;margin-top:7px;gap:2px}
+  .kpi-month .kpi-value .unit,.kpi-rate .kpi-value .unit,.kpi-days .kpi-value .unit{font-size:9.5px}
+  .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-days .kpi-foot{font-size:7.8px;gap:3px;margin-top:6px;letter-spacing:-.01em}
   .kpi-foot-chips{gap:4px;margin-top:7px}
-  .kf-chip{height:22px;padding:0 4px;gap:3px;font-size:9px;border-radius:7px}
+  .kf-chip{height:22px;padding:0 3px;gap:2px;font-size:9px;border-radius:7px;letter-spacing:-.04em}
+  /* 1/3 폭 카드에서는 글자 없이 🌅 1 · 🌆 0 으로 — 전체 이름은 title·aria-label에 남긴다 */
+  .kf-word{display:none}
   .kpi-rate .kf-total{display:none}
-  .kpi-limit .kf-sub{display:none}
-  .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-limit .kpi-bar{margin-top:7px;height:3.5px}
+  .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-days .kpi-bar{margin-top:7px;height:3.5px}
+  .db-right{gap:6px}
+  .btn-pick{height:30px;padding:0 4px;gap:4px;font-size:10.5px;letter-spacing:-0.04em}
+  .btn-pick b{font-size:9px;padding:1px 3px}
+  .mf-grid{gap:6px;padding:9px 10px 0}
+  .mcard{padding:8px 7px 7px}
+  .mc-name{font-size:8px}
+  .mc-pct{font-size:9px;padding:1px 4px}
+  .mc-input{font-size:14px}
+  .mc-input::placeholder{font-size:9px}
+  .mc-foot{font-size:7.5px}
 }
 
 /* ============================================================ 기록 일수 — 시나리오 · 일지 리더 */
@@ -1515,7 +1519,6 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
         <label class="date-pick" title="날짜 직접 선택"><input type="date" id="date-input" aria-label="날짜 직접 선택"></label>
       </div>
       <div class="db-right">
-        <span class="live-badge" id="live-badge" aria-label="장중"><i aria-hidden="true"></i>LIVE</span>
         <span class="date-status" id="date-status"></span>
         <button type="button" class="btn-pick" data-act="open-best" title="이 달의 Best 10 갤러리">★ Best 10 <b id="cnt-best">0</b></button>
         <button type="button" class="btn-pick worst" data-act="open-worst" title="이 달의 Worst 5 갤러리">⚠ Worst 5 <b id="cnt-worst">0</b></button>
@@ -3715,16 +3718,24 @@ function renderKPIs() {
   const m = state.ui.month;
   const st = monthStats(m);
   const g = imgStats(m);
-  const gal = galleryOf(m);
   const isCur = m === ymd(new Date()).slice(0, 7);
   const monthNum = Number(m.slice(5, 7));
   const rateTxt = g.rate == null ? '—' : g.rate.toFixed(1);
   const totalPct = g.total ? Math.max(2, (g.good / g.total) * 100) : 0;
   const totalPctB = g.total ? (100 - totalPct) : 0;
-  const lu = (gal.limitUp || []).length;
-  const luShare = g.total ? clamp(lu / g.total * 100, lu ? 4 : 0, 100) : (lu ? 100 : 0);
 
+  /* KPI는 3장 — 기록 일수 · 매매일지 · 승률. (Best·Worst·상한가는 날짜 바 3버튼으로 옮겼다) */
   const html = [
+    '<article class="kpi kpi-days">',
+    '  <div class="kpi-top"><span class="kpi-label">기록 일수</span><span class="kpi-tag">' + monthNum + '월</span></div>',
+    '  <div class="kpi-value num">' + st.days + '<span class="unit">일</span></div>',
+    '  <div class="kpi-foot kpi-foot-chips">' +
+      '<button type="button" class="kf-chip" data-act="open-scenario-reader" title="' + monthNum + '월 시나리오를 날짜별로 모아보기" aria-label="' + monthNum + '월 시나리오 날짜별로 모아보기">🌅 <span class="kf-word">시나리오</span> <b>' + st.scDays + '</b></button>' +
+      '<button type="button" class="kf-chip" data-act="open-journal-reader" title="' + monthNum + '월 매매일지를 날짜별로 모아보기" aria-label="' + monthNum + '월 일지 날짜별로 모아보기">🌆 <span class="kf-word">일지</span> <b>' + st.jDays + '</b></button>' +
+    '  </div>',
+    '  <div class="kpi-bar' + (st.days ? ' up' : '') + '"><span style="width:' + clamp(st.days / 22 * 100, 2, 100).toFixed(1) + '%"></span></div>',
+    '</article>',
+
     '<article class="kpi kpi-btn kpi-month" data-act="open-monthlog" title="' + monthNum + '월 매매일지 전체 모아보기">',
     '  <div class="kpi-top"><span class="kpi-label">' + monthNum + '월 매매일지<span class="kpi-more">전체 보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : '기록') + '</span></div>',
     '  <div class="kpi-value num">' + g.total + '<span class="unit">장</span></div>',
@@ -3738,31 +3749,6 @@ function renderKPIs() {
     '  <div class="kpi-foot"><span class="kf-total">총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
     '  <div class="kpi-bar' + (g.total ? (g.rate >= 50 ? ' up' : ' down') : '') + (g.rate == null ? '' : ' with-donut') + '"><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
     (g.rate == null ? '' : '<span class="kpi-donut' + (g.rate < 50 ? ' low' : '') + '" style="--v:' + clamp(g.rate, 0, 100).toFixed(1) + '" aria-hidden="true"></span>'),
-    '</article>',
-
-    /* 🔥 상한가 — 승률 바로 옆, 그 달 누적 건수(제한 없음) */
-    '<article class="kpi kpi-btn kpi-limit" data-act="open-limitup" title="' + monthNum + '월 🔥 상한가 모아보기">',
-    '  <div class="kpi-top"><span class="kpi-label">🔥 상한가<span class="kpi-more">모아보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : monthNum + '월') + '</span></div>',
-    '  <div class="kpi-value num fire">' + lu + '<span class="unit">건</span></div>',
-    '  <div class="kpi-foot"><span>이 달 누적 <b>' + lu + '</b>건</span><span class="sep">|</span><span class="kf-sub">' + (lu ? '차트의 ' + luShare.toFixed(0) + '%' : '아직 없음') + '</span></div>',
-    '  <div class="kpi-bar fire"><span style="width:' + luShare.toFixed(1) + '%"></span></div>',
-    '</article>',
-
-    '<article class="kpi kpi-btn kpi-gal" data-act="open-best" title="이 달의 Best 10 보기">',
-    '  <div class="kpi-top"><span class="kpi-label">Best 10 · Worst 5</span><span class="kpi-tag">' + monthNum + '월</span></div>',
-    '  <div class="kpi-value num small"><span class="gain">' + (gal.best || []).length + '</span><span class="unit">/10</span><span class="slash">·</span><span class="loss">' + (gal.worst || []).length + '</span><span class="unit">/5</span></div>',
-    '  <div class="kpi-foot"><span>★ Best <b>' + (gal.best || []).length + '</b>장</span><span class="sep">|</span><span>⚠ Worst <b>' + (gal.worst || []).length + '</b>장</span></div>',
-    '  <div class="kpi-bar split"><span style="width:' + clamp((gal.best || []).length / BEST_MAX * 100, 0, 100).toFixed(1) + '%"></span><span class="b" style="width:' + clamp((gal.worst || []).length / WORST_MAX * 100, 0, 100).toFixed(1) + '%"></span></div>',
-    '</article>',
-
-    '<article class="kpi kpi-days">',
-    '  <div class="kpi-top"><span class="kpi-label">기록 일수</span><span class="kpi-tag">' + monthNum + '월</span></div>',
-    '  <div class="kpi-value num">' + st.days + '<span class="unit">일</span></div>',
-    '  <div class="kpi-foot kpi-foot-chips">' +
-      '<button type="button" class="kf-chip" data-act="open-scenario-reader" title="' + monthNum + '월 시나리오를 날짜별로 모아보기" aria-label="' + monthNum + '월 시나리오 날짜별로 모아보기">🌅 시나리오 <b>' + st.scDays + '</b></button>' +
-      '<button type="button" class="kf-chip" data-act="open-journal-reader" title="' + monthNum + '월 매매일지를 날짜별로 모아보기" aria-label="' + monthNum + '월 일지 날짜별로 모아보기">🌆 일지 <b>' + st.jDays + '</b></button>' +
-    '  </div>',
-    '  <div class="kpi-bar' + (st.days ? ' up' : '') + '"><span style="width:' + clamp(st.days / 22 * 100, 2, 100).toFixed(1) + '%"></span></div>',
     '</article>'
   ].join('\n');
   $('#kpis').innerHTML = html;
@@ -6540,8 +6526,10 @@ const LockFx = (function () {
 function marketPhase() {
   const d = kstNow();
   const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const dow = d.getUTCDay();
+  if (dow === 0 || dow === 6) return 'after';                             // 토·일 주말 — 장 없음, 미드나잇
   if (mins >= 7 * 60 && mins < 9 * 60) return 'pre';                      // 장전 — 푸른 새벽
-  if (mins >= 9 * 60 && mins <= 15 * 60 + 30) return 'live';              // 장중 — LIVE
+  if (mins >= 9 * 60 && mins <= 15 * 60 + 30) return 'live';              // 장중 — 배경 분위기
   return 'after';                                                         // 장 마감 — 미드나잇
 }
 let marketTimer = null;
@@ -6550,8 +6538,7 @@ function applyMarketMood() {
   if (document.documentElement.getAttribute('data-market') !== phase) {
     document.documentElement.setAttribute('data-market', phase);
   }
-  const badge = $('#live-badge');
-  if (badge) badge.setAttribute('aria-hidden', phase === 'live' ? 'false' : 'true');
+  /* 날짜 바의 ● LIVE 배지는 없앴다 — 장 시간대는 배경 분위기(data-market)로만 쓴다. */
 }
 function startMarketMood() {
   applyMarketMood();
