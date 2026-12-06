@@ -27,8 +27,9 @@ RESULTS = []
 HERE = harness.ROOT
 SHOTS = os.path.join(os.path.dirname(HERE), 'shots')   # work/shots
 LU1 = '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾'   # 옛 게스트 문구 — 게스트 맞이 목록(헤더 풀)에서 빠져야 한다
-LUN = '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾'   # 잠금 화면 2번째 인사
-LU2 = '내가 옆에서 다 기록해 두고 있어 🐶'
+LUN = '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾'   # 잠금 화면 2번째 인사
+LU2 = '내가 옆에서 다 기록해 두고 있어 🐶'   # 헤더 강아지 일상 멘트
+LOCK2 = '내가 옆에서 기록해 주고 있어 🐶'   # 잠금 화면 3번째 인사
 LOCK0 = 'Hi~ 어서와 난 토리야~❤️'
 
 
@@ -92,8 +93,9 @@ def run():
     print('\n[0] 코드 — 인사 문구·목록')
     check('잠금 기본 인사에서 쉼표를 뺐다', '어서와, 난 토리야' not in html and LOCK0 in html)
     check('잠금 인사 목록: 기본 → 새 문구 2개 순서',
-          "const LOCK_GREETINGS = [\n  'Hi~ 어서와 난 토리야~❤️',\n  '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',\n  '내가 옆에서 다 기록해 두고 있어 🐶'\n]" in html)
-    check('잠금 2번째 인사는 노력이 뒤에 쉼표 없이 한 문장', LUN in html and '노력이, 매일' not in html)
+          "const LOCK_GREETINGS = [\n  'Hi~ 어서와 난 토리야~❤️',\n  '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾',\n  '내가 옆에서 기록해 주고 있어 🐶'\n]" in html)
+    check('잠금 2번째 인사는 노력이 뒤에 쉼표 없이 한 문장, “매일” 없이', LUN in html and '노력이, 매일' not in html and '노력이 매일' not in html)
+    check('잠금 3번째 인사는 “다”를 빼고 “기록해 주고”로', LOCK2 in html and '다 기록해' not in html[html.find('const LOCK_GREETINGS'):html.find('const LOCK_GREET_MS')])
     i_dog = html.find('const TORI_DOG_LINES')
     check('잠금 말풍선 주기는 2.8초(CSS animation-duration:2.8s)',
           '.tori-bubble.is-lock{' in html and 'animation-duration:2.8s' in html)
@@ -159,17 +161,17 @@ def run():
         check('라이츠 모드에서는 진한 슬레이트·샴페인 그라데이션으로 바뀌어 흰 배경에서도 보인다',
               'rgb(20, 27, 43)' in lt['bg'] and 'rgb(125, 95, 40)' in lt['bg'] and lt['color'] == 'rgba(0, 0, 0, 0)', lt['bg'][:90])
         pg.evaluate("() => document.documentElement.removeAttribute('data-theme')")
-        check('잠금 인사 목록 3개(기본 + 새 문구 2개)', lock['list'] == [LOCK0, LUN, LU2], lock['list'])
+        check('잠금 인사 목록 3개(기본 + 새 문구 2개)', lock['list'] == [LOCK0, LUN, LOCK2], lock['list'])
         seq = pg.evaluate("""() => { const out = [TT.lockGreetings.current()];
             out.push(TT.lockGreetings.next()); out.push(TT.lockGreetings.next()); out.push(TT.lockGreetings.next());
             return out; }""")
         check('다음 인사가 새 문구 2개를 차례로 보여 주고 기본으로 돌아온다',
-              seq == [LOCK0, LUN, LU2, LOCK0], seq)
+              seq == [LOCK0, LUN, LOCK2, LOCK0], seq)
         before = pg.evaluate("() => TT.lockGreetings.current()")
         pg.wait_for_timeout(3000)   # 2.8초 애니메이션 한 주기 넘게
         t_after = pg.evaluate("() => TT.lockGreetings.current()")
         check('3초 안에 잠금 인사가 저절로 다음 문구로 바뀐다(2.8초 주기)',
-              t_after in (LOCK0, LUN, LU2) and t_after != before, (before, t_after))
+              t_after in (LOCK0, LUN, LOCK2) and t_after != before, (before, t_after))
         g_ms = pg.evaluate("() => TT.lockGreetings.ms")
         check('잠금 인사 표시 시간은 문구별 2.8·3.8·2.8초', g_ms == [2800, 3800, 2800], g_ms)
         g2 = pg.evaluate("() => { const el = document.querySelector('.tori-bubble.is-lock');\n            return { t: el.textContent.trim(), dur: getComputedStyle(el).animationDuration }; }")
@@ -177,7 +179,7 @@ def run():
               g2['t'] == LUN and g2['dur'] == '3.8s', g2)
         g3 = pg.evaluate("""() => { TT.lockGreetings.next(); const el = document.querySelector('.tori-bubble.is-lock');
             return { t: el.textContent.trim(), dur: getComputedStyle(el).animationDuration }; }""")
-        check('3번째 인사는 다시 2.8초', g3['t'] == LU2 and g3['dur'] == '2.8s', g3)
+        check('3번째 인사는 다시 2.8초', g3['t'] == LOCK2 and g3['dur'] == '2.8s', g3)
         pg.evaluate("() => { TT.lockGreetings.next(); }")
         g1 = pg.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-lock')).animationDuration")
         check('첫 인사로 돌아오면 다시 2.8초', g1 == '2.8s', g1)

@@ -246,6 +246,9 @@ html[data-theme="light"] .lock-fx .fx-blue{color:rgba(44,106,235,.85);text-shado
 .tori-bubble.is-lock{left:calc(50% + 46px);top:34px;max-width:min(320px, calc(50% - 46px));animation-duration:2.8s}
 .tori-bubble.is-lock::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #ffe9dc}
+/* 1·3번째 인사는 한 줄 — 줄바꿈을 막고 여백·자간을 좁힌 뒤, 글자 크기는 카드 안에 들어오도록 lockGreetFit 이 맞춘다 */
+.tori-bubble.is-lock.is-oneline{padding:3px 5px 4px;max-width:none}
+.tori-bubble.is-lock.is-oneline .tb-txt{white-space:nowrap;letter-spacing:-0.02em}
 html[data-theme="light"] .lock-bg-arrows .arr{color:rgba(228,62,62,.6);text-shadow:0 0 10px rgba(255,90,90,.35)}
 html[data-theme="light"] .tori-bubble{background:linear-gradient(180deg,#fffdfb,#ffe8da);color:#7a1a1f;
   box-shadow:0 8px 18px -10px rgba(226,60,60,.55), 0 0 0 1px rgba(230,86,86,.32)}
@@ -3770,8 +3773,8 @@ const TORI_GUEST_LINES = [
 /* 잠금 화면 인사 — 기본 인사 다음에 두 문구가 이어서 나온다 */
 const LOCK_GREETINGS = [
   'Hi~ 어서와 난 토리야~❤️',
-  '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',
-  '내가 옆에서 다 기록해 두고 있어 🐶'
+  '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾',
+  '내가 옆에서 기록해 주고 있어 🐶'
 ];
 /* 문구별 화면에 머무는 시간 — 2번째 인사만 1초 더(2.8 → 3.8초), 1·3번째는 2.8초 그대로 */
 const LOCK_GREET_MS = [2800, 3800, 2800];
@@ -3885,12 +3888,38 @@ let lockGreetIdx = 0;
 let lockGreetTimer = 0;
 function lockGreetEl() { return document.querySelector('.tori-bubble.is-lock'); }
 function lockGreetMs(idx) { return LOCK_GREET_MS[idx] || LOCK_GREET_MS[0]; }
+/* 1·3번째 인사는 390px 폰에서도 한 줄 — 말풍선이 카드 밖으로 넘치지 않게 글자 크기를 맞춘다.
+   CSS 로 줄바꿈을 막아 두고(.is-oneline), 넘칠 때만 0.25px 씩 줄여 카드 오른쪽 안쪽에 앉힌다.
+   (2번째 인사는 길어서 2~3줄로 자연스럽게 접히게 둔다.) */
+function lockGreetFit(el, txt, idx) {
+  const oneLine = (idx === 0 || idx === 2);
+  el.classList.toggle('is-oneline', oneLine);
+  if (txt) txt.style.fontSize = '';
+  if (!oneLine || !txt) return;
+  const card = document.querySelector('.lock-card');
+  const cs = getComputedStyle(el);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  /* offsetLeft 는 말풍선 애니메이션의 translateX 영향을 받지 않는 실제 배치 위치다 */
+  const room = (card ? card.clientWidth - el.offsetLeft : el.offsetWidth) - padX - 3;
+  const tooWide = function () { return txt.getBoundingClientRect().width > room; };
+  let fs = parseFloat(getComputedStyle(txt).fontSize) || 9.5;
+  for (let i = 0; i < 24 && tooWide() && fs > 7.5; i++) {
+    fs -= 0.25;
+    txt.style.fontSize = fs + 'px';
+  }
+  /* 아주 좁은 화면(320px)에서는 더 줄여도 안 들어가므로, 그때만 두 줄로 접어 잘리지 않게 둔다 */
+  if (tooWide()) {
+    el.classList.remove('is-oneline');
+    txt.style.fontSize = '';
+  }
+}
 function lockGreetPaint() {
   const el = lockGreetEl();
   if (!el) return '';
   const line = LOCK_GREETINGS[lockGreetIdx];
   const txt = el.querySelector('.tb-txt');
   if (txt) txt.textContent = line; else el.textContent = line;
+  lockGreetFit(el, txt, lockGreetIdx);
   /* 말풍선 애니메이션을 이 문구의 시간으로 다시 시작 — 펼쳐짐·페이드아웃 비율도 시간에 맞춰 같이 늘어난다 */
   el.style.animation = 'none';
   void el.offsetWidth;

@@ -1325,8 +1325,8 @@ def run():
         }"""
 
         LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
-        LOCK_GREET_LINES = (LOCK_TEXT, '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',
-                            '내가 옆에서 다 기록해 두고 있어 🐶')
+        LOCK_GREET_LINES = (LOCK_TEXT, '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾',
+                            '내가 옆에서 기록해 주고 있어 🐶')
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
@@ -1878,6 +1878,33 @@ def run():
               and mlock['lock']['bottom'] <= mlock['field']['y'] + 0.5
               and mlock['scrollW'] <= mlock['win'][0] + 1,
               (mlock['lock'], mlock['win']))
+        greet390 = p9.evaluate("""() => {
+            const list = TT.lockGreetings.list;
+            for (let k = 0; k < 4 && TT.lockGreetings.current() !== list[0]; k++) TT.lockGreetings.next();
+            const out = [];
+            for (let i = 0; i < 3; i++) {
+                if (i) TT.lockGreetings.next();
+                const b = document.querySelector('.tori-bubble.is-lock');
+                const t = b.querySelector('.tb-txt');
+                const card = document.querySelector('.lock-card');
+                const range = document.createRange(); range.selectNodeContents(t);
+                const tops = Array.from(new Set(Array.from(range.getClientRects())
+                    .filter(x => x.width > 0).map(x => Math.round(x.top))));
+                out.push({ t: t.textContent.trim(), lines: tops.length,
+                           right: +(b.offsetLeft + b.offsetWidth).toFixed(1),
+                           cardW: card.clientWidth, win: window.innerWidth, font: t.style.fontSize || '' });
+            }
+            TT.lockGreetings.next();   /* 첫 인사로 되돌린다 */
+            return out;
+        }""")
+        check('390 잠금 1번째 인사는 한 줄로 카드 안에 들어온다',
+              greet390[0]['t'] == LOCK_GREET_LINES[0] and greet390[0]['lines'] == 1
+              and greet390[0]['right'] <= greet390[0]['cardW'] + 0.5, greet390[0])
+        check('390 잠금 2번째 인사는 2~3줄로 자연스럽게 접힌다',
+              greet390[1]['t'] == LOCK_GREET_LINES[1] and 2 <= greet390[1]['lines'] <= 3, greet390[1])
+        check('390 잠금 3번째 인사는 줄바꿈 없이 한 줄 · 카드 오른쪽으로 잘리지 않는다',
+              greet390[2]['t'] == LOCK_GREET_LINES[2] and greet390[2]['lines'] == 1
+              and greet390[2]['right'] <= greet390[2]['cardW'] + 0.5, greet390[2])
         unlock(p9)
         p9.wait_for_timeout(1400)
         mh = p9.evaluate(BUBBLE)
