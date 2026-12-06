@@ -2829,6 +2829,14 @@ def run():
         check('관리자 화면에도 [📡 현재 지수 불러오기] 버튼이 보인다', _adm['btnShown'], _adm)
         check('빈 지난 개장일에 지수를 채워 기록 일수로 세지 않는다',
               _adm['scDays'] == 0 and not _adm['kospi'], _adm)
+        _pres = _ga.evaluate("""() => { const e = TT.entryOf('2026-12-04');
+            e.scenario.kospi = { value: '5,518.27', pct: 3.17, trend: 'up', asOf: '12/03 장 마감', status: 'CLOSE' };
+            e.scenario.stamp = '12/03 15:42'; e.scenario.at = '2026-12-03T15:42:46+09:00';
+            e.updatedAt = 111;
+            const ok = TT.market.syncLatest({ save: false });
+            return { ok: ok, kospi: e.scenario.kospi.value, at: e.updatedAt }; }""")
+        check('관리자 지수 자동 반영은 수정 시각(updatedAt)을 바꾸지 않는다(다른 기기 글을 가리지 않게)',
+              _pres['ok'] and _pres['kospi'] == _mkv[0] and _pres['at'] == 111, _pres)
         _cga.close()
 
         browser.close()

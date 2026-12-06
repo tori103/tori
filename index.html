@@ -3585,7 +3585,11 @@ function syncLatestMarket(opts) {
      게스트는 발행된 기록만 보여야 하므로 빈 날은 건드리지 않는다. */
   if (!hasIdx && (state.mode === 'guest' || ds !== todayKst())) return false;
   if (!marketIsNewer(ds)) return false;       /* 이미 더 새 값이 적혀 있으면 그대로 */
+  const e = entryOf(ds);
+  const keepAt = e.updatedAt;
   if (!applyMarket(ds)) return false;
+  /* 지수만 자동으로 새로 받은 것은 '내가 쓴 기록'으로 치지 않는다 — 다른 기기의 글을 가리지 않게 */
+  e.updatedAt = keepAt;
   if (opts.render !== false) {
     renderMarketFixed();
     if (opts.panel || state.ui.tab === 'scenario') renderPanel();
