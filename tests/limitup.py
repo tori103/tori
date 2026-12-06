@@ -26,7 +26,7 @@ from playwright.sync_api import sync_playwright
 RESULTS = []
 HERE = harness.ROOT
 SHOTS = os.path.join(os.path.dirname(HERE), 'shots')   # work/shots
-LU1 = '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾'   # 게스트 맞이 목록(헤더 풀)에 남아 있는 문구
+LU1 = '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾'   # 옛 게스트 문구 — 게스트 맞이 목록(헤더 풀)에서 빠져야 한다
 LUN = '원칙을 지키려는 우리 형의 노력이 매일 조용히 쌓이고 있는 곳이야 🐾'   # 잠금 화면 2번째 인사
 LU2 = '내가 옆에서 다 기록해 두고 있어 🐶'
 LOCK0 = 'Hi~ 어서와 난 토리야~❤️'
@@ -106,8 +106,11 @@ def run():
     i_guest = html.find('const TORI_GUEST_LINES')
     check('강아지 말풍선 목록 뒤에 “내가 옆에서 다 기록해 두고 있어 🐶”',
           i_dog >= 0 and LU2 in html[i_dog:i_guest])
-    check('게스트 맞이 목록 뒤에 “여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾”',
-          i_guest >= 0 and LU1 in html[i_guest:i_guest + 2600])
+    g_block = html[i_guest:i_guest + 2600] if i_guest >= 0 else ''
+    check('게스트 맞이 목록에는 옛 문구 “여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾” 가 없다',
+          i_guest >= 0 and LU1 not in g_block, g_block.count(LU1))
+    check('옛 문구는 문서 전체에서도 사라졌다(잠금 인사는 새 문구 그대로)',
+          LU1 not in html and LUN in html)
 
     with sync_playwright() as pw:
         b = pw.chromium.launch()
@@ -150,14 +153,16 @@ def run():
         unlock(pg)
         pg.wait_for_timeout(900)
         pool = pg.evaluate("() => ({ pool: TT.bubble.pool(), guest: TT.bubble.guest, dog: TT.bubble.dog })")
-        check('헤더 순환 풀에 “여긴 우리 형이…” 가 들어 있다', LU1 in pool['pool'])
+        check('헤더 순환 풀에 옛 문구 “여긴 우리 형이…” 가 없다', LU1 not in pool['pool'])
         check('헤더 순환 풀에 “내가 옆에서 다 기록해 두고 있어 🐶” 가 들어 있다', LU2 in pool['pool'])
-        check('게스트 맞이 멘트 목록에 “여긴 우리 형이…” 가 들어 있다', LU1 in pool['guest'])
+        check('게스트 맞이 멘트 목록은 13개로 남고 옛 문구가 없다',
+              LU1 not in pool['guest'] and len(pool['guest']) == 13, (len(pool['guest']), [t for t in pool['guest'] if LU1 in t]))
         check('강아지 일상 멘트 목록에 “내가 옆에서…” 가 들어 있다', LU2 in pool['dog'])
         check('문구는 한 줄로 짧다(30자 이내)', max(len(x) for x in pool['pool']) <= 30,
               max(len(x) for x in pool['pool']))
         seen = pg.evaluate("""() => { const out = []; for (let i = 0; i < TT.bubble.pool().length; i++) out.push(TT.bubble.next()); return out; }""")
-        check('순환을 끝까지 돌리면 두 문구가 실제로 나온다', LU1 in seen and LU2 in seen)
+        check('순환을 끝까지 돌려도 옛 문구는 나오지 않고 “내가 옆에서…” 는 나온다',
+              LU1 not in seen and LU2 in seen, [t for t in seen if LU1 in t])
         ctx.close()
 
         # ---------------------------------------------------------------- 3. 날짜 바 3버튼 · 모달 열기
