@@ -4440,7 +4440,7 @@ function renderCalendar() {
       /* 휴장일 칸 — 장이 서지 않는 날이라 골라도 일지가 없다. 눌리지 않게 막고 사유를 툴팁으로 */
       cells += '<button type="button" class="' + cls.join(' ') + '" disabled aria-disabled="true" title="' + dateLong(ds) +
         ' · 휴장일(' + esc(off) + ')" aria-label="' + dateLong(ds) + ' 휴장일 ' + esc(off) + '">' +
-        '<span class="cc-d num">' + d + '</span>' + (has ? badges : '') +
+        '<span class="cc-d num">' + d + '</span>' +
         '<span class="cc-off">휴장</span></button>';
       continue;
     }
