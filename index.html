@@ -511,25 +511,27 @@ html[data-theme="light"] .kpi-donut.low{background:conic-gradient(from -90deg, v
 .mc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .mc-name{font-size:12px;font-weight:850;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 /* 상승·하락은 한국 주식 기준 — 상승 빨간색 · 하락 파란색 (보합/미입력은 중립색)
-   어두운 배경에서 죽어 보이지 않도록 쨍한 레드(#FF4D57)·시안 블루(#38A3FF)로 세게 잡는다 */
+   "아직 숫자 색상이 쨍하지 않네" — 고채도 레드(#FF4355)·시안 블루(#57C8FF) + 발광으로 한 단계 더 세게 */
 .mc-pct{font-size:12px;font-weight:900;padding:3px 9px;border-radius:8px;white-space:nowrap;letter-spacing:-0.01em;line-height:1.25;
   border:1px solid transparent;box-shadow:0 2px 8px -6px rgba(0,0,0,.6)}
-.mc-pct.up{color:#ff5c66;background:rgba(255,70,82,.30);border-color:rgba(255,92,102,.88);
-  text-shadow:0 0 12px rgba(255,70,82,.60);box-shadow:0 4px 18px -8px rgba(255,60,72,.95), inset 0 1px 0 rgba(255,255,255,.12)}
-.mc-pct.down{color:#4bb0ff;background:rgba(40,150,255,.28);border-color:rgba(75,176,255,.88);
-  text-shadow:0 0 12px rgba(50,160,255,.60);box-shadow:0 4px 18px -8px rgba(40,150,255,.95), inset 0 1px 0 rgba(255,255,255,.12)}
+.mc-pct.up{color:#ff4a5c;background:rgba(255,44,62,.42);border-color:rgba(255,88,104,1);
+  text-shadow:0 0 10px rgba(255,88,104,.85),0 0 22px rgba(255,44,62,.55);
+  box-shadow:0 0 0 1px rgba(255,70,86,.30),0 4px 20px -6px rgba(255,44,62,1), inset 0 1px 0 rgba(255,255,255,.18)}
+.mc-pct.down{color:#5ccaff;background:rgba(26,150,255,.40);border-color:rgba(92,202,255,1);
+  text-shadow:0 0 10px rgba(92,202,255,.85),0 0 22px rgba(26,150,255,.55);
+  box-shadow:0 0 0 1px rgba(70,186,255,.30),0 4px 20px -6px rgba(26,150,255,1), inset 0 1px 0 rgba(255,255,255,.18)}
 .mc-pct.flat{color:var(--muted);background:var(--panel-3);border-color:var(--line-2)}
-html[data-theme="light"] .mc-pct.up{color:#fff;background:#f01d2c;border-color:#b8101c;text-shadow:none;
-  box-shadow:0 3px 10px -5px rgba(220,20,40,.75)}
-html[data-theme="light"] .mc-pct.down{color:#fff;background:#1677f2;border-color:#0a4fbd;text-shadow:none;
-  box-shadow:0 3px 10px -5px rgba(20,110,230,.75)}
+html[data-theme="light"] .mc-pct.up{color:#fff;background:#ee1626;border-color:#c00d1c;text-shadow:none;
+  box-shadow:0 3px 12px -5px rgba(230,10,32,.85)}
+html[data-theme="light"] .mc-pct.down{color:#fff;background:#0a76f0;border-color:#0359bd;text-shadow:none;
+  box-shadow:0 3px 12px -5px rgba(10,110,240,.85)}
 html[data-theme="light"] .mc-pct.flat{color:#64748b;background:#eef2f7;border-color:#dbe3ee}
-.mc-input{width:100%;margin-top:6px;border:0;background:transparent;padding:0;font-size:23px;font-weight:850;
+.mc-input{width:100%;margin-top:6px;border:0;background:transparent;padding:0;font-size:23px;font-weight:900;
   letter-spacing:-0.05em;color:var(--text);border-bottom:1px dashed transparent;transition:border-color .15s,color .15s}
-.mc-input.up{color:#ff4d57;text-shadow:0 0 16px rgba(255,77,87,.30)}
-.mc-input.down{color:#38a3ff;text-shadow:0 0 16px rgba(56,163,255,.30)}
-html[data-theme="light"] .mc-input.up{color:#e0192b;text-shadow:none}
-html[data-theme="light"] .mc-input.down{color:#0b6fe0;text-shadow:none}
+.mc-input.up{color:#ff4355;text-shadow:0 0 6px rgba(255,67,85,.55),0 0 22px rgba(255,44,62,.55)}
+.mc-input.down{color:#57c8ff;text-shadow:0 0 6px rgba(87,200,255,.55),0 0 22px rgba(26,150,255,.55)}
+html[data-theme="light"] .mc-input.up{color:#d90e20;text-shadow:none}
+html[data-theme="light"] .mc-input.down{color:#0468d6;text-shadow:none}
 .mc-input::placeholder{color:var(--faint);font-size:15px;font-weight:600;letter-spacing:-0.02em}
 .mc-input:hover{border-bottom-color:var(--line)}
 .mc-input:focus{outline:none;border-bottom-color:var(--ember-3)}
@@ -3452,6 +3454,30 @@ function stampOf(data) {
   const k = new Date(d.getTime() + 9 * 3600 * 1000);
   return pad2(k.getUTCMonth() + 1) + '/' + pad2(k.getUTCDate()) + ' ' + pad2(k.getUTCHours()) + ':' + pad2(k.getUTCMinutes());
 }
+function docTimeKst(data) {
+  const t = Date.parse(String((data && data.generated_at) || ''));
+  return isFinite(t) ? t : 0;
+}
+/* 엔트리에 저장된 지수의 기준 시각 — at(ISO)이 없으면 stamp("12/03 15:42")에서 되살린다 */
+function entryStampTime(s) {
+  const at = Date.parse(String((s && s.at) || ''));
+  if (isFinite(at) && at) return at;
+  const m = String((s && s.stamp) || '').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+  if (!m) return 0;
+  const now = new Date(Date.now() + 9 * 3600 * 1000);
+  let y = now.getUTCFullYear();
+  if (Number(m[1]) > now.getUTCMonth() + 2) y -= 1;      /* 12월에 1/2 를 보면 작년 */
+  const t = Date.UTC(y, Number(m[1]) - 1, Number(m[2]), Number(m[3]), Number(m[4])) - 9 * 3600 * 1000;
+  return isFinite(t) ? t : 0;
+}
+/* 이 날짜 엔트리에 저장된 지수보다 market.json 이 더 새로운가 */
+function marketIsNewer(ds) {
+  if (!marketDoc) return false;
+  const docAt = docTimeKst(marketDoc);
+  if (!docAt) return false;
+  const eAt = entryStampTime(entryOf(ds).scenario);
+  return !eAt || docAt > eAt + 30 * 1000;
+}
 function marketMeta(src) {
   if (!src || typeof src !== 'object') return null;
   const raw = src.value == null ? src.closePrice : src.value;
@@ -3519,23 +3545,84 @@ function applyMarket(ds) {
   s.at = String(marketDoc.generated_at || '');
   s.source = String(marketDoc.source || '');
   const us = usFromDoc(marketDoc.us_summary);
-  if (us && !(s.us && s.us.edited)) s.us = us;
+  if (us && (us.note || us.issues.length || us.indices.length)) {
+    /* 손으로 적은 요약은 같은 미국장(asOf) 안에서는 그대로 두고, 새 미국장 값이 오면 새 값이 우선한다 */
+    const cur = s.us;
+    const usAsOf = String(us.asOf || '').trim();
+    const curAsOf = cur ? String(cur.asOf || '').trim() : '';
+    const keepManual = cur && cur.edited && (!usAsOf || usAsOf === curAsOf);
+    if (!keepManual) s.us = us;
+  }
   e.updatedAt = Date.now();
   return true;
 }
 
 async function loadMarketNow() {
   const btn = $('#btn-market');
-  if (btn) { btn.disabled = true; }
+  if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
   const doc = await loadMarketDoc(false);
-  if (btn) { btn.disabled = false; }
+  if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
   if (!doc) return;
   if (!applyMarket(state.ui.date)) { toast('market.json에 지수 값이 없어요'); return; }
   renderMarketFixed();
   renderPanel();
   refreshDerived();
-  save();
+  if (state.mode !== 'guest') save();
   toast((doc.stamp ? doc.stamp + ' 기준 ' : '') + '코스피·코스닥·선포지수를 채웠어요');
+}
+
+/* 가장 최근 개장일을 볼 때, 엔트리에 저장된 값이 market.json 보다 오래됐다면 market.json 값을 쓴다.
+   (일요일에 12/04 를 열면 12/03 값이 남아 있던 문제 · 주말 뒤 첫 화면도 장마감 값으로) */
+function syncLatestMarket(opts) {
+  opts = opts || {};
+  if (!marketDoc) return false;
+  if (isLocked()) return false;            /* 잠금 화면에서는 기록을 건드리지 않는다 */
+  const ds = state.ui.date;
+  if (ds !== openDate()) return false;        /* 가장 최근 개장일에서만 자동 반영 */
+  const s = entryOf(ds).scenario;
+  const hasIdx = ['kospi', 'kosdaq', 'futures'].some(function (k) { return String((s[k] || {}).value || '').trim(); });
+  /* 비어 있는 날에 지수를 새로 채우면 "기록 있는 날"로 세어지므로 오늘(개장일)만 채운다.
+     게스트는 발행된 기록만 보여야 하므로 빈 날은 건드리지 않는다. */
+  if (!hasIdx && (state.mode === 'guest' || ds !== todayKst())) return false;
+  if (!marketIsNewer(ds)) return false;       /* 이미 더 새 값이 적혀 있으면 그대로 */
+  if (!applyMarket(ds)) return false;
+  if (opts.render !== false) {
+    renderMarketFixed();
+    if (opts.panel || state.ui.tab === 'scenario') renderPanel();
+    refreshDerived();
+  }
+  if (state.mode !== 'guest' && opts.save !== false) save({ skipCloud: true });
+  return true;
+}
+
+/* 장중에는 5분마다, 탭으로 돌아올 때마다 market.json 을 조용히 다시 받아 온다 */
+const MARKET_POLL_MS = 5 * 60 * 1000;
+let marketPollTimer = null;
+function marketLiveWindow(nowMs) {
+  const k = new Date(nowMs + 9 * 3600 * 1000);
+  if (!isTradingDay(k.toISOString().slice(0, 10))) return false;
+  const mins = k.getUTCHours() * 60 + k.getUTCMinutes();
+  return mins >= 8 * 60 + 30 && mins <= 16 * 60 + 10;   /* 08:30 장전 ~ 16:10 장마감 뒤 */
+}
+async function quietMarketRefresh() {
+  if (!state.ready || isLocked() || document.hidden) return;
+  if (marketBusy) return;
+  const before = docTimeKst(marketDoc) + '|' + String((marketDoc && marketDoc.stamp) || '');
+  const doc = await loadMarketDoc(true);
+  if (!doc) return;
+  const changed = (docTimeKst(doc) + '|' + String(doc.stamp || '')) !== before;
+  if (!syncLatestMarket()) { if (changed) renderMarketFixed(); }
+}
+function startMarketPoll() {
+  if (marketPollTimer) return;
+  marketPollTimer = setInterval(function () {
+    if (document.hidden) return;
+    if (!marketLiveWindow(Date.now())) return;
+    quietMarketRefresh();
+  }, MARKET_POLL_MS);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) quietMarketRefresh();
+  });
 }
 
 function quoteOf(name) {
@@ -4027,7 +4114,7 @@ function renderMarketFixed() {
     '<div class="mf-head">' +
       '<h3>📡 마켓뷰</h3>' +
       '<div class="mf-tools">' +
-        '<button type="button" class="btn btn-sm admin-only" id="btn-market" data-act="load-market">📡 현재 지수 불러오기</button>' +
+        '<button type="button" class="btn btn-sm" id="btn-market" data-act="load-market" title="market.json에서 코스피·코스닥·선포지수를 다시 받아옵니다">📡 현재 지수 불러오기</button>' +
         '<span class="mk-stamp' + (s.stamp ? ' live' : '') + '"' + (s.source ? ' title="' + esc(s.source) + '"' : '') + '>' +
           (s.stamp ? '<i class="mk-dot" aria-hidden="true"></i>' : '') + stampTxt + '</span>' +
       '</div>' +
@@ -5599,15 +5686,7 @@ function setTab(tab) {
   state.ui.usEdit = false;
   renderPanel();
 }
-function maybeAutoMarket() {
-  if (state.mode === 'guest') return;
-  if (!marketDoc) return;
-  const today = todayKst();
-  if (state.ui.date !== today) return;
-  const s = entryOf(today).scenario;
-  if (String(s.futures.value || '').trim()) return;      // 이미 이 날 지수를 채웠으면 그대로
-  if (applyMarket(today)) { renderMarketFixed(); if (state.ui.tab === 'scenario') renderPanel(); save({ skipCloud: true }); }
-}
+function maybeAutoMarket() { syncLatestMarket({ panel: true }); }
 function goToStudy(ds) {
   setDate(ds);
   setTab('journal');
@@ -5681,7 +5760,7 @@ function handleClick(el, ev) {
     case 'gallery-del': galleryRemove(el.dataset.id); break;
     case 'gallery-add': if (!guest) { state.ui.pendingKind = 'gal-' + state.ui.gal; $('#file-input').click(); } break;
 
-    case 'load-market': if (!guest) loadMarketNow(); break;
+    case 'load-market': loadMarketNow(); break;
     case 'us-edit': state.ui.usEdit = !state.ui.usEdit; renderMarketFixed(); break;
     case 'us-cancel': state.ui.usEdit = false; renderMarketFixed(); break;
     case 'us-save': if (!guest) saveUsForm(); break;
@@ -6996,7 +7075,8 @@ async function enterMode(mode) {
     setSync(ghReady() ? 'ok' : 'off');
   }
   const doc = await loadMarketDoc(true);
-  if (doc) { renderMarketFixed(); if (state.mode !== 'guest') { maybeAutoMarket(); renderMarketFixed(); } }
+  if (!doc) renderMarketFixed();
+  else if (!syncLatestMarket()) renderMarketFixed();
   applyModeChrome();
   if (state.mode === 'admin' && ghReady()) setTimeout(function () { syncNow({ quiet: true }); }, 350);
 }
@@ -7211,13 +7291,13 @@ function init() {
   renderAll();          // localStorage에 캐시된 내 기록을 첫 프레임에 바로 그린다
   initImageCache();     // 이미지 base64는 IndexedDB에서 채우고, 캐시는 목록만 남게 정리한다
   startMarketMood();
+  startMarketPoll();
   if (!isLocked()) { try { Particles.start(); } catch (e) {} }
   setSync(!ghReady() ? 'off' : (Object.keys(pruneEntries()).length || isLocked() ? 'ok' : 'syncing'));
 
   loadMarketDoc(true).then(function (doc) {
     if (!doc) return;
-    renderMarketFixed();
-    if (state.mode === 'admin') { maybeAutoMarket(); renderMarketFixed(); }
+    if (!syncLatestMarket()) renderMarketFixed();
   });
 
   if (!isLocked()) {
@@ -7272,6 +7352,9 @@ function init() {
     applyRemoteMonth: applyRemoteMonth, monthPayload: monthPayload, buildGuestPayload: buildGuestPayload,
     lockGreetings: { list: LOCK_GREETINGS, next: lockGreetNext, ms: LOCK_GREET_MS, current: function () { const el = document.querySelector('.tori-bubble.is-lock'); return el ? el.textContent.trim() : ''; } },
     spark: Spark, particles: Particles, marketPhase: marketPhase, applyMarketMood: applyMarketMood,
+    market: { doc: function () { return marketDoc; }, isNewer: marketIsNewer, syncLatest: syncLatestMarket,
+              reload: loadMarketDoc, apply: applyMarket, pollMs: MARKET_POLL_MS, liveWindow: marketLiveWindow,
+              stampTime: entryStampTime, docTime: docTimeKst },
     HASH: { admin: HASH_ADMIN, guest: HASH_GUEST }, defaultTabForHour: defaultTab
   };
 }

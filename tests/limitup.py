@@ -542,6 +542,13 @@ def run():
             img: (document.querySelector('#viewer-img') || {}).naturalWidth || 0 })""")
         check('게스트도 라이트박스로 넘겨 본다(이미지 로드)', gv2['open'] and '/ 12' in gv2['t'] and gv2['img'] > 0, gv2)
         check('게스트 라이트박스에는 체크 버튼이 없다', not gv2['luVis'])
+        gmkt = pg3.evaluate("""() => { const b = document.querySelector('#btn-market');
+            const inp = document.querySelector('.mcard .mc-input');
+            return { btn: !!b, shown: !!(b && b.offsetParent), cls: (b || {}).className || '',
+                     color: inp ? getComputedStyle(inp).color : '', cards: document.querySelectorAll('.mcard').length }; }""")
+        check('게스트 390 — [📡 현재 지수 불러오기] 버튼이 보인다', gmkt['shown'] and 'admin-only' not in gmkt['cls'], gmkt)
+        check('게스트 390 — 지수 카드 3개와 숫자가 그대로 렌더된다',
+              gmkt['cards'] == 3 and gmkt['color'].startswith('rgb('), gmkt)
         pg3.screenshot(path=os.path.join(SHOTS, 'limitup-guest.png'))
         ctx.close()
         b.close()

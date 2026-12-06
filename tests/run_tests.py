@@ -1358,6 +1358,34 @@ def run():
               max(_phr, key=len))
         check('fetch_market.py 날씨 조회는 5초 타임아웃으로 짧게 끊긴다', _fm.WEATHER_TIMEOUT == 5, _fm.WEATHER_TIMEOUT)
 
+        # us_summary — 한국어 이슈·섹터는 10분 자동 갱신이 덮어쓰지 않는다(같은 미국장 안에서는 보존)
+        _orig_quote, _orig_news, _orig_sec = _fm.yahoo_quote, _fm.us_news, _fm.us_sector_moves
+        _fm.yahoo_quote = lambda sym: (100.0, 1.23, '2026-12-04T16:00:00-05:00', '12/04 마감(미국)')
+        _fm.us_news = lambda n: ['새로 읽은 헤드라인']
+        _fm.us_sector_moves = lambda: (['반도체 +1.0%'], ['에너지 -1.0%'])
+        _old_us = {'as_of': '12/04 마감(미국)', 'issues': ['사람이 적은 이슈'], 'sectors_up': ['사람 상승'],
+                   'sectors_down': ['사람 하락'], 'note': '사람 메모'}
+        _same = _fm.us_summary(_old_us)
+        check('fetch_market.py — 같은 미국장(as_of)이면 사람이 적은 이슈·섹터·메모를 보존',
+              _same['issues'] == ['사람이 적은 이슈'] and _same['sectors_up'] == ['사람 상승']
+              and _same['sectors_down'] == ['사람 하락'] and _same['note'] == '사람 메모', _same)
+        _new = _fm.us_summary(dict(_old_us, as_of='12/03 마감(미국)'))
+        check('fetch_market.py — 새 미국장이 시작되면 새로 읽은 이슈·섹터로 갱신',
+              _new['issues'] == ['새로 읽은 헤드라인'] and _new['sectors_up'] == ['반도체 +1.0%']
+              and _new['sectors_down'] == ['에너지 -1.0%'] and _new['as_of'] == '12/04 마감(미국)', _new)
+        _fmt = _fm.us_summary({'as_of': '', 'issues': [], 'sectors_up': [], 'sectors_down': []})
+        check('fetch_market.py — 기존 값이 비어 있으면 새로 읽은 값으로 채운다',
+              _fmt['issues'] == ['새로 읽은 헤드라인'] and _fmt['sectors_up'] == ['반도체 +1.0%'], _fmt)
+        _fm.yahoo_quote, _fm.us_news, _fm.us_sector_moves = _orig_quote, _orig_news, _orig_sec
+
+        # 평일 장중 10분 자동 갱신 워크플로 — 스케줄·수동 실행·main/gh-pages 반영
+        _wf = os.path.join(harness.ROOT, '.github', 'workflows', 'market-update.yml')
+        _wf_txt = open(_wf, encoding='utf-8').read() if os.path.exists(_wf) else ''
+        check('GitHub Actions — 평일 장중 10분(*/10 0-6 * * 1-5) 지수 갱신 워크플로',
+              "*/10 0-6 * * 1-5" in _wf_txt and 'fetch_market.py' in _wf_txt, _wf)
+        check('워크플로 — 수동 실행(workflow_dispatch)과 main·gh-pages 양쪽 반영',
+              'workflow_dispatch' in _wf_txt and 'HEAD:main' in _wf_txt and 'HEAD:gh-pages' in _wf_txt, _wf_txt[:80])
+
         def market_body(weather_date=None, weather=None):
             import copy
             d = copy.deepcopy(market_file)
@@ -2643,6 +2671,165 @@ def run():
         gq.screenshot(path=os.path.join(SHOTS_DIR, 'trading-day-guest-390.png'))
         cg2.close()
         ct.close()
+
+        # ---------------------------------------------------------------- 13b. 마케뷰 — 최신 지수 자동 반영 · 게스트 버튼 · 쨍한 숫자
+        print('\n[13b] 마케뷰 최신 지수 · 게스트 버튼 · 숫자 색상')
+        import copy as _cp
+        _mk = json.load(open(os.path.join(harness.ROOT, 'market.json'), encoding='utf-8'))
+        _mkv = [(_mk.get(k) or {}).get('value') for k in ('kospi', 'kosdaq', 'futures')]
+
+        def guest_stale(newer=False):
+            g = _cp.deepcopy(GUEST_PAYLOAD)
+            sc = {
+                'kospi': {'value': '5,518.27', 'pct': 3.17, 'trend': 'up', 'asOf': '12/03 장 마감', 'status': 'CLOSE'},
+                'kosdaq': {'value': '756.13', 'pct': 3.27, 'trend': 'up', 'asOf': '12/03 장 마감', 'status': 'CLOSE'},
+                'futures': {'value': '855.75', 'pct': 3.0, 'trend': 'up', 'asOf': '12/03 15:22 장중', 'status': 'OPEN'},
+                'stamp': '12/03 15:42', 'at': '2026-12-03T15:42:46+09:00', 'source': 'naver',
+                'us': {'note': '', 'issues': ['12/03 미국장 이슈'], 'up': [], 'down': [],
+                       'indices': [{'name': '다우', 'value': '51,156.87', 'pct': -0.2}],
+                       'asOf': '12/03 마감(미국)', 'edited': False},
+                'watchlist': [], 'rules': [], 'memo': '',
+            }
+            if newer:
+                sc.update({'stamp': '12/06 17:30', 'at': '2026-12-06T17:30:00+09:00'})
+                for k, v in (('kospi', '5,999.99'), ('kosdaq', '799.99'), ('futures', '899.99')):
+                    sc[k] = dict(sc[k], value=v)
+            g['entries']['2026-12-04'] = {'demo': False, 'updatedAt': 1796484001097,
+                                          'scenario': sc, 'journal': {}}
+            return g
+
+        MK_STATE = """() => {
+            const q = (s) => document.querySelector(s);
+            return { date: TT.state.ui.date, mode: TT.state.mode,
+                vals: ['kospi','kosdaq','futures'].map(k => (q('.mcard[data-key="' + k + '"] input') || {}).value),
+                feet: Array.from(document.querySelectorAll('.mc-foot')).map(e => e.innerText.trim()),
+                stamp: (q('.mk-stamp') || {}).innerText || '',
+                us: (q('.us-box') || {}).innerText ? q('.us-box').innerText.replace(/\\n/g, ' ') : '',
+                btn: !!q('#btn-market'), btnShown: !!(q('#btn-market') || {}).offsetParent,
+                btnCls: (q('#btn-market') || {}).className || '',
+                btnTxt: (q('#btn-market') || {}).innerText || '' };
+        }"""
+
+        def open_guest(payload, route_market=None):
+            ctx = new_context(browser, mobile=True)
+            ctx.route('**/guest/data.json*', lambda r: r.fulfill(
+                status=200, headers={'content-type': 'application/json'},
+                body=json.dumps(payload, ensure_ascii=False)))
+            ctx.route('**/guest/images/**', lambda r: r.fulfill(
+                status=200, headers={'content-type': 'image/png'},
+                body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+            if route_market:
+                ctx.route('**/market.json*', route_market)
+            pg = ctx.new_page()
+            collect_errors(pg, errs)
+            pg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+            unlock(pg, '2027')
+            pg.wait_for_timeout(1300)
+            return ctx, pg
+
+        _cgm, _g0 = open_guest(guest_stale())
+        _auto = _g0.evaluate(MK_STATE)
+        info('게스트 12/04 마켓뷰: ' + str(_auto['vals']) + ' / ' + _auto['stamp'])
+        check('게스트 — 12/04 엔트리에 12/03 값이 남아 있어도 market.json 최신 지수를 보여 준다',
+              _auto['date'] == '2026-12-04' and _auto['vals'] == _mkv, (_auto['vals'], _mkv))
+        check('게스트 — 지수 기준 시각도 12/04 장 마감',
+              all('12/04' in x for x in _auto['feet']), _auto['feet'])
+        check('게스트 — 나스닥 아침 소식도 market.json 최신(12/04 미국장)',
+              '50,760.79' in _auto['us'] and '12/04' in _auto['us'] and '51,156.87' not in _auto['us'],
+              _auto['us'][:160])
+        check('게스트 화면에도 [📡 현재 지수 불러오기] 버튼이 보인다(admin-only 아님)',
+              _auto['btn'] and _auto['btnShown'] and 'admin-only' not in _auto['btnCls'],
+              (_auto['btnShown'], _auto['btnCls']))
+        _g0.screenshot(path=os.path.join(SHOTS_DIR, 'market-auto-latest-guest-390.png'))
+
+        # 버튼을 직접 눌러도(게스트) 값이 그대로 - 읽기 전용 새로고침
+        _g0.evaluate("() => document.querySelector('#btn-market').click()")
+        _g0.wait_for_timeout(1100)
+        _after = _g0.evaluate(MK_STATE)
+        check('게스트가 버튼을 눌러도 최신 지수 그대로 · 저장되지 않는다',
+              _after['vals'] == _mkv and _after['mode'] == 'guest', (_after['vals'], _after['mode']))
+
+        # 색상 — 어두운 화면에서 쨍한 레드/시안 블루(발광)
+        _col = _g0.evaluate("""() => {
+            const e = TT.entryOf(TT.state.ui.date).scenario;
+            e.kospi = { value: '5,999.99', pct: 3.17, trend: 'up', asOf: '12/04 장 마감', status: 'CLOSE' };
+            e.kosdaq = { value: '799.99', pct: -3.27, trend: 'down', asOf: '12/04 장 마감', status: 'CLOSE' };
+            TT.renderAll();
+            const cs = (sel) => getComputedStyle(document.querySelector(sel));
+            const dark = { inpUp: cs('.mcard[data-key="kospi"] .mc-input').color,
+                           pctUp: cs('.mcard[data-key="kospi"] .mc-pct').color,
+                           pctUpBg: cs('.mcard[data-key="kospi"] .mc-pct').backgroundColor,
+                           shadow: cs('.mcard[data-key="kospi"] .mc-input').textShadow,
+                           inpDown: cs('.mcard[data-key="kosdaq"] .mc-input').color,
+                           pctDown: cs('.mcard[data-key="kosdaq"] .mc-pct').color,
+                           pctDownBg: cs('.mcard[data-key="kosdaq"] .mc-pct').backgroundColor };
+            document.documentElement.dataset.theme = 'light';
+            const light = { pctUpBg: cs('.mcard[data-key="kospi"] .mc-pct').backgroundColor,
+                            pctUp: cs('.mcard[data-key="kospi"] .mc-pct').color,
+                            inpUp: cs('.mcard[data-key="kospi"] .mc-input').color,
+                            pctDownBg: cs('.mcard[data-key="kosdaq"] .mc-pct').backgroundColor };
+            document.documentElement.dataset.theme = 'dark';
+            TT.renderAll();
+            return { dark, light };
+        }""")
+        _d = _col['dark']
+        check('어두운 화면 숫자 — 상승 고채도 레드 #FF4355', _d['inpUp'] == 'rgb(255, 67, 85)', _d['inpUp'])
+        check('어두운 화면 숫자 — 하락 시안 블루 #57C8FF', _d['inpDown'] == 'rgb(87, 200, 255)', _d['inpDown'])
+        check('어두운 화면 등락률 — 상승 #FF4A5C + 붉은 발광',
+              _d['pctUp'] == 'rgb(255, 74, 92)' and 'rgba(255, 44, 62' in _d['pctUpBg'], (_d['pctUp'], _d['pctUpBg']))
+        check('어두운 화면 등락률 — 하락 #5CCAFF + 파란 발광',
+              _d['pctDown'] == 'rgb(92, 202, 255)' and 'rgba(26, 150, 255' in _d['pctDownBg'], (_d['pctDown'], _d['pctDownBg']))
+        check('숫자에 발광(text-shadow)이 걸린다', 'rgba(255, 67, 85' in _d['shadow'] or 'rgba(255,67,85' in _d['shadow'], _d['shadow'])
+        check('라이트 화면에서도 또렷하다 — 흰 글씨 + 진한 빨강/파랑 배경',
+              _col['light']['pctUp'] == 'rgb(255, 255, 255)' and _col['light']['pctUpBg'] == 'rgb(238, 22, 38)'
+              and _col['light']['pctDownBg'] == 'rgb(10, 118, 240)', _col['light'])
+
+        # 엔트리가 오히려 더 새로우면 그대로 둔다
+        _cg3, _g3 = open_guest(guest_stale(newer=True))
+        _keep = _g3.evaluate(MK_STATE)
+        check('저장된 값(12/06 17:30)이 market.json 보다 새로우면 그대로 둔다',
+              _keep['vals'] == ['5,999.99', '799.99', '899.99'], _keep['vals'])
+        _cg3.close()
+
+        # 탭으로 돌아오면 조용히 최신 market.json — 5분 폴링
+        _live = {'doc': _cp.deepcopy(_mk)}
+        _cgv, _gv = open_guest(guest_stale(), route_market=lambda r: r.fulfill(
+            status=200, headers={'content-type': 'application/json'},
+            body=json.dumps(_live['doc'], ensure_ascii=False)))
+        _poll = _gv.evaluate("""() => ({ ms: TT.market.pollMs,
+            mon: TT.market.liveWindow(new Date('2026-12-07T10:00:00+09:00').getTime()),
+            sun: TT.market.liveWindow(new Date('2026-12-06T10:00:00+09:00').getTime()),
+            early: TT.market.liveWindow(new Date('2026-12-07T07:00:00+09:00').getTime()),
+            late: TT.market.liveWindow(new Date('2026-12-07T16:30:00+09:00').getTime()) })""")
+        check('장중 자동 폴링은 5분 간격', _poll['ms'] == 300000, _poll)
+        check('폴링 창은 평일 08:30~16:10 · 주말·새벽·밤은 쉼',
+              _poll['mon'] and not _poll['sun'] and not _poll['early'] and not _poll['late'], _poll)
+        _live['doc']['generated_at'] = '2026-12-04T16:05:00+09:00'
+        _live['doc']['stamp'] = '12/04 16:05'
+        _live['doc']['kospi'] = dict(_live['doc']['kospi'], value='5,250.00', change_pct=-4.85, as_of='12/04 장 마감')
+        _gv.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+        _gv.wait_for_timeout(1400)
+        _vv = _gv.evaluate(MK_STATE)
+        check('탭으로 돌아오면 market.json 을 조용히 다시 받아 최신 값으로',
+              _vv['vals'][0] == '5,250.00' and '12/04' in _vv['stamp'], (_vv['vals'], _vv['stamp']))
+        _cgv.close()
+        _cgm.close()
+
+        # 관리자 — 빈 지난 개장일에 지수를 깔아 “기록 있는 날”로 만들지 않는다 · 버튼은 보인다
+        _cga = new_context(browser)
+        _ga = _cga.new_page()
+        collect_errors(_ga, errs)
+        _ga.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(_ga, '1119')
+        _ga.wait_for_timeout(1300)
+        _adm = _ga.evaluate("""() => ({ date: TT.state.ui.date, mode: TT.state.mode,
+            scDays: TT.monthStats('2026-12').scDays,
+            kospi: TT.entryOf('2026-12-04').scenario.kospi.value,
+            btnShown: !!(document.querySelector('#btn-market') || {}).offsetParent }) """)
+        check('관리자 화면에도 [📡 현재 지수 불러오기] 버튼이 보인다', _adm['btnShown'], _adm)
+        check('빈 지난 개장일에 지수를 채워 기록 일수로 세지 않는다',
+              _adm['scDays'] == 0 and not _adm['kospi'], _adm)
+        _cga.close()
 
         browser.close()
 

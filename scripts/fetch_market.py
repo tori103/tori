@@ -11,7 +11,8 @@
   · 조회하지 못한 지수는 파일에 넣지 않습니다. 수치를 지어내지 않습니다.
   · 국내 지수(코스피·코스닥)를 둘 다 실패하면 기존 market.json 을 덮어쓰지 않습니다.
   · us_summary 의 핵심 이슈·상승/하락 섹터·한 줄 요약은 사람이 적는 값이라,
-    기존 market.json 에 있으면 그대로 보존하고 없을 때만 빈 목록으로 둡니다.
+    같은 미국장(as_of) 안에서는 기존 market.json 값을 그대로 보존하고(10분 자동 갱신이 문장을 덮어쓰지 않게),
+    새 미국장이 시작됐거나 비어 있을 때만 새로 읽은 값으로 채웁니다.
   · 관심종목 시세(watchlist_quotes)도 기존 값을 보존하고, 새로 읽은 것만 덮어씁니다.
   · 날씨는 지수를 모두 읽은 뒤에 5초 타임아웃으로 조회합니다 — 날씨가 늦거나 실패해도
     지수 수집을 막지 않고, 실패하면 기존 weather 값을 그대로 둡니다.
@@ -282,12 +283,24 @@ def us_summary(existing):
         print('  ✗ 뉴스 헤드라인 조회 실패 — %s: %s' % (type(exc).__name__, exc), file=sys.stderr)
     up, down = us_sector_moves()
 
+    old_as_of = str(old.get('as_of') or '')
+    new_as_of = as_of or old_as_of
+    same_session = bool(old_as_of) and new_as_of == old_as_of
+
+    def keep_list(key, fresh):
+        """같은 미국장(as_of) 안에서는 기존 한국어 이슈·섹터를 그대로 둔다.
+        10분마다 도는 자동 갱신이 사람이 적어 둔 문장을 덮어쓰지 않게."""
+        old_list = [str(x) for x in (old.get(key) or []) if str(x).strip()]
+        if same_session and old_list:
+            return old_list
+        return fresh or old_list
+
     return {
-        'as_of': as_of or str(old.get('as_of') or ''),
+        'as_of': new_as_of,
         'indices': indices,
-        'issues': issues or [str(x) for x in (old.get('issues') or []) if str(x).strip()],
-        'sectors_up': up or [str(x) for x in (old.get('sectors_up') or []) if str(x).strip()],
-        'sectors_down': down or [str(x) for x in (old.get('sectors_down') or []) if str(x).strip()],
+        'issues': keep_list('issues', issues),
+        'sectors_up': keep_list('sectors_up', up),
+        'sectors_down': keep_list('sectors_down', down),
         'note': str(old.get('note') or ''),
     }
 

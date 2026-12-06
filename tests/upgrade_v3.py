@@ -536,6 +536,22 @@ def run():
 
         ctx.close()
 
+        # ---------------------------------------------------------------- 마케뷰 — 최신 지수 · 쨍한 숫자 색
+        print('\n[H] 마케뷰 — market.json 최신 · 숫자 색')
+        html = open(os.path.join(harness.ROOT, 'index.html'), encoding='utf-8').read()
+        mk = json.load(open(os.path.join(harness.ROOT, 'market.json'), encoding='utf-8'))
+        us = mk.get('us_summary') or {}
+        us_idx = us.get('indices') or []
+        nsx = mk.get('nasdaq') or {}
+        check('market.json — 미국 3대 지수와 나스닥 as_of 가 같은 최신 미국장',
+              len(us_idx) == 3 and nsx.get('as_of') == us.get('as_of') and bool(nsx.get('as_of')), (nsx.get('as_of'), us.get('as_of')))
+        check('market.json — 나스닥 값이 us_summary 의 나스닥과 같다',
+              any(x.get('name') == '나스닥' and x.get('value') == nsx.get('value') for x in us_idx), nsx.get('value'))
+        check('마케뷰 숫자 색 — 상승 #FF4355 · 하락 #57C8FF + 발광',
+              '#ff4355' in html and '#57c8ff' in html and 'text-shadow:0 0 6px rgba(255,67,85' in html, '')
+        check('마케뷰 [📡 현재 지수 불러오기] 버튼이 게스트에도 보인다(admin-only 아님)',
+              'id="btn-market"' in html and 'admin-only" id="btn-market"' not in html, '')
+
         # 콘솔 오류 집계
         print('\n[E] 콘솔 오류')
         js_errs = [e for e in errs if e[0] == 'pageerror']
