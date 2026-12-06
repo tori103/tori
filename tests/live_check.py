@@ -29,6 +29,8 @@ with sync_playwright() as pw:
         tags: TT.tags.list,
         viewerZ: getComputedStyle(document.querySelector('#viewer')).zIndex,
         liveBadge: !!document.querySelector('#live-badge'),
+        hdrBubbleDur: getComputedStyle(document.querySelector('.tori-bubble.is-header')).animationDuration,
+        hdrBubble: document.querySelector('.tori-bubble.is-header').textContent.trim(),
         date: TT.state.ui.date,
         entries: Object.keys(TT.state.entries).length,
         hdr: Math.round(document.querySelector('.topbar').getBoundingClientRect().height),
