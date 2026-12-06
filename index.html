@@ -2579,7 +2579,10 @@ function save(opts) {
     else toast('이 브라우저 저장 공간이 부족해요 · 동기화로 백업해 주세요');
   }
   paintSaveState();
-  if (!opts.skipCloud) scheduleSync(opts.immediate ? 400 : SYNC_DELAY);
+  if (!opts.skipCloud) {
+    autoPubDirty = true;      /* 이 기기에서 고친 내용 — 동기화가 끝나면 게스트에도 조용히 반영 */
+    scheduleSync(opts.immediate ? 400 : SYNC_DELAY);
+  }
 }
 
 function saveSoon() {
@@ -3379,6 +3382,7 @@ async function syncNow(opts) {
     saveGithub();
     syncBusy = false;
     setSync('ok');
+    if (autoPubDirty) scheduleAutoGuestPublish();   /* 저장 → 동기화 끝 → 4.5초 뒤 게스트 자동 반영 */
     if (!opts.quiet) toast(changed ? 'GitHub에서 최신 기록을 받아왔어요 · ' + nowHm() : '동기화 완료 · ' + nowHm());
   } catch (err) {
     syncBusy = false;
@@ -6376,8 +6380,18 @@ async function ghCommitFiles(cfg, branch, files, message) {
 }
 
 let publishing = false;
-async function publishGuest() {
-  if (publishing) return false;
+/* 저장 후 자동 게스트 발행 — 마지막 변경 뒤 4.5초 기다렸다가 조용히 한 번 발행한다 */
+const AUTO_PUB_DELAY = 4500;
+let autoPubTimer = 0;
+let autoPubPending = false;
+let autoPubDirty = false;      /* 이 기기에서 고친 내용이 아직 게스트에 반영되지 않았는지 */
+let autoPubLastAt = null;
+let autoPubLastOk = null;
+
+async function publishGuest(opts) {
+  opts = opts || {};
+  const quiet = !!opts.quiet;          /* 자동 발행 — 모달·버튼·실패 경고 없이 조용히 */
+  if (publishing) { if (quiet) autoPubPending = true; return false; }
   const logEl = $('#pub-log');
   const lines = [];
   const log = function (t, cls) {
@@ -6387,7 +6401,7 @@ async function publishGuest() {
   if (state.mode === 'guest') return false;
   if (!ghReady()) { log('GitHub 연결(PAT)이 필요합니다 · 설정 → GitHub 동기화에서 토큰을 넣어 주세요', 'bad'); return false; }
   publishing = true;
-  const btn = $('#btn-publish-go');
+  const btn = quiet ? null : $('#btn-publish-go');
   if (btn) { btn.disabled = true; btn.textContent = '발행 중…'; }
   try {
     log('1/4 차트 이미지를 비공개 저장소에 올리는 중…');
@@ -6448,11 +6462,17 @@ async function publishGuest() {
     refreshPubUi();
     log('완료 · ' + nowHm() + ' · 게스트(2027)는 토큰 없이 이 내용을 볼 수 있어요', 'good');
     if (btn) btn.textContent = '다시 발행';
-    toast('게스트 발행 완료 · ' + paths.length + '장');
+    if (quiet) {
+      setPubState('자동 발행됨 · ' + nowHm(), 'ok');
+      toast('게스트 자동 반영 완료 · ' + nowHm());
+    } else {
+      toast('게스트 발행 완료 · ' + paths.length + '장');
+    }
     return true;
   } catch (err) {
     console.warn('[ttsl] 게스트 발행 실패', err);
     log('발행 실패 · ' + ghErrText(err), 'bad');
+    if (quiet) setPubState('자동 발행 실패', 'err');
     if (err && (err.status === 403 || err.status === 404)) {
       log('공개 저장소 ' + PUB_REPO.owner + '/' + PUB_REPO.repo + ' 에 Contents: Read and write 권한이 있는 PAT인지 확인해 주세요.', 'bad');
     }
@@ -6462,6 +6482,49 @@ async function publishGuest() {
     publishing = false;
     if (btn) btn.disabled = false;
   }
+}
+
+/* ---------- 저장 후 자동 게스트 발행 ----------
+   관리자 화면에서 비공개 저장소 동기화(월별 기록·이미지 업로드)가 끝나면
+   마지막 변경에서 4.5초를 기다렸다가 게스트 발행을 조용히 한 번 실행한다.
+   연달아 고치면 타이머를 다시 잡아 마지막 변경 뒤 한 번만 발행되고,
+   발행 중에 또 고치면(autoPubPending) 끝난 직후 한 번 더 발행해 빠뜨리지 않는다. */
+function setPubState(text, cls) {
+  const st = $('#pub-state');
+  if (!st) return;
+  st.textContent = text;
+  st.className = 'cloud-state' + (cls ? ' ' + cls : '');
+}
+function autoPubAllowed() {
+  return state.mode !== 'guest' && ghReady();
+}
+function scheduleAutoGuestPublish(delay) {
+  if (!autoPubAllowed()) return false;
+  clearTimeout(autoPubTimer);
+  autoPubTimer = setTimeout(function () {
+    autoPubTimer = 0;
+    runAutoGuestPublish();
+  }, delay == null ? AUTO_PUB_DELAY : delay);
+  return true;
+}
+function cancelAutoGuestPublish() {
+  clearTimeout(autoPubTimer);
+  autoPubTimer = 0;
+}
+async function runAutoGuestPublish() {
+  if (!autoPubAllowed()) return false;
+  if (isLocked()) return false;        /* 잠겨 있으면 다음 동기화 때로 미룬다(변경 표시는 남긴다) */
+  if (publishing) { autoPubPending = true; return false; }
+  autoPubDirty = false;
+  autoPubPending = false;
+  const ok = await publishGuest({ quiet: true });
+  autoPubLastAt = new Date();
+  autoPubLastOk = ok;
+  if (autoPubPending) {                /* 발행 중에 또 고쳤으면 끝난 직후 한 번 더 */
+    autoPubPending = false;
+    scheduleAutoGuestPublish(800);
+  }
+  return ok;
 }
 
 /* ============================================================
@@ -7336,6 +7399,10 @@ function init() {
            nextTradingDay: nextTradingDay, latestTradingDay: latestTradingDay, holidayReason: holidayReason,
            openDate: openDate, holidays: KRX_HOLIDAYS },
     publishGuest: publishGuest, publishSummary: publishSummary, applyModeChrome: applyModeChrome,
+    autoPub: { schedule: scheduleAutoGuestPublish, cancel: cancelAutoGuestPublish, run: runAutoGuestPublish,
+               delayMs: AUTO_PUB_DELAY, publishing: function () { return publishing; },
+               state: function () { return { timer: !!autoPubTimer, pending: autoPubPending, dirty: autoPubDirty,
+                                             lastOk: autoPubLastOk, lastAt: autoPubLastAt }; } },
     renderAll: renderAll, hash: hashText, enterMode: enterMode, save: save,
     renderKPIs: renderKPIs, renderDateBar: renderDateBar, renderCalendar: renderCalendar, renderPanel: renderPanel,
     renderMonthLog: renderMonthLog, renderGallery: renderGallery, renderViewer: renderViewer,
