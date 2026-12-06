@@ -1325,7 +1325,7 @@ def run():
         }"""
 
         LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
-        LOCK_GREET_LINES = (LOCK_TEXT, '원칙을 지키려는 우리 형의 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',
+        LOCK_GREET_LINES = (LOCK_TEXT, '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',
                             '내가 옆에서 다 기록해 두고 있어 🐶')
 
         def inside(box, outer):

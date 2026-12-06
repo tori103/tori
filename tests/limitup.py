@@ -27,7 +27,7 @@ RESULTS = []
 HERE = harness.ROOT
 SHOTS = os.path.join(os.path.dirname(HERE), 'shots')   # work/shots
 LU1 = '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾'   # 옛 게스트 문구 — 게스트 맞이 목록(헤더 풀)에서 빠져야 한다
-LUN = '원칙을 지키려는 우리 형의 노력이 매일 조용히 쌓이고 있는 곳이야 🐾'   # 잠금 화면 2번째 인사
+LUN = '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾'   # 잠금 화면 2번째 인사
 LU2 = '내가 옆에서 다 기록해 두고 있어 🐶'
 LOCK0 = 'Hi~ 어서와 난 토리야~❤️'
 
@@ -92,7 +92,7 @@ def run():
     print('\n[0] 코드 — 인사 문구·목록')
     check('잠금 기본 인사에서 쉼표를 뺐다', '어서와, 난 토리야' not in html and LOCK0 in html)
     check('잠금 인사 목록: 기본 → 새 문구 2개 순서',
-          "const LOCK_GREETINGS = [\n  'Hi~ 어서와 난 토리야~❤️',\n  '원칙을 지키려는 우리 형의 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',\n  '내가 옆에서 다 기록해 두고 있어 🐶'\n]" in html)
+          "const LOCK_GREETINGS = [\n  'Hi~ 어서와 난 토리야~❤️',\n  '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',\n  '내가 옆에서 다 기록해 두고 있어 🐶'\n]" in html)
     check('잠금 2번째 인사는 노력이 뒤에 쉼표 없이 한 문장', LUN in html and '노력이, 매일' not in html)
     i_dog = html.find('const TORI_DOG_LINES')
     check('잠금 말풍선 주기는 2.8초(CSS animation-duration:2.8s)',
@@ -111,6 +111,17 @@ def run():
           i_guest >= 0 and LU1 not in g_block, g_block.count(LU1))
     check('옛 문구는 문서 전체에서도 사라졌다(잠금 인사는 새 문구 그대로)',
           LU1 not in html and LUN in html)
+    check('잠금 제목에 화이트·샴페인 실버 그라데이션(다크) — 220%·clip:text·투명 글자',
+          'linear-gradient(90deg,#ffffff 0%,#f5e2ba 35%,#cbd5e1 62%,#ffffff 85%,#f5e2ba 100%)' in html
+          and 'background-size:220% auto' in html and '-webkit-background-clip:text' in html
+          and 'background-clip:text' in html and 'color:transparent' in html)
+    check('잠금 제목이 7초에 걸쳐 은은히 흐른다(lockTitleFlow 7s ease-in-out infinite)',
+          'animation:lockTitleFlow 7s ease-in-out infinite' in html and '@keyframes lockTitleFlow{' in html)
+    check('라이츠 모드 잠금 제목은 진한 슬레이트·샴페인 그라데이션으로 대비 유지',
+          'html[data-theme="light"] .lock-card h1{' in html
+          and 'linear-gradient(90deg,#141b2b 0%,#7d5f28 35%,#42506a 62%,#141b2b 85%,#7d5f28 100%)' in html)
+    check('모션 감소 설정에서 제목 흐름을 멈춘다',
+          '.lock-card h1{animation:none;background-position:50% 50%}' in html)
 
     with sync_playwright() as pw:
         b = pw.chromium.launch()
@@ -125,6 +136,29 @@ def run():
         lock = pg.evaluate("""() => ({ t: document.querySelector('.tori-bubble.is-lock').textContent.trim(),
             list: TT.lockGreetings.list, anim: getComputedStyle(document.querySelector('.tori-bubble.is-lock')).animationName })""")
         check('잠금 첫 인사는 “Hi~ 어서와 난 토리야~❤️”', lock['t'] == LOCK0, lock['t'])
+        h1s = pg.evaluate("""() => { const el = document.querySelector('.lock-card h1'); const cs = getComputedStyle(el);
+            return { text: el.textContent.trim(), clip: cs.webkitBackgroundClip || cs.backgroundClip,
+                     fill: cs.webkitTextFillColor, color: cs.color, size: cs.backgroundSize,
+                     anim: cs.animationName, dur: cs.animationDuration, iter: cs.animationIterationCount,
+                     bg: cs.backgroundImage, rect: el.getBoundingClientRect().width }; }""")
+        check('잠금 제목은 “Tori Trade Setup & Log” — 글자가 그라데이션으로 잘따인다(clip:text·투명)',
+              h1s['text'] == 'Tori Trade Setup & Log' and h1s['clip'] == 'text'
+              and h1s['color'] == 'rgba(0, 0, 0, 0)', {k: h1s[k] for k in ('clip', 'color', 'fill')})
+        check('잠금 제목 그라데이션은 흰색·샴페인·실버 3색, 7초 무한 흐름',
+              'rgb(245, 226, 186)' in h1s['bg'] and 'rgb(203, 213, 225)' in h1s['bg']
+              and h1s['anim'] == 'lockTitleFlow' and h1s['dur'] == '7s' and h1s['iter'] == 'infinite',
+              (h1s['bg'][:80], h1s['anim'], h1s['dur'], h1s['iter']))
+        check('잠금 제목 배경은 220% 로 넓혀 흐를 여지를 만든다', h1s['size'].startswith('220%') or '220%' in h1s['size'], h1s['size'])
+        moved = pg.evaluate("""() => { const el = document.querySelector('.lock-card h1');
+            const a = getComputedStyle(el).backgroundPosition;
+            return new Promise(r => setTimeout(() => r([a, getComputedStyle(el).backgroundPosition]), 900)); }""")
+        check('시간이 지나면 그라데이션 위치가 실제로 움직인다', moved[0] != moved[1], moved)
+        lt = pg.evaluate("""() => { document.documentElement.setAttribute('data-theme', 'light');
+            const cs = getComputedStyle(document.querySelector('.lock-card h1'));
+            return { bg: cs.backgroundImage, color: cs.color }; }""")
+        check('라이츠 모드에서는 진한 슬레이트·샴페인 그라데이션으로 바뀌어 흰 배경에서도 보인다',
+              'rgb(20, 27, 43)' in lt['bg'] and 'rgb(125, 95, 40)' in lt['bg'] and lt['color'] == 'rgba(0, 0, 0, 0)', lt['bg'][:90])
+        pg.evaluate("() => document.documentElement.removeAttribute('data-theme')")
         check('잠금 인사 목록 3개(기본 + 새 문구 2개)', lock['list'] == [LOCK0, LUN, LU2], lock['list'])
         seq = pg.evaluate("""() => { const out = [TT.lockGreetings.current()];
             out.push(TT.lockGreetings.next()); out.push(TT.lockGreetings.next()); out.push(TT.lockGreetings.next());
