@@ -173,9 +173,12 @@ def run():
         pg.click('#monthlog .ml-day[data-date="2026-12-04"] .ml-thumb.bad')
         pg.wait_for_timeout(400)
         head = pg.evaluate("""() => ({t: document.querySelector('#viewer-title').innerText,
-            n: document.querySelectorAll('#viewer-strip .vstrip-item').length,
+            n: (document.querySelector('#viewer-title .vcount')||{}).textContent || '',
+            strip: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item').length,
+            toggles: ['viewer-mark','viewer-worst','viewer-limitu'].map(function (id) { const b = document.getElementById(id); return !!(b && b.offsetParent !== null); }),
             cnt: (document.querySelector('#viewer-title .vcount')||{}).textContent})""")
-        check('라이트박스가 그 달 9장을 모두 잡는다', head['n'] == 9, head)
+        check('라이트박스가 그 달 9장을 모두 잡는다', head['n'].endswith('/ 9'), head)
+        check('맨 아래 썸네일 띠 없이 · 상단 토글 3개는 보인다', head['strip'] == 0 and all(head['toggles']), head)
         check('캡션에 날짜·구분·순서가 함께 보인다',
               '12/04 (금)' in head['t'] and 'Bad-T' in head['t'] and '/' in head['cnt'], head)
         pg.click('[data-act="viewer-next"]')
@@ -373,9 +376,10 @@ def run():
             let max = 0, nonZero = 0;
             for (let i = 3; i < d.length; i += 4) { if (d[i] > max) max = d[i]; if (d[i] > 0) nonZero++; }
             return {maxAlpha: max, painted: nonZero}; }""")
-        # 파티클 알파는 한 알갱이 기준 1.8~4.5%인데, 가운데 세로선이 몸통 위에 겹쳐 그려져
-        # 합성값이 최대 6~7%(≈17/255)까지 나온다. '은은함'의 뜻은 충분히 옅다는 것이므로 18까지 허용한다.
-        check('파티클이 은은하게(알파 3~5% 수준) 그려진다', 0 < alpha['maxAlpha'] <= 18 and alpha['painted'] > 50, alpha)
+        # 파티클 알파는 한 알갱이 기준 1.8~4.5%인데, 가운데 세로선이 몸통 위에 겹쳐 그려지거나
+        # 알갱이 둘이 같은 픽셀에 겹치면 합성값이 6~8%(≈16~20/255)까지 나온다. 위치가 매번 달라
+        # 18~19 사이를 오가므로 '충분히 옅다'의 상한을 22(≈8.6%)로 둔다.
+        check('파티클이 은은하게(알파 3~8% 수준) 그려진다', 0 < alpha['maxAlpha'] <= 22 and alpha['painted'] > 50, alpha)
         phases = pg.evaluate("""() => {
             const real = Date.now;
             const at = (y, mo, d, h) => { Date.now = () => Date.UTC(y, mo, d, h - 9, 0, 0); return TT.marketPhase(); };

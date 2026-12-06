@@ -773,6 +773,11 @@ html[data-theme="light"] .jt-block.bad .jt-title .badge{color:#fff;background:va
 .cc-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gain-2),var(--gain))}
 .cc-bar b{display:block;height:100%;background:linear-gradient(90deg,var(--loss-2),var(--loss))}
 .cal-cell .cc-pnl.flat{color:var(--faint)}
+/* 휴장일 — 장이 서지 않는 날: 흐리게, 눌리지 않게 (주말·공휴일·연말 휴장) */
+.cal-cell.off{opacity:.34;cursor:not-allowed;border-color:transparent;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 3px,transparent 3px 6px)}
+.cal-cell.off:hover{background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 3px,transparent 3px 6px);transform:none}
+.cal-cell.off.today{border-color:rgba(255,154,77,.28)}
+.cal-cell .cc-off{font-size:6.5px;font-weight:850;letter-spacing:-0.01em;color:#9aa8bd;line-height:1}
 .cal-legend{display:flex;align-items:center;gap:9px;padding:5px 13px 12px;font-size:9px;color:var(--faint);flex-wrap:wrap;letter-spacing:.02em}
 .cal-legend i{display:inline-flex;align-items:center;gap:4px;font-style:normal}
 .cal-legend .dot{width:6px;height:6px;border-radius:50%}
@@ -843,12 +848,7 @@ html[data-theme="light"] #viewer .btn{color:#e5edf8;border-color:rgba(255,255,25
 html[data-theme="light"] #viewer .btn-danger{color:#ffb4bf;border-color:rgba(255,122,148,.34);background:rgba(255,90,110,.10)}
 html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
 .swipe-hint{margin-left:auto;font-size:10px;color:#64748b;letter-spacing:.03em}
-/* 썸네일 줄은 자기 안에서만 가로 스크롤 — 부모 카드 너비를 절대 밀어내지 않는다 */
-.viewer-strip{display:flex;flex-wrap:nowrap;gap:6px;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
-  overflow-x:auto;overflow-y:hidden;padding-bottom:2px;flex:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
-.vstrip-item{flex:0 0 auto;width:58px;height:40px;border-radius:9px;overflow:hidden;border:2px solid transparent;opacity:.5;transition:opacity .15s,border-color .15s}
-.vstrip-item img{width:100%;height:100%;object-fit:cover}
-.vstrip-item.on{border-color:var(--gold);opacity:1}
+/* 썸네일 줄은 없앴다 — 순서·날짜는 맨 위 제목에, 넘기기는 화살표·밀기로 */
 
 /* ============================================================ Best 10 / Worst 5 */
 .gallery-card{box-sizing:border-box;width:min(980px, calc(100vw - 36px));max-width:calc(100vw - 36px);min-width:0;max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:var(--r-xl);
@@ -1271,6 +1271,27 @@ html[data-locked] #bg-fx{display:none}
 .viewer-title .vkind.bad{background:rgba(239,63,92,.18);color:#ffb3c0;border-color:rgba(239,63,92,.36)}
 .viewer-title .vkind.gal{background:rgba(255,198,92,.16);color:#ffd79a;border-color:rgba(255,198,92,.34)}
 .viewer-title .vkind.limitUp{background:rgba(255,107,61,.2);color:#ffb08a;border-color:rgba(255,107,61,.38)}
+/* 라이트박스 상단 — 종목명 줄과 그 아래 밀어 넘기기 안내 */
+#viewer .viewer-bar .viewer-title{flex:1 1 auto;align-content:flex-start}
+#viewer .viewer-bar .swipe-hint{margin-left:0;flex-basis:100%;font-size:10px;line-height:1.2;letter-spacing:.03em;color:#94a3b8}
+/* Good-T/Bad-T 배지 옆 작은 토글 3개 — 놓쳤거나 빼고 싶은 차트를 여기서 바로 */
+.vk-toggles{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.vk-btn{height:20px;padding:0 7px;border-radius:6px;font-size:9px;font-weight:900;letter-spacing:-0.01em;line-height:18px;
+  color:#cbd5e1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);white-space:nowrap;
+  transition:all .14s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.vk-btn:hover{background:rgba(255,255,255,.13);color:#fff}
+.vk-btn.on.best{background:linear-gradient(180deg,#ffd27a,#e9a228);border-color:transparent;color:#231a05}
+.vk-btn.on.worst{background:linear-gradient(180deg,#ff9aa8,#e83b57);border-color:transparent;color:#2a0810}
+.vk-btn.on.fire{background:linear-gradient(180deg,#ff8a5b,#e8382f);border-color:transparent;color:#fff}
+.vk-btn[hidden]{display:none}
+@media (max-width:760px){
+  .vk-btn{height:21px;padding:0 6px;font-size:8.5px;line-height:19px}
+  #viewer .viewer-title{gap:5px}
+  #viewer .viewer-title b{font-size:12.5px}
+  /* 좁은 화면: 종목명 줄 → 안내 문구 → 토글 순서로 내려 “종목명 바로 아래”를 지킨다 */
+  #viewer .viewer-title .swipe-hint{order:1;flex-basis:100%}
+  #viewer .viewer-title .vk-toggles{order:2;flex-basis:100%}
+}
 .btn.btn-fire{background:linear-gradient(180deg,#ff8a5b,#e8382f);border-color:transparent;color:#fff}
 .btn.btn-fire:hover{filter:brightness(1.08)}
 .vcoach-ro{font-size:10.5px;color:#f0d9b0}
@@ -1533,15 +1554,15 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
     <!-- 날짜 바 -->
     <div class="datebar">
       <div class="db-left">
-        <button type="button" class="nav-btn" data-act="prev-day" aria-label="이전 날">‹</button>
+        <button type="button" class="nav-btn" data-act="prev-day" aria-label="이전 개장일" title="이전 개장일 (휴장일 건너뜀)">‹</button>
         <div class="db-date">
           <div class="db-line"><span class="db-day num" id="date-day">--</span>
             <span class="db-meta"><b id="date-label">날짜</b><span class="dow" id="date-dow">월</span></span>
           </div>
           <div class="date-sub" id="date-sub">기록을 불러오는 중…</div>
         </div>
-        <button type="button" class="nav-btn" data-act="next-day" aria-label="다음 날">›</button>
-        <button type="button" class="btn btn-sm" data-act="today">오늘</button>
+        <button type="button" class="nav-btn" data-act="next-day" aria-label="다음 개장일" title="다음 개장일 (휴장일 건너뜀)">›</button>
+        <button type="button" class="btn btn-sm" data-act="today" title="오늘(휴장일이면 가장 최근 개장일)로 이동">오늘</button>
         <label class="date-pick" title="날짜 직접 선택"><input type="date" id="date-input" aria-label="날짜 직접 선택"></label>
       </div>
       <div class="db-right">
@@ -1633,12 +1654,8 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
       <textarea class="viewer-coach" id="viewer-coach" rows="1" maxlength="140" placeholder="이 차트의 타점 코칭 한 줄 — 어디서 진입·청산했어야 했는지" aria-label="차트 타점 코칭"></textarea>
     </div>
     <div class="viewer-foot">
-      <button type="button" class="btn btn-sm admin-only" data-act="viewer-limitu" id="viewer-limitu">🔥 상한가</button>
-      <button type="button" class="btn btn-sm admin-only" data-act="viewer-mark" id="viewer-mark">★ Best</button>
       <button type="button" class="btn btn-sm btn-danger admin-only" data-act="viewer-del">🗑 이 날짜에서 삭제</button>
-      <span class="swipe-hint">← 좌우로 밀어 넘기기 →</span>
     </div>
-    <div class="viewer-strip" id="viewer-strip"></div>
   </div>
 </div>
 
@@ -1852,6 +1869,83 @@ const monthOf = d => String(d).slice(0, 7);
 /* '오늘'은 기기 시간대와 상관없이 한국 시간(KST) 기준으로 잡는다. */
 function kstNow() { return new Date(Date.now() + 9 * 3600 * 1000); }
 function todayKst() { const d = kstNow(); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+
+/* ============================================================
+   한국 증시 휴장일(KRX) — 주말 · 법정공휴일 · 대체공휴일 · 연말 휴장
+   매매일지는 '장이 선 날'에만 쓰는 기록이라 날짜 이동·달력·처음 열리는 날짜에서 휴장일을 건너뛴다.
+   2025~2026년은 한국거래소 공지 기준, 2027년은 「2027년 월력요항」으로 계산한 예정일이다.
+   표에 없는 해에도 주말 · 1/1 · 5/1 · 12/31 은 규칙으로 휴장 처리한다.
+   (임시공휴일·선거일은 정부 발표로 정해지므로, 새로 생기면 아래 표에 한 줄 추가하면 된다)
+   ============================================================ */
+const KRX_HOLIDAYS = {
+  /* ---- 2025 ---- */
+  '2025-01-01': '신정',
+  '2025-01-27': '설 연휴 임시공휴일',
+  '2025-01-28': '설 연휴', '2025-01-29': '설날', '2025-01-30': '설 연휴',
+  '2025-03-03': '삼일절 대체공휴일',
+  '2025-05-01': '근로자의 날',
+  '2025-05-05': '어린이날·부처님오신날', '2025-05-06': '대체공휴일',
+  '2025-06-03': '대통령 선거일', '2025-06-06': '현충일',
+  '2025-08-15': '광복절',
+  '2025-10-03': '개천절', '2025-10-06': '추석 연휴', '2025-10-07': '추석',
+  '2025-10-08': '추석 연휴 대체공휴일', '2025-10-09': '한글날',
+  '2025-12-25': '성탄절', '2025-12-31': '연말 휴장일',
+  /* ---- 2026 ---- */
+  '2026-01-01': '신정',
+  '2026-02-16': '설 연휴', '2026-02-17': '설날', '2026-02-18': '설 연휴',
+  '2026-03-02': '삼일절 대체공휴일',
+  '2026-05-01': '노동절(근로자의 날)', '2026-05-05': '어린이날',
+  '2026-05-25': '부처님오신날 대체공휴일',
+  '2026-06-03': '전국동시지방선거',
+  '2026-07-17': '제헌절',
+  '2026-08-17': '광복절 대체공휴일',
+  '2026-09-24': '추석 연휴', '2026-09-25': '추석',
+  '2026-10-05': '개천절 대체공휴일', '2026-10-09': '한글날',
+  '2026-12-25': '성탄절', '2026-12-31': '연말 휴장일',
+  /* ---- 2027 (월력요항 기준 예정) ---- */
+  '2027-01-01': '신정',
+  '2027-02-08': '설 연휴', '2027-02-09': '설날 대체공휴일',
+  '2027-03-01': '삼일절',
+  '2027-05-03': '노동절 대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+  '2027-07-19': '제헌절 대체공휴일',
+  '2027-08-16': '광복절 대체공휴일',
+  '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+  '2027-10-04': '개천절 대체공휴일', '2027-10-11': '한글날 대체공휴일',
+  '2027-12-27': '성탄절 대체공휴일', '2027-12-31': '연말 휴장일'
+};
+function isWeekendDate(ds) { const d = parseYmd(ds); const w = d.getDay(); return w === 0 || w === 6; }
+/* 휴장 사유 — 개장일이면 빈 문자열 */
+function holidayReason(ds) {
+  if (!isDate(ds)) return '';
+  if (isWeekendDate(ds)) return '주말';
+  if (KRX_HOLIDAYS[ds]) return KRX_HOLIDAYS[ds];
+  const md = String(ds).slice(5);
+  if (md === '01-01') return '신정';
+  if (md === '05-01') return '근로자의 날';
+  if (md === '12-31') return '연말 휴장일';
+  return '';
+}
+function isMarketHoliday(ds) { return !!holidayReason(ds); }
+function isTradingDay(ds) { return isDate(ds) && !isMarketHoliday(ds); }
+function prevTradingDay(ds) {
+  let d = shiftDate(ds, -1);
+  for (let i = 0; i < 400 && !isTradingDay(d); i++) d = shiftDate(d, -1);
+  return d;
+}
+function nextTradingDay(ds) {
+  let d = shiftDate(ds, 1);
+  for (let i = 0; i < 400 && !isTradingDay(d); i++) d = shiftDate(d, 1);
+  return d;
+}
+/* 그날이 개장일이면 그날, 휴장일이면 가장 최근 개장일 */
+function latestTradingDay(ds) {
+  let d = isDate(ds) ? ds : todayKst();
+  for (let i = 0; i < 400 && !isTradingDay(d); i++) d = shiftDate(d, -1);
+  return d;
+}
+/* 앱을 처음 열 때 보여 줄 날짜 — 오늘이 주말·공휴일이면 직전 개장일 */
+function openDate() { return latestTradingDay(todayKst()); }
+function holidayLabel(ds) { const r = holidayReason(ds); return r ? '휴장일 · ' + r : ''; }
 
 function parseNum(v) {
   if (typeof v === 'number') return isFinite(v) ? v : 0;
@@ -3724,7 +3818,8 @@ function startLockGreeting() {
 function renderDateBar() {
   const ds = state.ui.date;
   const d = parseYmd(ds);
-  const todayStr = ymd(new Date());
+  const todayStr = todayKst();
+  const openDs = openDate();
   $('#date-label').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';
   const dayEl = $('#date-day');
   if (dayEl) {
@@ -3739,9 +3834,23 @@ function renderDateBar() {
   const jn = hasJournal(e && e.journal);
   const sub = [];
   if (ds === todayStr) sub.push('오늘');
+  else if (ds === openDs && todayStr !== openDs) sub.push('최근 개장일');
   if (e && String(e.journal.study || '').trim()) sub.push('📚 공부방');
   sub.push(sc || jn ? '기록 있음' : '기록 없음');
   $('#date-sub').textContent = sub.join(' · ');
+  /* 오늘 버튼 — 오늘이 휴장일이면 최근 개장일로 데려간다는 걸 툴팁으로 알린다 */
+  const todayBtn = document.querySelector('.datebar [data-act="today"]');
+  if (todayBtn) {
+    const tip = todayStr === openDs
+      ? '오늘(' + dateDot(openDs) + ') 개장일로'
+      : '오늘 ' + dateDot(todayStr) + '은 휴장일(' + (holidayReason(todayStr) || '휴장') + ') — 최근 개장일 ' + dateDot(openDs) + '로 이동';
+    todayBtn.title = tip;
+    todayBtn.setAttribute('aria-label', tip);
+  }
+  const pv = document.querySelector('.datebar [data-act="prev-day"]');
+  const nx = document.querySelector('.datebar [data-act="next-day"]');
+  if (pv) { pv.title = '이전 개장일 (휴장일 건너뜀)'; pv.setAttribute('aria-label', '이전 개장일'); }
+  if (nx) { nx.title = '다음 개장일 (휴장일 건너뜀)'; nx.setAttribute('aria-label', '다음 개장일'); }
   const di = $('#date-input');
   if (di && document.activeElement !== di) di.value = ds;
 
@@ -4296,7 +4405,7 @@ function renderCalendar() {
   const first = new Date(y, mo - 1, 1);
   const startDow = first.getDay();
   const days = new Date(y, mo, 0).getDate();
-  const todayStr = ymd(new Date());
+  const todayStr = todayKst();
   const st = monthStats(month);
 
   let cells = '';
@@ -4307,12 +4416,14 @@ function renderCalendar() {
     const e = state.entries[ds];
     const has = hasContent(e);
     const info = st.byDate[ds];
+    const off = holidayReason(ds);
     const cls = ['cal-cell'];
     if (has) cls.push('has');
     if (ds === todayStr) cls.push('today');
     if (ds === state.ui.date) cls.push('sel');
     if (dow === 0) cls.push('sun');
     if (dow === 6) cls.push('sat');
+    if (off) cls.push('off');
     let badges = '';
     let counts = '';
     if (has) {
@@ -4324,6 +4435,14 @@ function renderCalendar() {
       } else {
         counts = '<span class="cc-pnl flat">–</span>';
       }
+    }
+    if (off) {
+      /* 휴장일 칸 — 장이 서지 않는 날이라 골라도 일지가 없다. 눌리지 않게 막고 사유를 툴팁으로 */
+      cells += '<button type="button" class="' + cls.join(' ') + '" disabled aria-disabled="true" title="' + dateLong(ds) +
+        ' · 휴장일(' + esc(off) + ')" aria-label="' + dateLong(ds) + ' 휴장일 ' + esc(off) + '">' +
+        '<span class="cc-d num">' + d + '</span>' + (has ? badges : '') +
+        '<span class="cc-off">휴장</span></button>';
+      continue;
     }
     cells += '<button type="button" class="' + cls.join(' ') + '" data-act="pick-date" data-date="' + ds + '" title="' + dateLong(ds) +
       (info ? ' · Good-T ' + info.good + ' · Bad-T ' + info.bad : '') + '">' +
@@ -4343,7 +4462,7 @@ function renderCalendar() {
     DAYS.map(function (d, i) { return '<div class="cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + d + '</div>'; }).join('') +
     cells +
     '</div>' +
-    '<div class="cal-legend"><i><span class="dot" style="background:var(--gain)"></span>Good-T</i><i><span class="dot" style="background:var(--loss)"></span>Bad-T</i><i>🌅 시나리오</i><i>🌆 일지</i><i style="color:var(--gold)">• 공부</i></div>';
+    '<div class="cal-legend"><i><span class="dot" style="background:var(--gain)"></span>Good-T</i><i><span class="dot" style="background:var(--loss)"></span>Bad-T</i><i>🌅 시나리오</i><i>🌆 일지</i><i style="color:var(--gold)">• 공부</i><i>🚫 휴장일</i></div>';
 }
 
 function studyTextOf(ds) {
@@ -4654,25 +4773,53 @@ function toggleMark(kind, id, mark, dateArg) {
   if (state.ui.viewer) renderViewer();
 }
 
-/* 라이트박스에서 본 차트(일지 이미지 또는 갤러리 항목)의 🔥 상한가 토글 */
-function viewerToggleLimitUp() {
+/* 라이트박스에서 본 차트(일지 이미지 또는 갤러리 항목)를 Best/Worst/상한가에 넣거나 빼기 */
+function viewerToggleGalMark(mark) {
   const v = state.ui.viewer;
   if (!v || state.mode === 'guest') return;
   const list = viewerList(v);
-  const it = list[viewerFindIndex(list, v)];
+  const idx = viewerFindIndex(list, v);
+  const it = list[idx];
   if (!it || !it.img) return;
   const date = it.gal ? (it.img.date || '') : it.date;
   const imageId = it.gal ? (it.img.imageId || '') : it.img.id;
   if (!date || !imageId) return;
+  /* 지금 보는 갤러리(예: Best 10)에서 그 갤러리 항목을 빼면 — 다음 장으로 넘긴다 */
+  if (it.gal && v.mark === mark) {
+    const month = it.month || v.month;
+    const g = galleryOf(month);
+    const gone = (g[v.mark] || []).find(function (x) { return x.id === it.img.id; });
+    if (gone) galTombMark(month, gone);
+    g[v.mark] = (g[v.mark] || []).filter(function (x) { return x.id !== it.img.id; });
+    toast(galLabel(v.mark) + '에서 뺐어요');
+    renderDateBar();
+    renderKPIs();
+    renderPanel();
+    if (!$('#gallery').hidden) renderGallery();
+    save();
+    const again = viewerList({ scope: 'gal', mark: v.mark, month: month });
+    if (!again.length) { closeViewer(); return; }
+    const ni = Math.max(0, Math.min(idx, again.length - 1));
+    v.key = again[ni].key;
+    v.id = again[ni].img.id;
+    renderViewer();
+    return;
+  }
   const target = it.gal ? (galLinkedImage(it.img) || it.img) : it.img;
-  const r = galToggle('limitUp', date, imageId, target);
-  markToast('limitUp', r);
-  if (r.on && !r.full) Spark.burst($('#viewer-limitu') || $('#cnt-limitu'), 'fire');
+  const r = galToggle(mark, date, imageId, target);
+  markToast(mark, r);
+  if (r.on && !r.full) {
+    const btnId = mark === 'best' ? '#viewer-mark' : mark === 'worst' ? '#viewer-worst' : '#viewer-limitu';
+    Spark.burst($(btnId) || $(mark === 'limitUp' ? '#cnt-limitu' : '#cnt-best'), mark === 'limitUp' ? 'fire' : 'gold');
+  }
   if (!it.gal) { const en = entryOf(it.date); en.updatedAt = Date.now(); }
   renderPanel();
   afterMarkChange();
   renderViewer();
 }
+/* 라이트박스에서 본 차트(일지 이미지 또는 갤러리 항목)의 🔥 상한가 토글 */
+function viewerToggleLimitUp() { viewerToggleGalMark('limitUp'); }
+function viewerToggleWorst() { viewerToggleGalMark('worst'); }
 
 function galLinkedImage(item) {
   if (!item || !item.imageId || !item.date) return null;
@@ -4779,43 +4926,39 @@ function renderViewer() {
   if (remote && state.mode !== 'guest') iv.setAttribute('data-remote', remote); else iv.removeAttribute('data-remote');
   const KIND_LABEL = { good: 'Good-T', bad: 'Bad-T', watch: '관심종목', legacy: '이전 기록', gal: galLabel(v.mark) };
   const ds = it.gal ? (it.img.date || '') : it.date;
+  const imgId = it.gal ? (it.img.imageId || '') : (it.img.id || '');
+  /* 상단 — 종목명 · 순서 · 날짜 · Good-T/Bad-T 배지 옆에 Best/Worst/상한가 토글 */
   $('#viewer-title').innerHTML = '<b>' + esc(it.img.name || '차트 이미지') + '</b>' +
     '<span class="vcount">' + (idx + 1) + ' / ' + list.length + '</span>' +
     (ds ? '<span class="vdate">' + vdateLabel(ds) + '</span>' : '') +
-    '<span class="vkind ' + (it.kind === 'gal' && v.mark === 'limitUp' ? 'limitUp' : it.kind) + (it.gal ? ' gal' : '') + '">' + (KIND_LABEL[it.kind] || '차트') + '</span>';
-  $('#viewer-strip').innerHTML = list.map(function (x, i) {
-    const r = x.gal ? galRemote(x.img) : (x.img.remote || '');
-    const rm = (r && state.mode !== 'guest') ? ' data-remote="' + esc(r) + '"' : '';
-    const s = x.gal ? galSrc(x.img) : imgSrc(x.img);
-    return '<button type="button" class="vstrip-item ' + (i === idx ? 'on' : '') + '" data-act="viewer-jump" data-key="' + esc(x.key) + '" aria-label="' + (i + 1) + '번째 이미지"><img src="' + esc(s) + '"' + rm + ' alt=""></button>';
-  }).join('');
+    '<span class="vkind ' + (it.kind === 'gal' && v.mark === 'limitUp' ? 'limitUp' : it.kind) + (it.gal ? ' gal' : '') + '">' + (KIND_LABEL[it.kind] || '차트') + '</span>' +
+    '<span class="vk-toggles admin-only">' +
+      '<button type="button" class="vk-btn best" data-act="viewer-mark" id="viewer-mark" aria-pressed="false">★ Best</button>' +
+      '<button type="button" class="vk-btn worst" data-act="viewer-worst" id="viewer-worst" aria-pressed="false">⚠ Worst</button>' +
+      '<button type="button" class="vk-btn fire" data-act="viewer-limitu" id="viewer-limitu" aria-pressed="false">🔥 상한가</button>' +
+    '</span>' +
+    '<span class="swipe-hint" id="viewer-swipe">← 좌우로 밀어 넘기기 →</span>';
   hydrateImages($('#viewer'));
   const multi = list.length > 1;
   $$('#viewer .stage-nav').forEach(function (b) { b.style.display = multi ? 'grid' : 'none'; });
-  const markBtn = $('#viewer-mark');
-  const mark = it.gal ? v.mark : markOf(it.kind);
-  if (markBtn) {
-    if (!mark || mark === 'limitUp') { markBtn.style.display = 'none'; }
-    else {
-      markBtn.style.display = '';
-      const on = it.gal ? true : !!findMark(mark, monthOf(ds), ds, it.img.id);
-      markBtn.textContent = galLabel(mark) + (on ? ' 해제' : ' 등록');
-      markBtn.className = 'btn btn-sm admin-only' + (on ? ' btn-primary' : '');
-    }
-  }
-  /* 🔥 상한가 — 어떤 차트를 보고 있든 바로 체크/해제(갤러리 항목은 연결된 이미지 id로) */
-  const luBtn = $('#viewer-limitu');
-  if (luBtn) {
-    const luId = it.gal ? (it.img.imageId || '') : it.img.id;
-    const luOn = !!(ds && luId && findLimitUp(monthOf(ds), ds, luId));
-    if (!luId) luBtn.style.display = 'none';
-    else {
-      luBtn.style.display = '';
-      luBtn.textContent = '🔥 상한가' + (luOn ? ' 해제' : ' 등록');
-      luBtn.className = 'btn btn-sm admin-only' + (luOn ? ' btn-fire' : '');
-      luBtn.setAttribute('aria-pressed', luOn ? 'true' : 'false');
-    }
-  }
+  const swipe = $('#viewer-swipe');
+  if (swipe) swipe.style.display = multi ? '' : 'none';
+  /* 세 토글의 켜짐 상태 — 이 차트가 이 달 갤러리에 들어 있는지 */
+  const markOn = function (mark) {
+    if (!ds || !imgId) return false;
+    if (it.gal && v.mark === mark) return true;
+    return !!findMark(mark, monthOf(ds), ds, imgId);
+  };
+  [['best', '#viewer-mark'], ['worst', '#viewer-worst'], ['limitUp', '#viewer-limitu']].forEach(function (p) {
+    const btn = $(p[1]);
+    if (!btn) return;
+    if (!ds || !imgId) { btn.hidden = true; return; }
+    btn.hidden = false;
+    const on = markOn(p[0]);
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = galLabel(p[0]) + (on ? '에서 해제' : '에 등록');
+  });
   /* 태그 · 1줄 코칭 — 일지 이미지에 붙이고, Best/Worst에서는 연결된 그 이미지를 고친다 */
   const target = viewerTarget(it);
   const tagsEl = $('#viewer-tags');
@@ -4872,38 +5015,7 @@ function viewerStep(delta) {
   v.id = list[idx].img.id;
   renderViewer();
 }
-function viewerToggleMark() {
-  const v = state.ui.viewer;
-  if (!v) return;
-  const list = viewerList(v);
-  const it = list[viewerFindIndex(list, v)];
-  if (!it) return;
-  if (it.gal) {
-    const month = it.month || v.month;
-    const g = galleryOf(month);
-    const idx = viewerFindIndex(list, v);
-    const gone = (g[v.mark] || []).find(function (x) { return x.id === it.img.id; });
-    if (gone) galTombMark(month, gone);
-    g[v.mark] = (g[v.mark] || []).filter(function (x) { return x.id !== it.img.id; });
-    toast(galLabel(v.mark) + '에서 뺐어요');
-    renderDateBar();
-    renderKPIs();
-    renderPanel();
-    if (!$('#gallery').hidden) renderGallery();
-    save();
-    const again = viewerList({ scope: 'gal', mark: v.mark, month: month });
-    if (!again.length) { closeViewer(); return; }
-    const ni = Math.max(0, Math.min(idx, again.length - 1));
-    v.key = again[ni].key;
-    v.id = again[ni].img.id;
-    renderViewer();
-    return;
-  }
-  const mark = markOf(it.kind);
-  if (!mark) return;
-  toggleMark(it.kind, it.img.id, mark, it.date);
-  renderViewer();
-}
+function viewerToggleMark() { viewerToggleGalMark('best'); }
 function setImageCoach(kind, id, text) {
   if (state.mode === 'guest') return;
   const date = state.ui.date;
@@ -5408,7 +5520,7 @@ function openModals() {
   return MODAL_IDS.filter(function (id) { const el = $('#' + id); return el && !el.hidden; });
 }
 function isFirstScreen() {
-  return window.scrollY <= 40 && state.ui.date === todayKst() && !openModals().length;
+  return window.scrollY <= 40 && state.ui.date === openDate() && !openModals().length;
 }
 /* 스크롤을 내렸거나 · 다른 날짜를 보거나 · 모달이 열렸을 때만 버튼을 또렷하게 보인다 */
 function updateHomeFab() {
@@ -5416,7 +5528,7 @@ function updateHomeFab() {
   if (!fab) return;
   const scrolled = window.scrollY > 40;
   const modal = !!openModals().length;
-  const otherDay = state.ui.date !== todayKst();
+  const otherDay = state.ui.date !== openDate();
   /* 모바일에서는 모달 카드가 화면을 거의 다 덮어서, 버튼을 올리면 모달을 가린다 → 그때는 숨긴다 */
   const modalCovers = modal && window.innerWidth <= 760;
   const on = !modalCovers && (scrolled || otherDay || modal);
@@ -5456,7 +5568,7 @@ function goHome() {
   state.ui.studyQuery = '';
   const si = $('#study-search-input');
   if (si) si.value = '';
-  setDate(todayKst(), true);                       // 오늘 날짜로 (맨 위 이동은 아래에서 한 번만)
+  setDate(openDate(), true);                       // 오늘(휴장일이면 최근 개장일) 날짜로 (맨 위 이동은 아래에서 한 번만)
   setTab(defaultTab(new Date().getHours()));       // 시간대 첫 탭
   document.body.style.overflow = '';
   window.scrollTo({ top: 0, behavior: 'auto' });   // 맨 위
@@ -5490,7 +5602,7 @@ function setTab(tab) {
 function maybeAutoMarket() {
   if (state.mode === 'guest') return;
   if (!marketDoc) return;
-  const today = ymd(new Date());
+  const today = todayKst();
   if (state.ui.date !== today) return;
   const s = entryOf(today).scenario;
   if (String(s.futures.value || '').trim()) return;      // 이미 이 날 지수를 채웠으면 그대로
@@ -5538,10 +5650,14 @@ function handleClick(el, ev) {
   const e = entryOf(state.ui.date);
   switch (act) {
     case 'tab': setTab(el.dataset.tab); break;
-    case 'prev-day': setDate(shiftDate(state.ui.date, -1)); break;
-    case 'next-day': setDate(shiftDate(state.ui.date, 1)); break;
-    case 'today': setDate(ymd(new Date())); break;
-    case 'pick-date': setDate(el.dataset.date); break;
+    case 'prev-day': setDate(prevTradingDay(state.ui.date)); break;
+    case 'next-day': setDate(nextTradingDay(state.ui.date)); break;
+    case 'today': setDate(openDate()); break;
+    case 'pick-date':
+      /* 달력은 휴장일 칸을 막아 두지만, 혹시 눌러 온 휴장일은 직전 개장일로 */
+      if (!isTradingDay(el.dataset.date)) { toast(dateDot(el.dataset.date) + '은 휴장일(' + (holidayReason(el.dataset.date) || '휴장') + ')이에요 · 직전 개장일로 이동했어요'); setDate(prevTradingDay(el.dataset.date)); break; }
+      setDate(el.dataset.date);
+      break;
     case 'month-prev': state.ui.month = shiftMonth(state.ui.month, -1); renderCalendar(); renderKPIs(); renderDateBar(); if (state.ui.gal) renderGallery(); break;
     case 'month-next': state.ui.month = shiftMonth(state.ui.month, 1); renderCalendar(); renderKPIs(); renderDateBar(); if (state.ui.gal) renderGallery(); break;
     case 'month-now': state.ui.month = ymd(new Date()).slice(0, 7); renderCalendar(); renderKPIs(); renderDateBar(); if (state.ui.gal) renderGallery(); break;
@@ -5624,8 +5740,8 @@ function handleClick(el, ev) {
     case 'viewer-close': closeViewer(); break;
     case 'viewer-prev': viewerStep(-1); break;
     case 'viewer-next': viewerStep(1); break;
-    case 'viewer-jump': if (state.ui.viewer) { state.ui.viewer.key = el.dataset.key || ''; state.ui.viewer.id = el.dataset.id || ''; renderViewer(); } break;
     case 'viewer-mark': viewerToggleMark(); break;
+    case 'viewer-worst': viewerToggleWorst(); break;
     case 'viewer-limitu': viewerToggleLimitUp(); break;
     case 'tag-viewer': viewerToggleTag(el.dataset.tag); break;
     case 'viewer-del': {
@@ -5710,7 +5826,17 @@ function bindEvents() {
 
   document.addEventListener('change', function (ev) {
     const el = ev.target;
-    if (el.id === 'date-input' && el.value) { setDate(el.value); return; }
+    if (el.id === 'date-input' && el.value) {
+      /* 날짜 직접 선택 — 휴장일을 고르면 직전 개장일로 바꾸고 알려 준다 */
+      if (!isTradingDay(el.value)) {
+        const prev = prevTradingDay(el.value);
+        toast(dateDot(el.value) + '은 휴장일(' + (holidayReason(el.value) || '휴장') + ')이에요 · ' + dateDot(prev) + ' 개장일로 이동했어요');
+        setDate(prev);
+        return;
+      }
+      setDate(el.value);
+      return;
+    }
     if (el.dataset && el.dataset.model && el.type === 'checkbox') onModelInput(el);
   });
 
@@ -5761,8 +5887,8 @@ function bindEvents() {
     if (!$('#settings').hidden) { if (ev.key === 'Escape') closeSettings(); return; }
     if (!$('#publish').hidden) { if (ev.key === 'Escape') closePublish(); return; }
     if (inField) return;
-    if (ev.key === 'ArrowLeft') setDate(shiftDate(state.ui.date, -1));
-    if (ev.key === 'ArrowRight') setDate(shiftDate(state.ui.date, 1));
+    if (ev.key === 'ArrowLeft') setDate(prevTradingDay(state.ui.date));
+    if (ev.key === 'ArrowRight') setDate(nextTradingDay(state.ui.date));
   });
 
   document.addEventListener('paste', function (ev) {
@@ -6022,7 +6148,7 @@ function importJSON(file) {
       });
       state.gallery = normalizeGallery(d.gallery);
       const dates = Object.keys(state.entries).filter(function (x) { return hasContent(state.entries[x]); }).sort();
-      state.ui.date = dates.length ? dates[dates.length - 1] : ymd(new Date());
+      state.ui.date = dates.length ? dates[dates.length - 1] : openDate();
       state.ui.month = monthOf(state.ui.date);
       save();
       renderAll();
@@ -6809,8 +6935,8 @@ async function loadGuestData() {
   } catch (e) {
     state.guestEmpty = true;
   }
-  /* 게스트도 언제나 오늘(KST) 화면으로 연다 — 게시된 기록이 어제까지여도. */
-  const today = todayKst();
+  /* 게스트도 언제나 오늘(KST) 기준 가장 최근 개장일 화면으로 연다 — 게시된 기록이 어제까지여도. */
+  const today = openDate();
   state.ui.date = today;
   state.ui.month = monthOf(today);
 }
@@ -6850,7 +6976,7 @@ async function enterMode(mode) {
       state.entries = {}; state.gallery = {}; state.deleted = {};
       state.settings = normaliseSettings({});
     }
-    const today = todayKst();
+    const today = openDate();
     state.ui.date = today;
     state.ui.month = monthOf(today);
     if (!state.ui.tab) state.ui.tab = defaultTab(new Date().getHours());
@@ -6882,8 +7008,8 @@ function unlockAs(mode, remember) {
     if (remember) localStorage.setItem(LS_UNTIL, String(Date.now() + KEEP_MS));
     else localStorage.removeItem(LS_UNTIL);
   } catch (e) {}
-  /* 로그인하면 관리자·게스트 모두 언제나 오늘(KST) 화면으로 연다 — 어제를 보다가 잠갔어도, 다음 날 다시 열어도. */
-  const today = todayKst();
+  /* 로그인하면 관리자·게스트 모두 언제나 오늘(KST) 기준 가장 최근 개장일 화면으로 연다 — 어제를 보다가 잠갔어도, 주말·휴장일에 열어도. */
+  const today = openDate();
   state.ui.date = today;
   state.ui.month = monthOf(today);
   const input = $('#lock-input');
@@ -7045,7 +7171,7 @@ function wireButtons() {
     state.entries = {}; state.gallery = {}; state.deleted = {};
     state.settings = normaliseSettings({});
     const dates = Object.keys(pruneEntries()).sort();
-    state.ui.date = dates.length ? dates[dates.length - 1] : ymd(new Date());
+    state.ui.date = dates.length ? dates[dates.length - 1] : openDate();
     state.ui.month = monthOf(state.ui.date);
     SaveQuiet();
     closeSettings();
@@ -7069,8 +7195,8 @@ function init() {
   state.mode = preMode === 'guest' ? 'guest' : 'admin';
   document.documentElement.setAttribute('data-mode', state.mode);
 
-  /* 열 때는 언제나 오늘(KST) — 24시간 유지로 잠금을 건너뛰고 바로 열려도, 어제 기록이 마지막이어도. */
-  const today = todayKst();
+  /* 열 때는 언제나 오늘(KST) 기준 가장 최근 개장일 — 24시간 유지로 잠금을 건너뛰고 바로 열려도, 어제 기록이 마지막이어도. */
+  const today = openDate();
   state.ui.date = today;
   state.ui.month = monthOf(today);
   state.ui.tab = defaultTab(new Date().getHours());
@@ -7121,6 +7247,10 @@ function init() {
     reader: { open: openReader, close: closeReader, step: readerStep, jump: readerJump, dates: readerDates, render: renderReader,
               state: function () { return state.ui.reader; } },
     viewerStep: viewerStep, viewerItems: viewerItems, loadGuestData: loadGuestData,
+    viewerToggleMark: viewerToggleMark, viewerToggleWorst: viewerToggleWorst, viewerToggleLimitUp: viewerToggleLimitUp,
+    cal: { isMarketHoliday: isMarketHoliday, isTradingDay: isTradingDay, prevTradingDay: prevTradingDay,
+           nextTradingDay: nextTradingDay, latestTradingDay: latestTradingDay, holidayReason: holidayReason,
+           openDate: openDate, holidays: KRX_HOLIDAYS },
     publishGuest: publishGuest, publishSummary: publishSummary, applyModeChrome: applyModeChrome,
     renderAll: renderAll, hash: hashText, enterMode: enterMode, save: save,
     renderKPIs: renderKPIs, renderDateBar: renderDateBar, renderCalendar: renderCalendar, renderPanel: renderPanel,

@@ -250,17 +250,21 @@ def run():
         check('개수 제한 칸(슬롯)·이미지 첨부는 숨긴다', mm['slots'] == 'none' and mm['add'] == 'none', (mm['slots'], mm['add']))
         pg.click('#gallery .g-thumb img')
         pg.wait_for_timeout(400)
-        vw = pg.evaluate("""() => ({ open: !document.querySelector('#viewer').hidden,
-            title: document.querySelector('#viewer-title').innerText.replace(/\\n/g, ' · '),
-            strip: document.querySelectorAll('#viewer-strip .vstrip-item').length,
-            luBtn: (document.querySelector('#viewer-limitu') || {}).textContent || '',
-            luVis: document.querySelector('#viewer-limitu') ? document.querySelector('#viewer-limitu').offsetParent !== null : false,
-            bestVis: document.querySelector('#viewer-mark').offsetParent !== null })""")
+        vw = pg.evaluate("""() => {
+            const btn = (id) => { const b = document.getElementById(id); return b ? { vis: b.offsetParent !== null,
+                pressed: b.getAttribute('aria-pressed'), on: b.classList.contains('on'), text: b.textContent.trim() } : null; };
+            return { open: !document.querySelector('#viewer').hidden,
+                title: document.querySelector('#viewer-title').innerText.replace(/\\n/g, ' · '),
+                strip: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item').length,
+                lu: btn('viewer-limitu'), best: btn('viewer-mark'), worst: btn('viewer-worst') };
+        }""")
         check('썸네일을 누르면 라이트박스로 열린다(1 / 12)', vw['open'] and '1 / 12' in vw['title'], vw['title'])
         check('🔥 상한가 구분 표시', '상한가' in vw['title'], vw['title'])
-        check('라이트박스 아래 🔥 상한가 “해제” 버튼', vw['luVis'] and '해제' in vw['luBtn'], vw['luBtn'])
-        check('상한가 보기에서는 ★ Best 버튼을 숨긴다', not vw['bestVis'])
-        check('아래 띠에 12장이 모두 있다', vw['strip'] == 12, vw['strip'])
+        check('상단 Good-T 배지 옆 🔥 상한가 토글이 켜짐으로 보인다',
+              vw['lu'] and vw['lu']['vis'] and vw['lu']['pressed'] == 'true' and vw['lu']['on'], vw['lu'])
+        check('상한가 보기에서도 ★ Best · ⚠ Worst 토글이 함께 보인다', vw['best'] and vw['best']['vis'] and vw['worst']['vis'],
+              (vw['best'], vw['worst']))
+        check('맨 아래 썸네일 띠는 없다', vw['strip'] == 0, vw['strip'])
         pg.click('[data-act="viewer-next"]')
         pg.wait_for_timeout(250)
         t2 = pg.evaluate("() => document.querySelector('#viewer-title').innerText.replace(/\\n/g, ' · ')")
@@ -277,13 +281,16 @@ def run():
         pg.wait_for_timeout(200)
         pg.click('#block-good .t-open')
         pg.wait_for_timeout(350)
-        luv = pg.evaluate("() => ({ t: document.querySelector('#viewer-limitu').textContent.trim(), vis: document.querySelector('#viewer-limitu').offsetParent !== null })")
-        check('일반 차트 라이트박스에도 🔥 상한가 버튼', luv['vis'] and '해제' in luv['t'], luv)
+        luv = pg.evaluate("""() => { const b = document.querySelector('#viewer-limitu');
+            return { t: b.textContent.trim(), vis: b.offsetParent !== null, pressed: b.getAttribute('aria-pressed') }; }""")
+        check('일반 차트 라이트박스에도 🔥 상한가 토글이 켜져 있다', luv['vis'] and luv['pressed'] == 'true', luv)
         pg.click('#viewer-limitu')
         pg.wait_for_timeout(300)
-        un = pg.evaluate("""() => ({ n: TT.limitUp.count('2026-12'), t: document.querySelector('#viewer-limitu').textContent.trim(),
-            cnt: document.querySelector('#cnt-limitu').textContent.trim() })""")
-        check('라이트박스에서 해제하면 11건', un['n'] == 11 and un['cnt'] == '11' and '등록' in un['t'], un)
+        un = pg.evaluate("""() => { const b = document.querySelector('#viewer-limitu');
+            return { n: TT.limitUp.count('2026-12'), pressed: b.getAttribute('aria-pressed'), on: b.classList.contains('on'),
+                cnt: document.querySelector('#cnt-limitu').textContent.trim() }; }""")
+        check('라이트박스에서 해제하면 11건 · 토글도 꺼짐', un['n'] == 11 and un['cnt'] == '11'
+              and un['pressed'] == 'false' and not un['on'], un)
         pg.keyboard.press('Escape')
         pg.wait_for_timeout(250)
 
@@ -428,8 +435,8 @@ def run():
         ok3, st3 = scroll_probe(pg, '[data-act="next-day"]')
         check('1440 › 다음 날 버튼도 맨 위로', ok3 and st3['d'] == '2026-12-09', st3)
         ok4, st4 = scroll_probe(pg, '[data-act="today"]')
-        today = pg.evaluate("() => TT.todayKst()")
-        check('1440 오늘 버튼도 맨 위로', ok4 and st4['d'] == today, (st4, today))
+        today = pg.evaluate("() => TT.cal.openDate()")
+        check('1440 오늘 버튼도 맨 위로(오늘이 휴장일이면 최근 개장일)', ok4 and st4['d'] == today, (st4, today))
 
         guest_doc = pg.evaluate("() => TT.buildGuestPayload().doc")
         ctx.close()

@@ -126,6 +126,7 @@ FAKE_CLOCK = """
 # 12d — KPI 3열 · 기록 일수 리더가 볼 수 있도록 12월에 시나리오·일지를 여러 날 심는다
 READER_SEED = """
 () => {
+  TT.state.entries = {};
   const E = TT.state.entries;
   const blank = () => ({demo: false, updatedAt: Date.now(),
     scenario: {kospi:{value:'',pct:null,trend:'',asOf:'',status:''}, kosdaq:{value:'',pct:null,trend:'',asOf:'',status:''},
@@ -151,6 +152,7 @@ READER_SEED = """
   E['2026-12-02'].journal.bad = [{id:'b1', name:'손절', w:640, h:400, ts:2}];
   E['2026-12-02'].journal.followScenario = false;
   E['2026-12-03'] = blank();
+  E['2026-12-03'].scenario.memo = '12/03 시나리오 메모';
   E['2026-12-03'].journal.review = '12/03 복기';
   E['2026-12-03'].journal.good = [{id:'g2', name:'익절2', w:640, h:400, ts:3}];
   TT.state.ui.month = '2026-12';
@@ -447,10 +449,12 @@ def run():
             return {stage: st, img: im,
                 gapL: im.x - st.x, gapR: (st.x + st.w) - (im.x + im.w),
                 gapT: im.y - st.y, gapB: (st.y + st.h) - (im.y + im.h),
-                count: document.querySelectorAll('#viewer-strip .vstrip-item').length,
+                count: (document.querySelector('#viewer-title .vcount') || {}).textContent || '',
+                thumbs: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item, #viewer .viewer-thumbs').length,
                 docW: document.documentElement.scrollWidth, win: window.innerWidth};
         }""")
-        check('라이트박스에 8장이 모두 잡힌다', geo['count'] == 8, geo['count'])
+        check('라이트박스가 8장을 1 / 8로 잡는다', geo['count'].replace(' ', '') == '1/8', geo['count'])
+        check('맨 아래 썸네일 줄은 없다(자리도 안 차지한다)', geo['thumbs'] == 0, geo['thumbs'])
         inside = (geo['img']['w'] <= geo['stage']['w'] + 0.5 and geo['img']['h'] <= geo['stage']['h'] + 0.5
                   and geo['gapL'] >= -0.5 and geo['gapR'] >= -0.5 and geo['gapT'] >= -0.5 and geo['gapB'] >= -0.5)
         check('이미지가 무대 밖으로 잘리지 않는다', inside,
@@ -463,8 +467,9 @@ def run():
         pm.screenshot(path=os.path.join(OUT, 'mobile-viewer-8.png'))
         pm.click('[data-act="viewer-next"]')
         pm.wait_for_timeout(350)
-        check('모바일 라이트박스 화살표로 다음 이미지',
-              pm.evaluate("() => (document.querySelector('#viewer-strip .vstrip-item.on') || {}).getAttribute('aria-label')") == '2번째 이미지')
+        check('모바일 라이트박스 화살표로 다음 이미지(2 / 8)',
+              pm.evaluate("() => (document.querySelector('#viewer-title .vcount') || {}).textContent.replace(/\\s+/g, '')") == '2/8',
+              pm.evaluate("() => (document.querySelector('#viewer-title .vcount') || {}).textContent"))
         pm.keyboard.press('Escape')
         cm.close()
 
@@ -558,10 +563,11 @@ def run():
         check('2027 → 게스트 모드', gp.evaluate("() => document.documentElement.getAttribute('data-mode')") == 'guest')
         gt = gp.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month,
             input: document.querySelector('#date-input').value, today: TT.todayKst(),
+            open: TT.cal.openDate(), trading: TT.cal.isTradingDay(TT.state.ui.date),
             cal: (document.querySelector('#calendar .cal-title') || {}).textContent || ''})""")
-        check('게스트(2027) 로그인도 오늘(KST) 날짜로 연다', gt['date'] == TODAY and gt['today'] == TODAY, gt)
-        check('게스트 달력·날짜칸도 오늘', gt['month'] == TODAY[:7] and gt['input'] == TODAY
-              and (TODAY[:4] + '년 ' + str(int(TODAY[5:7])) + '월') in gt['cal'], gt)
+        check('게스트(2027) 로그인도 오늘 기준 가장 최근 개장일로 연다', gt['date'] == gt['open'] and gt['trading'], gt)
+        check('게스트 달력·날짜칸도 그 개장일', gt['month'] == gt['open'][:7] and gt['input'] == gt['open']
+              and (gt['open'][:4] + '년 ' + str(int(gt['open'][5:7])) + '월') in gt['cal'], gt)
         check('게스트 빈 화면 안내는 기록이 있을 때는 뜨지 않는다',
               gp.evaluate("() => !TT.state.guestEmpty") is True)
         gp.evaluate("() => TT.setDate('2026-12-01')")   # 게시된 기록이 있는 날로 이동해 내용 확인
@@ -614,12 +620,13 @@ def run():
             lockForm: !!document.querySelector('#lock-form') && document.querySelector('#lock-form').offsetParent !== null,
             mode: document.documentElement.getAttribute('data-mode'),
             date: TT.state.ui.date, month: TT.state.ui.month, today: TT.todayKst(),
+            open: TT.cal.openDate(),
             input: document.querySelector('#date-input').value,
             ydayHas: !!(TT.state.entries[d] && TT.state.entries[d].scenario && TT.state.entries[d].scenario.memo)})""", YDAY)
         check('24시간 유지 — 비밀번호 창 없이 바로 열린다', back['locked'] is False and back['lockForm'] is False, back)
-        check('24시간 유지 재접속 — 오늘 기록이 없어도 오늘(KST)로 연다',
-              back['date'] == TODAY and back['today'] == TODAY, back)
-        check('24시간 유지 재접속 — 달력·날짜칸도 오늘', back['month'] == TODAY[:7] and back['input'] == TODAY, back)
+        check('24시간 유지 재접속 — 오늘 기록이 없어도 오늘 기준 최근 개장일로 연다',
+              back['date'] == back['open'] and back['today'] == TODAY, back)
+        check('24시간 유지 재접속 — 달력·날짜칸도 그 개장일', back['month'] == back['open'][:7] and back['input'] == back['open'], back)
         check('24시간 유지 재접속 — 어제 기록은 그대로 남아 있다(지워지지 않음)', back['ydayHas'] is True, back['ydayHas'])
         c7.close()
 
@@ -1153,13 +1160,24 @@ def run():
             const card = document.querySelector('#viewer .viewer-card');
             const stage = document.querySelector('#viewer-stage');
             const img = document.querySelector('#viewer-img');
-            const strip = document.querySelector('#viewer-strip');
             const r = el => { const b = el.getBoundingClientRect(); return {l:b.left, r:b.right, w:b.width, t:b.top, b:b.bottom, h:b.height}; };
+            const swipe = document.querySelector('#viewer-swipe');
+            const name = document.querySelector('#viewer-title b');
+            const vr = (el) => el ? r(el) : null;
             return { vw: innerWidth, vh: innerHeight,
                      docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth,
                      docH: document.documentElement.scrollHeight,
-                     card: r(card), stage: r(stage), img: r(img), strip: r(strip),
-                     stripScroll: strip.scrollWidth, stripClient: strip.clientWidth,
+                     card: r(card), stage: r(stage), img: r(img),
+                     name: vr(name), swipe: vr(swipe),
+                     row1B: Math.max.apply(null, ['#viewer-title b', '#viewer-title .vcount', '#viewer-title .vdate', '#viewer-title .vkind']
+                        .map(function (sel) { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().bottom : 0; })),
+                     swipeFs: swipe ? getComputedStyle(swipe).fontSize : '',
+                     strip: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item, #viewer .viewer-thumbs').length,
+                     toggles: ['viewer-mark','viewer-worst','viewer-limitu'].map(function (id) {
+                         const b = document.getElementById(id);
+                         return b ? { id: id, vis: b.offsetParent !== null, cls: b.className, pressed: b.getAttribute('aria-pressed'),
+                                      r: r(b) } : { id: id, missing: true };
+                     }),
                      stageTA: getComputedStyle(stage).touchAction, imgTA: getComputedStyle(img).touchAction,
                      count: (document.querySelector('#viewer-title .vcount') || {}).textContent };
         }""")
@@ -1172,8 +1190,21 @@ def run():
               m['img'])
         check('오른쪽 화살표(›)가 화면 안',
               lp.evaluate("() => { const b = document.querySelector('#viewer .stage-nav.next').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }"))
-        check('썸네일 줄은 카드 안에서만 가로 스크롤',
-              m['strip']['r'] <= vw + 0.5 and m['stripScroll'] > m['stripClient'], m['strip'])
+        check('맨 아래 썸네일 줄은 아예 없다(공간도 안 차지한다)', m['strip'] == 0, m['strip'])
+        check('“← 좌우로 밀어 넘기기 →”가 종목명 바로 아래 · 카드 안 · 10px',
+              m['swipe'] and m['name'] and m['swipe']['t'] >= m['row1B'] - 0.5
+              and m['swipe']['t'] - m['row1B'] <= 12
+              and m['swipe']['l'] >= m['card']['l'] - 0.5 and m['swipe']['r'] <= m['card']['r'] + 0.5
+              and m['swipe']['b'] <= m['stage']['t'] + 0.5 and m['swipeFs'] == '10px',
+              (m['row1B'], m['swipe'], m['stage'], m['swipeFs']))
+        check('390 상단에 ★ Best · ⚠ Worst · 🔥 상한가 토글 3개가 보인다(관리자)',
+              all(t.get('vis') for t in m['toggles']) and all('vk-btn' in (t.get('cls') or '') for t in m['toggles']),
+              m['toggles'])
+        check('390 토글 3개가 카드 안에서 한 줄에 들어간다',
+              all(t['r']['l'] >= m['card']['l'] - 0.5 and t['r']['r'] <= m['card']['r'] + 0.5 for t in m['toggles'])
+              and max(t['r']['t'] for t in m['toggles']) - min(t['r']['t'] for t in m['toggles']) <= 2
+              and max(t['r']['b'] for t in m['toggles']) <= m['stage']['t'] + 0.5,
+              [t['r'] for t in m['toggles']])
         check('무대·이미지에 touch-action:pan-y',
               m['stageTA'] == 'pan-y' and m['imgTA'] == 'pan-y', (m['stageTA'], m['imgTA']))
         lp.screenshot(path=os.path.join(OUT, 'viewer-mobile-10.png'))
@@ -1526,11 +1557,11 @@ def run():
         after = p8.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month,
             input: document.querySelector('#date-input').value,
             cal: document.querySelector('#calendar .cal-title').textContent,
-            today: TT.todayKst()})""")
-        check('로그인하면 오늘(KST) 날짜로 연다', after['date'] == TODAY and after['today'] == TODAY, after)
-        check('달력 월도 오늘 달로 맞춘다', after['month'] == TODAY[:7]
-              and (TODAY[:4] + '년 ' + str(int(TODAY[5:7])) + '월') in after['cal'], (after['month'], after['cal']))
-        check('날짜 입력칸도 오늘 날짜', after['input'] == TODAY, after['input'])
+            open: TT.cal.openDate(), today: TT.todayKst()})""")
+        check('로그인하면 오늘 기준 가장 최근 개장일로 연다', after['date'] == after['open'] and after['today'] == TODAY, after)
+        check('달력 월도 그 개장일 달로 맞춘다', after['month'] == after['open'][:7]
+              and (after['open'][:4] + '년 ' + str(int(after['open'][5:7])) + '월') in after['cal'], (after['month'], after['cal']))
+        check('날짜 입력칸도 그 개장일', after['input'] == after['open'], after['input'])
 
         hb = p8.evaluate(BUBBLE)
         check('헤더 말풍선 주기는 그대로 8초 — 빠른 주기는 잠금 화면에만 적용',
@@ -1997,11 +2028,12 @@ def run():
         m.wait_for_timeout(700)
         home1 = m.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month, y: window.scrollY,
             fab: document.querySelector('#home-fab').className,
+            open: TT.cal.openDate(),
             hour: new Date().getHours(),
             tab: TT.state.ui.tab, hdr: document.querySelector('#date-input').value})""")
         CHECK_TAB = 'scenario' if 7 <= home1['hour'] < 12 else 'journal'
-        check('390 버튼 한 번으로 오늘 날짜·맨 위·시간대 첫 탭으로 돌아온다',
-              home1['date'] == TODAY and home1['hdr'] == TODAY and home1['y'] == 0
+        check('390 버튼 한 번으로 오늘(최근 개장일) 날짜·맨 위·시간대 첫 탭으로 돌아온다',
+              home1['date'] == home1['open'] and home1['hdr'] == home1['open'] and home1['y'] == 0
               and home1['tab'] == CHECK_TAB and 'is-on' not in home1['fab'], home1)
 
         # 모달이 열렸을 때 — 모바일은 모달을 가리지 않게 숨는다
@@ -2022,10 +2054,11 @@ def run():
         m.click('.brand-text')
         m.wait_for_timeout(700)
         hm = m.evaluate("""() => ({date: TT.state.ui.date, y: window.scrollY,
+            open: TT.cal.openDate(),
             settings: document.querySelector('#settings').hidden, ov: document.body.style.overflow,
             fab: document.querySelector('#home-fab').className})""")
-        check('390 제목을 누르면 오늘 날짜·맨 위로 돌아온다',
-              hm['date'] == TODAY and hm['y'] == 0 and hm['settings'] and hm['ov'] == '', hm)
+        check('390 제목을 누르면 오늘(최근 개장일) 날짜·맨 위로 돌아온다',
+              hm['date'] == hm['open'] and hm['y'] == 0 and hm['settings'] and hm['ov'] == '', hm)
 
         # 모달 안(설정)에서 날짜가 달라진 채 닫으면 버튼이 남아 있다
         m.evaluate("() => { TT.setDate('2026-11-20'); }")
@@ -2069,15 +2102,16 @@ def run():
         d.click('#home-fab')
         d.wait_for_timeout(700)
         dh2 = d.evaluate("""() => ({date: TT.state.ui.date, y: window.scrollY, s: document.querySelector('#settings').hidden,
+            open: TT.cal.openDate(),
             ov: document.body.style.overflow, fab: document.querySelector('#home-fab').className})""")
-        check('1440 모달을 보다가 버튼 한 번이면 모달이 닫히고 오늘 첫 화면으로',
-              dh2['date'] == TODAY and dh2['y'] == 0 and dh2['s'] and dh2['ov'] == '' and 'is-on' not in dh2['fab'], dh2)
+        check('1440 모달을 보다가 버튼 한 번이면 모달이 닫히고 오늘(최근 개장일) 첫 화면으로',
+              dh2['date'] == dh2['open'] and dh2['y'] == 0 and dh2['s'] and dh2['ov'] == '' and 'is-on' not in dh2['fab'], dh2)
         d.evaluate("() => { TT.setDate('2026-11-20'); window.scrollTo(0, 400); }")
         d.wait_for_timeout(400)
         d.click('.brand-text')
         d.wait_for_timeout(700)
-        dh3 = d.evaluate("() => ({date: TT.state.ui.date, y: window.scrollY, d: document.querySelector('#date-input').value})")
-        check('1440 제목을 눌러도 오늘 첫 화면으로', dh3['date'] == TODAY and dh3['d'] == TODAY and dh3['y'] == 0, dh3)
+        dh3 = d.evaluate("() => ({date: TT.state.ui.date, y: window.scrollY, d: document.querySelector('#date-input').value, open: TT.cal.openDate()})")
+        check('1440 제목을 눌러도 오늘(최근 개장일) 첫 화면으로', dh3['date'] == dh3['open'] and dh3['d'] == dh3['open'] and dh3['y'] == 0, dh3)
         cd.close()
 
         # ---------------------------------------------------------------- 12d. 모바일 KPI 3열 · 기록 일수 리더
@@ -2463,6 +2497,152 @@ def run():
             check('1·3번째 인사는 2.8s', ch[0]['dur'] == '2.8s' and [c['dur'] for c in ch[2:]] == ['2.8s', '2.8s'],
                   [c['dur'] for c in ch])
         gctx.close()
+
+        # ---------------------------------------------------------------- 13c. 주말·공휴일(휴장일) 제외 · 개장일 전용 이동
+        print('\n[13c] 주말·공휴일(휴장일) 제외 — 개장일로만 열리고 이동한다')
+        ct = new_context(browser)
+        tp = ct.new_page()
+        collect_errors(tp, errs)
+        tp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(tp)
+        tp.wait_for_timeout(900)
+        rules = tp.evaluate("""() => ({
+            sun: TT.cal.latestTradingDay('2026-12-06'),
+            xmas: TT.cal.latestTradingDay('2026-12-25'),
+            eoy: TT.cal.latestTradingDay('2026-12-31'),
+            constitution: TT.cal.latestTradingDay('2026-07-17'),
+            seollal: TT.cal.latestTradingDay('2026-02-17'),
+            seollal27: TT.cal.latestTradingDay('2027-02-09'),
+            next: TT.cal.nextTradingDay('2026-12-24'),
+            prev: TT.cal.prevTradingDay('2026-12-07'),
+            fromFri: TT.cal.nextTradingDay('2026-12-04'),
+            sat: TT.cal.isTradingDay('2026-12-05'),
+            fri: TT.cal.isTradingDay('2026-12-04'),
+            gaecheon: TT.cal.isTradingDay('2026-10-05'),
+            chuseok: TT.cal.isTradingDay('2026-09-25'),
+            election: TT.cal.isTradingDay('2026-06-03'),
+            laborDay: TT.cal.isTradingDay('2026-05-01'),
+            xmas27: TT.cal.isTradingDay('2027-12-27'),
+            rule1231: TT.cal.isTradingDay('2028-12-31'),
+            rule0101: TT.cal.isTradingDay('2028-01-01'),
+            rule0501: TT.cal.isTradingDay('2028-05-01'),
+            plain: TT.cal.isTradingDay('2028-05-02'),
+            reasonSun: TT.cal.holidayReason('2026-12-06'),
+            reasonXmas: TT.cal.holidayReason('2026-12-25')
+        })""")
+        check('일요일 2026-12-06 → 직전 개장일 2026-12-04(금)', rules['sun'] == '2026-12-04', rules['sun'])
+        check('성탄절 2026-12-25 → 12-24(목)', rules['xmas'] == '2026-12-24', rules['xmas'])
+        check('연말 휴장 2026-12-31 → 12-30(수)', rules['eoy'] == '2026-12-30', rules['eoy'])
+        check('제헌절 2026-07-17(2026년부터 공휴일) → 7-16(목)', rules['constitution'] == '2026-07-16', rules['constitution'])
+        check('설 연휴 2026-02-17 → 2-13(금)', rules['seollal'] == '2026-02-13', rules['seollal'])
+        check('2027 설날 대체 2027-02-09 → 2-05(금)', rules['seollal27'] == '2027-02-05', rules['seollal27'])
+        check('다음 개장일 — 12-24 → 12-28 (성탄절·주말 건너뜀)', rules['next'] == '2026-12-28', rules['next'])
+        check('이전 개장일 — 12-07 → 12-04 (주말 건너뜀)', rules['prev'] == '2026-12-04', rules['prev'])
+        check('금요일 다음은 월요일', rules['fromFri'] == '2026-12-07', rules['fromFri'])
+        check('토요일은 휴장일', not rules['sat'] and rules['reasonSun'] == '주말', (rules['sat'], rules['reasonSun']))
+        check('평일 개장일 12-04는 거래일', rules['fri'] is True)
+        check('개천절 대체(10-05)·추석(09-25)·지방선거(06-03)·노동절(05-01) 휴장',
+              not rules['gaecheon'] and not rules['chuseok'] and not rules['election'] and not rules['laborDay'],
+              rules)
+        check('성탄절 대체 2027-12-27 휴장', not rules['xmas27'])
+        check('표에 없는 해도 1/1 · 5/1 · 12/31 은 휴장 규칙으로 처리',
+              not rules['rule1231'] and not rules['rule0101'] and not rules['rule0501'] and rules['plain'], rules)
+
+        # 처음 열리는 날짜 = 오늘 기준 가장 최근 개장일
+        op = tp.evaluate("""() => ({date: TT.state.ui.date, open: TT.cal.openDate(), today: TT.todayKst(),
+            trading: TT.cal.isTradingDay(TT.state.ui.date), input: document.querySelector('#date-input').value,
+            sub: document.querySelector('#date-sub').textContent,
+            todayTitle: document.querySelector('.datebar [data-act=\"today\"]').title})""")
+        check('앱을 열면 오늘 기준 가장 최근 개장일이 선택돼 있다', op['date'] == op['open'] and op['trading'], op)
+        check('날짜칸도 그 개장일', op['input'] == op['open'], op)
+        if not tp.evaluate("() => TT.cal.isTradingDay(TT.todayKst())"):
+            check('오늘이 휴장일이면 선택된 날짜에 “최근 개장일”로 알려 준다', '최근 개장일' in op['sub'], op['sub'])
+            check('“오늘” 버튼 툴팁에 휴장일 · 최근 개장일 안내', '휴장일' in op['todayTitle']
+              and op['open'].replace('-', '.') in op['todayTitle'], op['todayTitle'])
+
+        # < > · 키보드 · 오늘
+        def dnow():
+            return tp.evaluate("() => TT.state.ui.date")
+        tp.evaluate("() => TT.setDate('2026-12-07')")
+        tp.click('.datebar [data-act=\"prev-day\"]')
+        tp.wait_for_timeout(180)
+        check('‹ 이전 날 — 월요일에서 주말을 건너 금요일(12-04)로', dnow() == '2026-12-04', dnow())
+        tp.click('.datebar [data-act=\"next-day\"]')
+        tp.wait_for_timeout(180)
+        check('› 다음 날 — 금요일에서 주말 건너 월요일(12-07)로', dnow() == '2026-12-07', dnow())
+        tp.evaluate("() => TT.setDate('2026-12-24')")
+        tp.click('.datebar [data-act=\"next-day\"]')
+        tp.wait_for_timeout(180)
+        check('› 다음 날 — 성탄절·주말을 건너 12-28(월)로', dnow() == '2026-12-28', dnow())
+        tp.evaluate("() => TT.setDate('2026-12-07')")
+        tp.keyboard.press('ArrowLeft')
+        tp.wait_for_timeout(180)
+        check('← 키도 이전 개장일로', dnow() == '2026-12-04', dnow())
+        tp.click('.datebar [data-act=\"today\"]')
+        tp.wait_for_timeout(180)
+        check('“오늘” 버튼은 오늘이 휴장일이면 최근 개장일로', dnow() == tp.evaluate("() => TT.cal.openDate()"), dnow())
+
+        # 날짜 직접 선택 — 휴장일을 고르면 직전 개장일로
+        tp.evaluate("""() => { const i = document.querySelector('#date-input');
+            i.value = '2026-12-25'; i.dispatchEvent(new Event('change', {bubbles: true})); }""")
+        tp.wait_for_timeout(250)
+        pickd = tp.evaluate("""() => ({d: TT.state.ui.date, toast: (document.querySelector('#toast')||{}).textContent || ''})""")
+        check('날짜칸에 휴장일(12-25)을 넣으면 직전 개장일(12-24)로 바뀐다', pickd['d'] == '2026-12-24', pickd)
+        check('휴장일이라 이동했다고 알려 준다', '휴장일' in pickd['toast'] and '12.24' in pickd['toast'], pickd['toast'])
+
+        # 달력 — 주말·공휴일 칸은 눌리지 않는다
+        tp.evaluate("() => TT.setDate('2026-12-04')")
+        tp.wait_for_timeout(250)
+        cal = tp.evaluate("""() => {
+            const cell = (ds) => document.querySelector('#calendar .cal-cell[data-date="' + ds + '"]');
+            const offCell = (n) => Array.from(document.querySelectorAll('#calendar .cal-cell.off'))
+                .find(function (c) { const lbl = c.getAttribute('aria-label') || ''; return lbl.indexOf('12월 ' + n + '일') >= 0; });
+            const c5 = offCell(5), c6 = offCell(6), c25 = offCell(25), c31 = offCell(31);
+            return { n5: !!c5, n6: !!c6, n25: !!c25, n31: !!c31,
+                     dis5: c5 && c5.disabled, dis6: c6 && c6.disabled, dis25: c25 && c25.disabled, dis31: c31 && c31.disabled,
+                     title25: c25 && c25.title, title6: c6 && c6.title,
+                     text6: c6 && c6.innerText.replace(/\s+/g, ' '),
+                     aria25: c25 && c25.getAttribute('aria-disabled'),
+                     pick5: !!cell('2026-12-05'), pick4: !!cell('2026-12-04'), pick25: !!cell('2026-12-25'),
+                     offN: document.querySelectorAll('#calendar .cal-cell.off').length,
+                     legend: (document.querySelector('#calendar .cal-legend') || {}).innerText || '' };
+        }""")
+        check('달력에서 토·일 칸이 휴장일로 잠긴다', cal['n5'] and cal['n6'] and cal['dis5'] and cal['dis6'], cal)
+        check('달력 휴장 칸 툴팁에 사유 — 12/06 “주말”, 12/25 “성탄절”',
+              '휴장일' in (cal['title6'] or '') and '주말' in (cal['title6'] or '')
+              and '휴장일' in (cal['title25'] or '') and '성탄절' in (cal['title25'] or ''), (cal['title6'], cal['title25']))
+        check('달력 휴장 칸은 흐리게 “휴장”으로 보인다', '휴장' in (cal['text6'] or ''), cal['text6'])
+        check('연말 휴장 12/31 도 잠긴다', cal['n31'] and cal['dis31'], cal)
+        check('휴장 칸에는 날짜 선택 동작이 없다(disabled)', not cal['pick5'] and not cal['pick25'] and cal['aria25'] == 'true', cal)
+        check('개장일 12/04 칸은 그대로 선택된다', cal['pick4'], cal)
+        check('12월 휴장 칸 10개(주말 8 + 성탄절 + 연말)', cal['offN'] == 10, cal['offN'])
+        check('달력 범례에 휴장일 표시', '휴장일' in (cal['legend'] or ''), cal['legend'])
+        before = dnow()
+        tp.evaluate("() => { const b = Array.from(document.querySelectorAll('#calendar .cal-cell.off'))[0]; b.click(); }")
+        tp.wait_for_timeout(200)
+        check('휴장 칸을 눌러도 날짜가 바뀌지 않는다', dnow() == before, (before, dnow()))
+
+        # 게스트도 휴장일 칸은 잠긴다
+        cg2 = new_context(browser, mobile=True)
+        gq = cg2.new_page()
+        collect_errors(gq, errs)
+        gq.route('**/guest/data.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=json.dumps(GUEST_PAYLOAD, ensure_ascii=False)))
+        gq.route('**/guest/images/**', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'image/png'}, body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+        gq.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(gq, '2027')
+        gq.wait_for_timeout(1100)
+        gcal = gq.evaluate("""() => ({ mode: TT.state.mode, date: TT.state.ui.date, open: TT.cal.openDate(),
+            off: document.querySelectorAll('#calendar .cal-cell.off').length,
+            dis: Array.from(document.querySelectorAll('#calendar .cal-cell.off')).every(function (c) { return c.disabled; }),
+            docW: document.documentElement.scrollWidth, win: innerWidth })""")
+        check('게스트도 최근 개장일로 열린다', gcal['mode'] == 'guest' and gcal['date'] == gcal['open'], gcal)
+        check('게스트 달력도 휴장일 칸이 모두 잠겨 있다', gcal['off'] >= 8 and gcal['dis'], gcal)
+        check('390 달력이 가로로 넘치지 않는다', gcal['docW'] <= gcal['win'], gcal)
+        gq.screenshot(path=os.path.join(SHOTS_DIR, 'trading-day-guest-390.png'))
+        cg2.close()
+        ct.close()
 
         browser.close()
 
