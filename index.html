@@ -279,11 +279,29 @@ html[data-theme="light"] .tori-bubble.is-lock::after{border-right-color:#ffe8da}
 html.has-custom-avatar .tori-talk{display:none}
 @media (prefers-reduced-motion:reduce){
   .brand-ring,.lock-logo,.tori-bubble{animation:none}
+  .lock-card h1{animation:none;background-position:50% 50%}
   .tori-bubble{opacity:1}
   .tori-talk{animation:none;opacity:0}
   .lock-bg-arrows,.lock-fx{display:none}
 }
 .lock-card h1{font-size:18px;letter-spacing:-0.04em;font-weight:850}
+/* 잠금 제목 — 화이트·샴페인 실버가 7초에 걸쳐 은은히 흐르는 그라데이션(빛만 스치는 절제된 톤) */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .lock-card h1{
+    background-image:linear-gradient(90deg,#ffffff 0%,#f5e2ba 35%,#cbd5e1 62%,#ffffff 85%,#f5e2ba 100%);
+    background-size:220% auto;background-position:0% 50%;background-repeat:no-repeat;
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    animation:lockTitleFlow 7s ease-in-out infinite}
+  /* 라이트 모드는 밝은 유리에 흰 글씨가 묻히므로 진한 슬레이트·샴페인으로 대비 유지 */
+  html[data-theme="light"] .lock-card h1{
+    background-image:linear-gradient(90deg,#141b2b 0%,#7d5f28 35%,#42506a 62%,#141b2b 85%,#7d5f28 100%)}
+}
+@keyframes lockTitleFlow{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
 .lock-form{margin-top:16px}
 /* 입력칸은 화면 어디를 눌러도 잡히도록 필드 전체가 탭 대상이다(iOS 사파리 키보드 안 뜸 대응) */
 .lock-field{position:relative;display:flex;align-items:center;cursor:text;
@@ -3752,7 +3770,7 @@ const TORI_GUEST_LINES = [
 /* 잠금 화면 인사 — 기본 인사 다음에 두 문구가 이어서 나온다 */
 const LOCK_GREETINGS = [
   'Hi~ 어서와 난 토리야~❤️',
-  '원칙을 지키려는 우리 형의 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',
+  '원칙을 지키려는 노력이 매일 조용히 쌓이고 있는 곳이야 🐾',
   '내가 옆에서 다 기록해 두고 있어 🐶'
 ];
 /* 문구별 화면에 머무는 시간 — 2번째 인사만 1초 더(2.8 → 3.8초), 1·3번째는 2.8초 그대로 */
