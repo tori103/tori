@@ -1288,6 +1288,8 @@ def run():
         }"""
 
         LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
+        LOCK_GREET_LINES = (LOCK_TEXT, '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾',
+                            '내가 옆에서 다 기록해 두고 있어 🐶')
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
@@ -1337,7 +1339,7 @@ def run():
         p8.wait_for_timeout(1200)
         st = p8.evaluate(BUBBLE)
         check('잠금 화면 말풍선 문구 “Hi~ 어서와 난 토리야~❤️”(쉼표 없음)', (st['textLock'] or '').strip() == LOCK_TEXT, st['textLock'])
-        check('잠금 말풍선은 8초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '8s', 'infinite'], st['anim'])
+        check('잠금 말풍선은 2.8초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '2.8s', 'infinite'], st['anim'])
         check('잠금 화면 토리도 말하는 프레임(tori-avatar-talk.jpg)을 겹칠 수 있다',
               bool(st['lockTalk']) and st['lockTalk']['src'].endswith('tori-avatar-talk.jpg')
               and st['lockTalk']['anim'] == 'toriTalk' and st['lockTalk']['nat'] > 0, st['lockTalk'])
@@ -1348,19 +1350,25 @@ def run():
             an.pause();
             const at = (t) => { an.currentTime = t; const cs = getComputedStyle(el);
                 return { op: Math.round(parseFloat(cs.opacity) * 100) / 100, clip: cs.clipPath }; };
+            /* 2.8초 한 주기를 8초 기준 비율(0.35배)로 줄여 잰다 */
             const out = { dur: an.effect.getTiming().duration,
-                          a: at(120), b: at(600), c: at(3000), d: at(5000), e: at(5900), f: at(7400) };
+                          a: at(40), b: at(210), c: at(1050), d: at(1750), e: at(1900), f: at(2590) };
             an.play();
             return out;
         }""")
-        check('말풍선은 8초 한 주기 — 0.6초에 다 펼쳐져 약 4.8초 보이고 2초쯤 쉰다',
-              bub_anim and bub_anim['dur'] == 8000 and bub_anim['b']['op'] == 1 and bub_anim['c']['op'] == 1
+        check('잠금 말풍선은 2.8초 한 주기 — 0.2초에 다 펼쳐져 약 1.7초 보이고 0.7초쯤 쉰다',
+              bub_anim and bub_anim['dur'] == 2800 and bub_anim['b']['op'] == 1 and bub_anim['c']['op'] == 1
               and bub_anim['d']['op'] == 1 and bub_anim['f']['op'] == 0, bub_anim)
         check('말풍선이 왼쪽에서 오른쪽으로 펼쳐진다(clip-path inset)',
               bub_anim and 'inset' in (bub_anim['a']['clip'] or '') and bub_anim['a']['op'] < 1
               and bub_anim['c']['clip'] == 'inset(-28px)', bub_anim and (bub_anim['a'], bub_anim['c']))
         check('사라질 때는 부드럽게 페이드아웃(중간 투명도)',
               bub_anim and 0 < bub_anim['e']['op'] < 1, bub_anim and bub_anim['e'])
+        l_greet0 = p8.evaluate("() => TT.lockGreetings.current()")
+        p8.wait_for_timeout(3100)
+        l_greet1 = p8.evaluate("() => TT.lockGreetings.current()")
+        check('잠금 인사는 3초 안에 저절로 다음 문구로 넘어간다(2.8초 주기)',
+              l_greet0 != l_greet1 and l_greet1 in LOCK_GREET_LINES, (l_greet0, l_greet1))
         check('잠금 사진에도 둥실 모션(toriFloat)',
               'toriFloat' in (p8.evaluate("() => getComputedStyle(document.querySelector('.lock-logo')).animationName") or ''),)
         check('잠금 말풍선은 카드 안·비밀번호 입력창과 겹치지 않는다',
@@ -1431,10 +1439,15 @@ def run():
         auto_red = [f for f in auto_frames if f[1]['reds']]
         check('가만히 있어도 잠금 화면에 파란 화살표가 내려온다(9초 안)', bool(auto_blue),
               len(auto_blue))
-        check('파란 화살표는 파란색·아래 화살표(↓)',
-              bool(auto_blue) and all('fx-blue' in b['cls'] and b['txt'] == '↓' for f in auto_blue for b in f[1]['blues'])
-              and all('98, 160, 255' in b['color'] for f in auto_blue for b in f[1]['blues']),
-              auto_blue[0][1]['blues'] if auto_blue else '')
+        # 자동 이벤트는 deflect(72%)와 convert(28%)가 섞인다 — convert로 바뀐 화살표는 빨강 ↑ 가 정답
+        auto_blues = [b for f in auto_blue for b in f[1]['blues']]
+        check('파란 화살표는 파란색·아래 화살표(↓), 바뀌면 빨강 ↑',
+              bool(auto_blues) and all(
+                  ('fx-blue' in b['cls'] and b['txt'] == '↓' and '98, 160, 255' in b['color'])
+                  or ('fx-blue' in b['cls'] and 'turned' in b['cls'] and b['txt'] == '↑'
+                      and '255, 102, 102' in b['color'])
+                  for b in auto_blues),
+              auto_blues[:2])
         check('파란 화살표가 내려오면 빨간 화살표가 다가와 멈춰 서고 ? 가 뜬다',
               bool(auto_red) and bool(auto_q) and all(q['txt'] == '?' for f in auto_q for q in f[1]['qs']),
               (len(auto_red), len(auto_q)))
@@ -1514,6 +1527,11 @@ def run():
         check('날짜 입력칸도 오늘 날짜', after['input'] == TODAY, after['input'])
 
         hb = p8.evaluate(BUBBLE)
+        check('헤더 말풍선 주기는 그대로 8초 — 빠른 주기는 잠금 화면에만 적용',
+              p8.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-header'))"
+                          ".animationDuration") == '8s',
+              p8.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-header'))"
+                          ".animationDuration"))
         check('1440 헤더 말풍선은 인사 대신 순환 문구로 시작한다',
               (hb['textHeader'] or '').strip() != LOCK_TEXT and (hb['textHeader'] or '').strip() != 'Hi, 난 토리야',
               hb['textHeader'])
@@ -1814,7 +1832,7 @@ def run():
               mh['actions'] and inside(mh['actions'], mh['topbar'])
               and mh['actions']['y'] >= mh['title']['bottom'] - 0.5,
               (mh['actions'], mh['title']))
-        check('390에서도 8초 주기 말풍선', mh['anim'] == ['toriBubble', '8s', 'infinite'], mh['anim'])
+        check('390에서도 잠금 말풍선은 2.8초 주기', mh['anim'] == ['toriBubble', '2.8s', 'infinite'], mh['anim'])
         check('390 왼쪽 토리 사진이 커졌다(52px급)',
               mh['avatar'] and 50 <= mh['avatar']['w'] <= 60, mh['avatar'])
         check('390 헤더에서도 토리 입이 움직이는 프레임이 준비돼 있다',

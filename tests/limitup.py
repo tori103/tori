@@ -2,7 +2,7 @@
 """🔥 상한가 집계 탭(KPI·모달) · 차트별 체크 · 게스트 발행 · 인사 문구 테스트.
 
 검사 항목
-  · 잠금 인사 'Hi~ 어서와 난 토리야~❤️' (쉼표 없음) + 8초 순환(기본 → 새 문구 2개)
+  · 잠금 인사 'Hi~ 어서와 난 토리야~❤️' (쉼표 없음) + 2.8초 순환(기본 → 새 문구 2개)
   · 헤더 말풍선 순환 목록에 새 문구 2개(게스트 맞이 포함)
   · 승률 옆 🔥 상한가 KPI 카드(이번 달 누적 건수) · 날짜 바 빠른 진입
   · 차트 카드·라이트박스에서 원클릭 체크/해제(+썸네일 🔥 뱃지, 스파크)
@@ -93,6 +93,11 @@ def run():
     check('잠금 인사 목록: 기본 → 새 문구 2개 순서',
           "const LOCK_GREETINGS = [\n  'Hi~ 어서와 난 토리야~❤️',\n  '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾',\n  '내가 옆에서 다 기록해 두고 있어 🐶'\n]" in html)
     i_dog = html.find('const TORI_DOG_LINES')
+    check('잠금 말풍선 주기는 2.8초(CSS animation-duration:2.8s)',
+          '.tori-bubble.is-lock{' in html and 'animation-duration:2.8s' in html)
+    check('헤더 말풍선 주기는 8초 그대로', 'animation:toriBubble 8s' in html)
+    check('reduced motion 잠금 인사 타이머도 2.8초(LOCK_GREET_MS = 2800)',
+          'LOCK_GREET_MS = 2800' in html and 'setInterval(lockGreetNext, LOCK_GREET_MS)' in html)
     i_guest = html.find('const TORI_GUEST_LINES')
     check('강아지 말풍선 목록 뒤에 “내가 옆에서 다 기록해 두고 있어 🐶”',
           i_dog >= 0 and LU2 in html[i_dog:i_guest])
@@ -118,10 +123,11 @@ def run():
             return out; }""")
         check('다음 인사가 새 문구 2개를 차례로 보여 주고 기본으로 돌아온다',
               seq == [LOCK0, LU1, LU2, LOCK0], seq)
-        pg.evaluate("() => { TT.lockGreetings.next(); TT.lockGreetings.next(); }")
-        pg.wait_for_timeout(8400)   # 8초 애니메이션 한 주기
+        before = pg.evaluate("() => TT.lockGreetings.current()")
+        pg.wait_for_timeout(3000)   # 2.8초 애니메이션 한 주기 넘게
         t_after = pg.evaluate("() => TT.lockGreetings.current()")
-        check('8초마다 잠금 인사가 저절로 다음 문구로 바뀐다', t_after in (LOCK0, LU1, LU2) and t_after != LU2, t_after)
+        check('3초 안에 잠금 인사가 저절로 다음 문구로 바뀐다(2.8초 주기)',
+              t_after in (LOCK0, LU1, LU2) and t_after != before, (before, t_after))
 
         # ---------------------------------------------------------------- 2. 헤더 말풍선 풀
         print('\n[2] 헤더 말풍선 순환 목록')
