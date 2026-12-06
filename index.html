@@ -285,9 +285,14 @@ html.has-custom-avatar .tori-talk{display:none}
 }
 .lock-card h1{font-size:18px;letter-spacing:-0.04em;font-weight:850}
 .lock-form{margin-top:16px}
-.lock-field{position:relative;display:flex;align-items:center}
+/* 입력칸은 화면 어디를 눌러도 잡히도록 필드 전체가 탭 대상이다(iOS 사파리 키보드 안 뜸 대응) */
+.lock-field{position:relative;display:flex;align-items:center;cursor:text;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px}
 .lock-field input{width:100%;height:44px;padding:0 42px 0 14px;border-radius:12px;border:1px solid var(--line);
-  background:var(--field);font-size:16px;letter-spacing:.3em;text-align:center;color:var(--text);transition:border-color .18s, box-shadow .18s}
+  background:var(--field);font-size:16px;letter-spacing:.3em;text-align:center;color:var(--text);transition:border-color .18s, box-shadow .18s;
+  /* iOS 가 입력칸을 직접 안 잡아도 조상 핸들러가 포커스를 줄 수 있게 터치를 막지 않는다 */
+  -webkit-user-select:text;user-select:text;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.lock-field input::-webkit-credentials-auto-fill-button{visibility:hidden;display:none !important;pointer-events:none}
 .lock-field input::placeholder{letter-spacing:.06em;font-size:12.5px;color:var(--faint)}
 .lock-field input:focus{outline:none;border-color:rgba(255,140,90,.65);box-shadow:0 0 0 4px rgba(255,120,80,.12)}
 .lock-field.is-err input{border-color:var(--loss);box-shadow:0 0 0 4px var(--loss-soft)}
@@ -504,22 +509,27 @@ html[data-theme="light"] .kpi-donut.low{background:conic-gradient(from -90deg, v
 .mcard:hover{border-color:rgba(255,255,255,.14)}
 .mcard[data-key="futures"]{background:linear-gradient(180deg, rgba(255,198,92,.07), rgba(255,255,255,.008));border-color:rgba(255,198,92,.18)}
 .mc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.mc-name{font-size:10px;font-weight:850;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-/* 상승·하락은 한국 주식 기준 — 상승 빨간색 · 하락 파란색 (보합/미입력은 중립색) */
+.mc-name{font-size:12px;font-weight:850;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+/* 상승·하락은 한국 주식 기준 — 상승 빨간색 · 하락 파란색 (보합/미입력은 중립색)
+   어두운 배경에서 죽어 보이지 않도록 쨍한 레드(#FF4D57)·시안 블루(#38A3FF)로 세게 잡는다 */
 .mc-pct{font-size:12px;font-weight:900;padding:3px 9px;border-radius:8px;white-space:nowrap;letter-spacing:-0.01em;line-height:1.25;
   border:1px solid transparent;box-shadow:0 2px 8px -6px rgba(0,0,0,.6)}
-.mc-pct.up{color:#ff9d9d;background:rgba(255,77,77,.22);border-color:rgba(255,110,110,.42)}
-.mc-pct.down{color:#a9cdff;background:rgba(64,140,255,.22);border-color:rgba(96,160,255,.42)}
+.mc-pct.up{color:#ff5c66;background:rgba(255,70,82,.30);border-color:rgba(255,92,102,.88);
+  text-shadow:0 0 12px rgba(255,70,82,.60);box-shadow:0 4px 18px -8px rgba(255,60,72,.95), inset 0 1px 0 rgba(255,255,255,.12)}
+.mc-pct.down{color:#4bb0ff;background:rgba(40,150,255,.28);border-color:rgba(75,176,255,.88);
+  text-shadow:0 0 12px rgba(50,160,255,.60);box-shadow:0 4px 18px -8px rgba(40,150,255,.95), inset 0 1px 0 rgba(255,255,255,.12)}
 .mc-pct.flat{color:var(--muted);background:var(--panel-3);border-color:var(--line-2)}
-html[data-theme="light"] .mc-pct.up{color:#fff;background:#e03131;border-color:#c92a2a}
-html[data-theme="light"] .mc-pct.down{color:#fff;background:#1d63d8;border-color:#1a52b8}
+html[data-theme="light"] .mc-pct.up{color:#fff;background:#f01d2c;border-color:#b8101c;text-shadow:none;
+  box-shadow:0 3px 10px -5px rgba(220,20,40,.75)}
+html[data-theme="light"] .mc-pct.down{color:#fff;background:#1677f2;border-color:#0a4fbd;text-shadow:none;
+  box-shadow:0 3px 10px -5px rgba(20,110,230,.75)}
 html[data-theme="light"] .mc-pct.flat{color:#64748b;background:#eef2f7;border-color:#dbe3ee}
 .mc-input{width:100%;margin-top:6px;border:0;background:transparent;padding:0;font-size:23px;font-weight:850;
   letter-spacing:-0.05em;color:var(--text);border-bottom:1px dashed transparent;transition:border-color .15s,color .15s}
-.mc-input.up{color:#ff8a8a}
-.mc-input.down{color:#7fb6ff}
-html[data-theme="light"] .mc-input.up{color:#d32f2f}
-html[data-theme="light"] .mc-input.down{color:#1d4ed8}
+.mc-input.up{color:#ff4d57;text-shadow:0 0 16px rgba(255,77,87,.30)}
+.mc-input.down{color:#38a3ff;text-shadow:0 0 16px rgba(56,163,255,.30)}
+html[data-theme="light"] .mc-input.up{color:#e0192b;text-shadow:none}
+html[data-theme="light"] .mc-input.down{color:#0b6fe0;text-shadow:none}
 .mc-input::placeholder{color:var(--faint);font-size:15px;font-weight:600;letter-spacing:-0.02em}
 .mc-input:hover{border-bottom-color:var(--line)}
 .mc-input:focus{outline:none;border-bottom-color:var(--ember-3)}
@@ -1093,11 +1103,11 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-days .kpi-foot{font-size:8.5px;gap:4px;margin-top:7px}
   .kpi-rate .kpi-bar.with-donut{margin-right:0}
   .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-days .kpi-bar{margin-top:8px;height:4px}
-  /* 시장뷰 — 코스피 · 코스닥 · 선물지수도 세로로 쌓지 않고 한 줄 3열 */
+  /* 시장뷰 — KOSPI · KOSDAQ · K200 F도 세로로 쌓지 않고 한 줄 3열 */
   .mf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px 11px 0}
   .mcard{padding:9px 8px 8px;border-radius:12px}
   .mc-top{gap:4px}
-  .mc-name{font-size:8.5px;letter-spacing:.02em}
+  .mc-name{font-size:11px;letter-spacing:.02em}
   .mc-pct{font-size:9.5px;padding:2px 5px;border-radius:6px}
   .mc-input{margin-top:4px;font-size:15px;letter-spacing:-0.06em}
   .mc-input::placeholder{font-size:10px}
@@ -1302,12 +1312,25 @@ html[data-locked] #bg-fx{display:none}
   .btn-pick{height:30px;padding:0 4px;gap:4px;font-size:10.5px;letter-spacing:-0.04em}
   .btn-pick b{font-size:9px;padding:1px 3px}
   .mf-grid{gap:6px;padding:9px 10px 0}
-  .mcard{padding:8px 7px 7px}
-  .mc-name{font-size:8px}
-  .mc-pct{font-size:9px;padding:1px 4px}
+  .mcard{padding:8px 6px 7px}
+  .mc-top{gap:3px}
+  .mc-name{font-size:12px;letter-spacing:-.02em}
+  .mc-pct{font-size:9px;padding:1px 3px}
   .mc-input{font-size:14px}
   .mc-input::placeholder{font-size:9px}
   .mc-foot{font-size:7.5px}
+}
+
+/* 아주 좁은 폰(360px 이하) — K200 F 라벨과 등락률 배지가 겹치거나 잘리지 않게 한 단계 더 줄인다 */
+@media (max-width:380px){
+  .mc-name{font-size:10.5px;letter-spacing:-.02em}
+  .mc-pct{font-size:8.5px}
+}
+@media (max-width:340px){
+  .mcard{padding:7px 5px 6px}
+  .mc-top{gap:2px;flex-wrap:wrap}
+  .mc-name{font-size:9.5px}
+  .mc-pct{font-size:8px;padding:1px 2px}
 }
 
 /* ============================================================ 기록 일수 — 시나리오 · 일지 리더 */
@@ -1535,7 +1558,7 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
     <div class="layout">
       <div class="col-main">
         <!-- 고정 시장뷰 -->
-        <section class="market-fixed" id="market-fixed" aria-label="시장뷰"></section>
+        <section class="market-fixed" id="market-fixed" aria-label="마켓뷰"></section>
 
         <!-- 탭 -->
         <div class="tabs" role="tablist">
@@ -3544,6 +3567,8 @@ const LOCK_GREETINGS = [
   '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾',
   '내가 옆에서 다 기록해 두고 있어 🐶'
 ];
+/* 문구별 화면에 머무는 시간 — 2번째 인사만 1초 더(2.8 → 3.8초), 1·3번째는 2.8초 그대로 */
+const LOCK_GREET_MS = [2800, 3800, 2800];
 let toriDeck = [];
 let toriDeckWeather = '';
 let toriLastLine = '';
@@ -3647,31 +3672,50 @@ function startToriBubble() {
   }
 }
 
-/* 잠금 화면 인사 — 2.8초 주기마다 '첫 인사 → 두 문구' 순서로 돌린다
-   (CSS .tori-bubble.is-lock 의 animation-duration 과 같은 값으로 맞춘다) */
-const LOCK_GREET_MS = 2800;
+/* 잠금 화면 인사 — 문구마다 표시 시간이 다르다: 2.8초 → 3.8초 → 2.8초
+   (문구를 바꿀 때마다 말풍선 애니메이션을 0%부터 다시 시작해 그 문구의 시간만큼 보여 준다.
+    CSS .tori-bubble.is-lock 의 animation-duration 은 첫 문구 기본값 2.8s.) */
 let lockGreetIdx = 0;
 let lockGreetTimer = 0;
+function lockGreetEl() { return document.querySelector('.tori-bubble.is-lock'); }
+function lockGreetMs(idx) { return LOCK_GREET_MS[idx] || LOCK_GREET_MS[0]; }
+function lockGreetPaint() {
+  const el = lockGreetEl();
+  if (!el) return '';
+  const line = LOCK_GREETINGS[lockGreetIdx];
+  const txt = el.querySelector('.tb-txt');
+  if (txt) txt.textContent = line; else el.textContent = line;
+  /* 말풍선 애니메이션을 이 문구의 시간으로 다시 시작 — 펼쳐짐·페이드아웃 비율도 시간에 맞춰 같이 늘어난다 */
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  el.style.animationDuration = (lockGreetMs(lockGreetIdx) / 1000) + 's';
+  return line;
+}
+function lockGreetSchedule() {
+  clearTimeout(lockGreetTimer);
+  if (!lockGreetEl()) return;
+  lockGreetTimer = setTimeout(function () {
+    lockGreetIdx = (lockGreetIdx + 1) % LOCK_GREETINGS.length;
+    lockGreetPaint();
+    lockGreetSchedule();
+  }, lockGreetMs(lockGreetIdx));
+}
 function lockGreetNext() {
-  const el = document.querySelector('.tori-bubble.is-lock');
+  const el = lockGreetEl();
   if (!el) return '';
   lockGreetIdx = (lockGreetIdx + 1) % LOCK_GREETINGS.length;
-  const txt = el.querySelector('.tb-txt');
-  if (txt) txt.textContent = LOCK_GREETINGS[lockGreetIdx]; else el.textContent = LOCK_GREETINGS[lockGreetIdx];
+  lockGreetPaint();
+  if (el.dataset.greetOn) lockGreetSchedule();
   return LOCK_GREETINGS[lockGreetIdx];
 }
 function startLockGreeting() {
-  const el = document.querySelector('.tori-bubble.is-lock');
+  const el = lockGreetEl();
   if (!el || el.dataset.greetOn) return;
   el.dataset.greetOn = '1';
   lockGreetIdx = 0;
-  const txt = el.querySelector('.tb-txt');
-  if (txt) txt.textContent = LOCK_GREETINGS[0]; else el.textContent = LOCK_GREETINGS[0];
-  el.addEventListener('animationiteration', lockGreetNext);
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    clearInterval(lockGreetTimer);
-    lockGreetTimer = setInterval(lockGreetNext, LOCK_GREET_MS);
-  }
+  lockGreetPaint();
+  lockGreetSchedule();
 }
 
 /* ============================================================
@@ -3817,14 +3861,14 @@ function renderPatternStats() {
     '</div>';
 }
 
-function idxCardHTML(key, label, ph) {
+function idxCardHTML(key, label, ph, ariaLabel) {
   const e = entryOf(state.ui.date);
   const m = e.scenario[key] || blankIndex();
   let pctCls = 'flat', pctTxt = '—';
   if (m.pct != null && isFinite(m.pct)) { pctCls = tone(m.pct); pctTxt = fmtPct(m.pct); }
   return '<div class="mcard" data-key="' + key + '" data-tone="' + pctCls + '">' +
     '<div class="mc-top"><span class="mc-name">' + label + '</span><span class="mc-pct ' + pctCls + '">' + pctTxt + '</span></div>' +
-    '<input class="mc-input num' + (pctCls === 'flat' ? '' : ' ' + pctCls) + '" data-model="scenario.' + key + '.value" value="' + esc(m.value) + '" placeholder="' + esc(ph) + '" inputmode="decimal" aria-label="' + label + ' 지수">' +
+    '<input class="mc-input num' + (pctCls === 'flat' ? '' : ' ' + pctCls) + '" data-model="scenario.' + key + '.value" value="' + esc(m.value) + '" placeholder="' + esc(ph) + '" inputmode="decimal" aria-label="' + esc(ariaLabel || label) + ' 지수">' +
     '<div class="mc-foot">' + (m.asOf ? esc(m.asOf) : '직접 입력하거나 불러오기를 눌러 주세요') + '</div>' +
     '</div>';
 }
@@ -3872,15 +3916,15 @@ function renderMarketFixed() {
 
   $('#market-fixed').innerHTML =
     '<div class="mf-head">' +
-      '<h3>📡 시장뷰</h3>' +
+      '<h3>📡 마켓뷰</h3>' +
       '<div class="mf-tools">' +
         '<button type="button" class="btn btn-sm admin-only" id="btn-market" data-act="load-market">📡 현재 지수 불러오기</button>' +
         '<span class="mk-stamp' + (s.stamp ? ' live' : '') + '"' + (s.source ? ' title="' + esc(s.source) + '"' : '') + '>' +
           (s.stamp ? '<i class="mk-dot" aria-hidden="true"></i>' : '') + stampTxt + '</span>' +
       '</div>' +
     '</div>' +
-    '<div class="mf-grid">' + idxCardHTML('kospi', '코스피', '예: 5,348.86') + idxCardHTML('kosdaq', '코스닥', '예: 732.20') +
-      idxCardHTML('futures', '선물지수', '예: 830.80') + '</div>' +
+    '<div class="mf-grid">' + idxCardHTML('kospi', 'KOSPI', '예: 5,348.86', '코스피') + idxCardHTML('kosdaq', 'KOSDAQ', '예: 732.20', '코스닥') +
+      idxCardHTML('futures', 'K200 F', '예: 830.80', '선물') + '</div>' +
     '<div class="us-box">' +
       '<div class="us-head"><b>🇺🇸 나스닥 아침 소식</b>' +
         (usStamp ? '<span class="us-stamp">' + esc(usStamp) + (v.live ? ' · market.json' : '') + '</span>' : '') +
@@ -6886,6 +6930,45 @@ function bindLock() {
 
   if (input) input.addEventListener('input', function () { if (msg && msg.textContent) msg.textContent = ''; });
 
+  /* ----------------------------------------------------------------
+     비밀번호 입력칸 터치로 바로 입력 — iOS 사파리에서 입력칸을 눌러도
+     키보드가 안 올라오고 자물쇠 버튼을 눌러야만 입력되던 문제 수정.
+     · 잠금 화면 어디를 눌러도(카드 여백·제목·입력칸 테두리) 그 제스처 안에서 #lock-input 에 포커스
+     · 이미 포커스가 잡혔는데 키보드가 안 뜨 튼 경우(제스처 없는 포커스)에는 blur→focus 로 한 번 더 열어 준다
+     · 비밀번호 보기 버튼·24시간 유지 체크박스는 원래 동작 그대로 둔다 */
+  const screen = $('#lock-screen');
+  let lockFocusByUser = false;   /* 이번 잠금 화면에서 사용자 제스처로 포커스를 잡았는지 */
+  function lockFocusInput(force) {
+    if (!input) return false;
+    if (document.activeElement === input) {
+      if (!force) return true;
+      try { input.blur(); } catch (e) {}
+    }
+    try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
+    lockFocusByUser = document.activeElement === input;
+    return lockFocusByUser;
+  }
+  function onLockPress(ev) {
+    if (!isLocked()) return;
+    const t = ev.target;
+    if (t && t.closest && t.closest('button, a, select, textarea, input[type="checkbox"], input[type="submit"], label.lock-keep, #lock-keep')) return;
+    /* 입력칸(또는 그 테두리)을 직접 누른 경우: 이미 제스처로 포커스된 상태면 건드리지 않고 그대로 */
+    lockFocusInput(document.activeElement === input && !lockFocusByUser);
+  }
+  if (screen) {
+    (window.PointerEvent ? ['pointerdown', 'click'] : ['touchstart', 'click']).forEach(function (name) {
+      screen.addEventListener(name, onLockPress, { passive: true });
+    });
+  }
+  if (input) input.addEventListener('focus', function () { lockFocusByUser = true; });
+  /* 데스크톱 — 누르지 않고 바로 타자를 쳐도 입력칸으로 들어간다 */
+  document.addEventListener('keydown', function (ev) {
+    if (!isLocked() || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const a = document.activeElement;
+    if (a && (a.id === 'lock-input' || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName || ''))) return;
+    if (ev.key && (ev.key.length === 1 || ev.key === 'Backspace' || ev.key === 'Enter')) lockFocusInput(false);
+  });
+
   const btnLock = $('#btn-lock');
   if (btnLock) btnLock.addEventListener('click', function () { setLocked(true); });
 
@@ -7018,7 +7101,9 @@ function init() {
       if (ghReady()) setTimeout(function () { syncNow({ quiet: true }); }, 350);
     }
   } else {
-    setTimeout(function () { const i = $('#lock-input'); if (i) { try { i.focus(); } catch (e) {} } }, 60);
+    /* 예전에는 여기서 저절로 input.focus() 를 불러 두었는데, iOS 사파리는 제스처 없는 포커스를 잡아 두고도
+       키보드를 올리지 않아 입력칸을 눌러도 반응이 없는 것처럼 됐다. 이제 잠금 화면은 사용자가 직접 누를 때
+       (bindLock 의 터치 핸들러) 또는 키보드로 첫 글자를 누를 때 포커스를 잡는다. */
   }
 
   state.ready = true;
@@ -7055,7 +7140,7 @@ function init() {
     limitUp: { of: findLimitUp, toggle: galToggle, count: function (m) { return (galleryOf(m).limitUp || []).length; },
                label: galLabel, max: galMax },
     applyRemoteMonth: applyRemoteMonth, monthPayload: monthPayload, buildGuestPayload: buildGuestPayload,
-    lockGreetings: { list: LOCK_GREETINGS, next: lockGreetNext, current: function () { const el = document.querySelector('.tori-bubble.is-lock'); return el ? el.textContent.trim() : ''; } },
+    lockGreetings: { list: LOCK_GREETINGS, next: lockGreetNext, ms: LOCK_GREET_MS, current: function () { const el = document.querySelector('.tori-bubble.is-lock'); return el ? el.textContent.trim() : ''; } },
     spark: Spark, particles: Particles, marketPhase: marketPhase, applyMarketMood: applyMarketMood,
     HASH: { admin: HASH_ADMIN, guest: HASH_GUEST }, defaultTabForHour: defaultTab
   };
