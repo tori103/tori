@@ -16,6 +16,7 @@ ROOT = harness.ROOT
 SHOTS = os.path.join(ROOT, 'tests', 'out')
 URL = sys.argv[1] if len(sys.argv) > 1 else None
 SECONDS = float(sys.argv[2]) if len(sys.argv) > 2 else 9.0
+WIDTH = int(sys.argv[3]) if len(sys.argv) > 3 else 1440
 
 # 페이지 안에서 직접 바뀐 시각을 잰다(스크린샷·폴링 지연이 섞이지 않게)
 WATCH = """(sec) => new Promise((resolve) => {
@@ -43,7 +44,7 @@ def main():
     url = URL or (harness.ORIGIN + '/index.html')
     with sync_playwright() as pw:
         b = pw.chromium.launch()
-        ctx = b.new_context(viewport={'width': 1440, 'height': 900})
+        ctx = b.new_context(viewport={'width': WIDTH, 'height': 844 if WIDTH < 500 else 900})
         pg = ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -72,7 +73,7 @@ def main():
             except Exception:
                 pass
             pg.wait_for_timeout(350)
-            pg.screenshot(path=os.path.join(SHOTS, 'lock-cycle-%d.png' % (i + 1)))
+            pg.screenshot(path=os.path.join(SHOTS, 'lock-cycle-%d-%dpx.png' % (i + 1, WIDTH)))
         print('errors:', errs[:4])
         b.close()
     httpd.shutdown()
