@@ -18,6 +18,8 @@ from harness import (serve, new_context, collect_errors, unlock, OUT, ASSETS, Fa
 from playwright.sync_api import sync_playwright
 
 RESULTS = []
+SHOTS_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'shots'))
+os.makedirs(SHOTS_DIR, exist_ok=True)
 REPO = 'tori103/stock-journal--data'
 KST = timezone(timedelta(hours=9))
 TODAY = datetime.now(KST).strftime('%Y-%m-%d')
@@ -121,6 +123,43 @@ FAKE_CLOCK = """
 })();
 """
 
+# 12d — KPI 3열 · 기록 일수 리더가 볼 수 있도록 12월에 시나리오·일지를 여러 날 심는다
+READER_SEED = """
+() => {
+  TT.state.entries = {};
+  const E = TT.state.entries;
+  const blank = () => ({demo: false, updatedAt: Date.now(),
+    scenario: {kospi:{value:'',pct:null,trend:'',asOf:'',status:''}, kosdaq:{value:'',pct:null,trend:'',asOf:'',status:''},
+               futures:{value:'',pct:null,trend:'',asOf:'',status:''}, stamp:'', at:'', source:'',
+               us:{note:'',issues:[],indices:[],up:[],down:[]}, memo:'', watchlist:[], watchImages:[], rules:[]},
+    journal: {good:[],bad:[],legacy:[],review:'',study:'',followScenario:null}});
+  E['2026-12-01'] = blank();
+  E['2026-12-01'].scenario.memo = '12/01 시나리오 메모\\n두 번째 줄';
+  E['2026-12-01'].scenario.kospi = {value:'5,300.12', pct:0.8, trend:'up', asOf:'12/01 장 마감', status:'CLOSE'};
+  E['2026-12-01'].scenario.kosdaq = {value:'712.44', pct:-0.42, trend:'down', asOf:'12/01 장 마감', status:'CLOSE'};
+  E['2026-12-01'].scenario.stamp = '12/01 08:12';
+  E['2026-12-01'].scenario.watchlist = [{name:'삼성전자', memo:'눌림 대기'}, {name:'알테오젠', memo:''}];
+  E['2026-12-01'].scenario.rules = [{text:'침착하게!! 눌림 한번 더 기달리기!!', done:true},
+                                    {text:'급하면 계좌 박살난다', done:false}];
+  E['2026-12-01'].journal.review = '12/01 복기 내용';
+  E['2026-12-01'].journal.study = '12/01 공부방';
+  E['2026-12-01'].journal.followScenario = true;
+  E['2026-12-02'] = blank();
+  E['2026-12-02'].scenario.memo = '12/02 시나리오 메모';
+  E['2026-12-02'].journal.review = '12/02 매매복기 본문';
+  E['2026-12-02'].journal.study = '12/02 공부방 기준봉';
+  E['2026-12-02'].journal.good = [{id:'g1', name:'익절', w:640, h:400, ts:1}];
+  E['2026-12-02'].journal.bad = [{id:'b1', name:'손절', w:640, h:400, ts:2}];
+  E['2026-12-02'].journal.followScenario = false;
+  E['2026-12-03'] = blank();
+  E['2026-12-03'].scenario.memo = '12/03 시나리오 메모';
+  E['2026-12-03'].journal.review = '12/03 복기';
+  E['2026-12-03'].journal.good = [{id:'g2', name:'익절2', w:640, h:400, ts:3}];
+  TT.state.ui.month = '2026-12';
+  TT.setDate('2026-12-02');
+  TT.renderAll();
+}
+"""
 
 def fresh(pg, date='2026-12-02'):
     """예시 데이터를 비우고 테스트용 날짜로 이동."""
@@ -267,7 +306,13 @@ def run():
         check('“시장뷰 차트 · 지수 캡처” 박스 삭제됨', '시장뷰 차트' not in panel and '지수 캡처' not in panel)
         check('넥스트레이드 칸이 없다', '넥스트레이드' not in pg.inner_text('#market-fixed'), pg.inner_text('#market-fixed')[:80])
         mkt = pg.inner_text('#market-fixed')
-        check('시장뷰가 코스피·코스닥·선물지수', all(k in mkt for k in ['코스피', '코스닥', '선물지수']))
+        check('마켓뷰 제목은 “📡 마켓뷰”', '📡 마켓뷰' in mkt, mkt.split('\n')[0])
+        check('마켓뷰가 KOSPI·KOSDAQ·K200 F', all(k in mkt for k in ['KOSPI', 'KOSDAQ', 'K200 F']))
+        check('지수 입력칸의 aria-label 은 한국어(코스피/코스닥/선물지수)',
+              pg.evaluate("""() => ['kospi','kosdaq','futures'].map(k => {
+                  const i = document.querySelector('.mcard[data-key="' + k + '"] .mc-input');
+                  return i ? i.getAttribute('aria-label') : ''; })""") == ['코스피 지수', '코스닥 지수', '선물 지수'],
+              pg.evaluate("() => Array.from(document.querySelectorAll('.mc-input')).map(i => i.getAttribute('aria-label'))"))
         check('나스닥 아침 소식 박스가 있다', '나스닥 아침 소식' in mkt)
         rules = pg.inner_text('#block-rules')
         check('기본 매매원칙 5개 문구', all(t in rules for t in [
@@ -404,10 +449,12 @@ def run():
             return {stage: st, img: im,
                 gapL: im.x - st.x, gapR: (st.x + st.w) - (im.x + im.w),
                 gapT: im.y - st.y, gapB: (st.y + st.h) - (im.y + im.h),
-                count: document.querySelectorAll('#viewer-strip .vstrip-item').length,
+                count: (document.querySelector('#viewer-title .vcount') || {}).textContent || '',
+                thumbs: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item, #viewer .viewer-thumbs').length,
                 docW: document.documentElement.scrollWidth, win: window.innerWidth};
         }""")
-        check('라이트박스에 8장이 모두 잡힌다', geo['count'] == 8, geo['count'])
+        check('라이트박스가 8장을 1 / 8로 잡는다', geo['count'].replace(' ', '') == '1/8', geo['count'])
+        check('맨 아래 썸네일 줄은 없다(자리도 안 차지한다)', geo['thumbs'] == 0, geo['thumbs'])
         inside = (geo['img']['w'] <= geo['stage']['w'] + 0.5 and geo['img']['h'] <= geo['stage']['h'] + 0.5
                   and geo['gapL'] >= -0.5 and geo['gapR'] >= -0.5 and geo['gapT'] >= -0.5 and geo['gapB'] >= -0.5)
         check('이미지가 무대 밖으로 잘리지 않는다', inside,
@@ -420,8 +467,9 @@ def run():
         pm.screenshot(path=os.path.join(OUT, 'mobile-viewer-8.png'))
         pm.click('[data-act="viewer-next"]')
         pm.wait_for_timeout(350)
-        check('모바일 라이트박스 화살표로 다음 이미지',
-              pm.evaluate("() => (document.querySelector('#viewer-strip .vstrip-item.on') || {}).getAttribute('aria-label')") == '2번째 이미지')
+        check('모바일 라이트박스 화살표로 다음 이미지(2 / 8)',
+              pm.evaluate("() => (document.querySelector('#viewer-title .vcount') || {}).textContent.replace(/\\s+/g, '')") == '2/8',
+              pm.evaluate("() => (document.querySelector('#viewer-title .vcount') || {}).textContent"))
         pm.keyboard.press('Escape')
         cm.close()
 
@@ -515,10 +563,11 @@ def run():
         check('2027 → 게스트 모드', gp.evaluate("() => document.documentElement.getAttribute('data-mode')") == 'guest')
         gt = gp.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month,
             input: document.querySelector('#date-input').value, today: TT.todayKst(),
+            open: TT.cal.openDate(), trading: TT.cal.isTradingDay(TT.state.ui.date),
             cal: (document.querySelector('#calendar .cal-title') || {}).textContent || ''})""")
-        check('게스트(2027) 로그인도 오늘(KST) 날짜로 연다', gt['date'] == TODAY and gt['today'] == TODAY, gt)
-        check('게스트 달력·날짜칸도 오늘', gt['month'] == TODAY[:7] and gt['input'] == TODAY
-              and (TODAY[:4] + '년 ' + str(int(TODAY[5:7])) + '월') in gt['cal'], gt)
+        check('게스트(2027) 로그인도 오늘 기준 가장 최근 개장일로 연다', gt['date'] == gt['open'] and gt['trading'], gt)
+        check('게스트 달력·날짜칸도 그 개장일', gt['month'] == gt['open'][:7] and gt['input'] == gt['open']
+              and (gt['open'][:4] + '년 ' + str(int(gt['open'][5:7])) + '월') in gt['cal'], gt)
         check('게스트 빈 화면 안내는 기록이 있을 때는 뜨지 않는다',
               gp.evaluate("() => !TT.state.guestEmpty") is True)
         gp.evaluate("() => TT.setDate('2026-12-01')")   # 게시된 기록이 있는 날로 이동해 내용 확인
@@ -571,12 +620,13 @@ def run():
             lockForm: !!document.querySelector('#lock-form') && document.querySelector('#lock-form').offsetParent !== null,
             mode: document.documentElement.getAttribute('data-mode'),
             date: TT.state.ui.date, month: TT.state.ui.month, today: TT.todayKst(),
+            open: TT.cal.openDate(),
             input: document.querySelector('#date-input').value,
             ydayHas: !!(TT.state.entries[d] && TT.state.entries[d].scenario && TT.state.entries[d].scenario.memo)})""", YDAY)
         check('24시간 유지 — 비밀번호 창 없이 바로 열린다', back['locked'] is False and back['lockForm'] is False, back)
-        check('24시간 유지 재접속 — 오늘 기록이 없어도 오늘(KST)로 연다',
-              back['date'] == TODAY and back['today'] == TODAY, back)
-        check('24시간 유지 재접속 — 달력·날짜칸도 오늘', back['month'] == TODAY[:7] and back['input'] == TODAY, back)
+        check('24시간 유지 재접속 — 오늘 기록이 없어도 오늘 기준 최근 개장일로 연다',
+              back['date'] == back['open'] and back['today'] == TODAY, back)
+        check('24시간 유지 재접속 — 달력·날짜칸도 그 개장일', back['month'] == back['open'][:7] and back['input'] == back['open'], back)
         check('24시간 유지 재접속 — 어제 기록은 그대로 남아 있다(지워지지 않음)', back['ydayHas'] is True, back['ydayHas'])
         c7.close()
 
@@ -1110,13 +1160,24 @@ def run():
             const card = document.querySelector('#viewer .viewer-card');
             const stage = document.querySelector('#viewer-stage');
             const img = document.querySelector('#viewer-img');
-            const strip = document.querySelector('#viewer-strip');
             const r = el => { const b = el.getBoundingClientRect(); return {l:b.left, r:b.right, w:b.width, t:b.top, b:b.bottom, h:b.height}; };
+            const swipe = document.querySelector('#viewer-swipe');
+            const name = document.querySelector('#viewer-title b');
+            const vr = (el) => el ? r(el) : null;
             return { vw: innerWidth, vh: innerHeight,
                      docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth,
                      docH: document.documentElement.scrollHeight,
-                     card: r(card), stage: r(stage), img: r(img), strip: r(strip),
-                     stripScroll: strip.scrollWidth, stripClient: strip.clientWidth,
+                     card: r(card), stage: r(stage), img: r(img),
+                     name: vr(name), swipe: vr(swipe),
+                     row1B: Math.max.apply(null, ['#viewer-title b', '#viewer-title .vcount', '#viewer-title .vdate', '#viewer-title .vkind']
+                        .map(function (sel) { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().bottom : 0; })),
+                     swipeFs: swipe ? getComputedStyle(swipe).fontSize : '',
+                     strip: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item, #viewer .viewer-thumbs').length,
+                     toggles: ['viewer-mark','viewer-worst','viewer-limitu'].map(function (id) {
+                         const b = document.getElementById(id);
+                         return b ? { id: id, vis: b.offsetParent !== null, cls: b.className, pressed: b.getAttribute('aria-pressed'),
+                                      r: r(b) } : { id: id, missing: true };
+                     }),
                      stageTA: getComputedStyle(stage).touchAction, imgTA: getComputedStyle(img).touchAction,
                      count: (document.querySelector('#viewer-title .vcount') || {}).textContent };
         }""")
@@ -1129,8 +1190,21 @@ def run():
               m['img'])
         check('오른쪽 화살표(›)가 화면 안',
               lp.evaluate("() => { const b = document.querySelector('#viewer .stage-nav.next').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; }"))
-        check('썸네일 줄은 카드 안에서만 가로 스크롤',
-              m['strip']['r'] <= vw + 0.5 and m['stripScroll'] > m['stripClient'], m['strip'])
+        check('맨 아래 썸네일 줄은 아예 없다(공간도 안 차지한다)', m['strip'] == 0, m['strip'])
+        check('“← 좌우로 밀어 넘기기 →”가 종목명 바로 아래 · 카드 안 · 10px',
+              m['swipe'] and m['name'] and m['swipe']['t'] >= m['row1B'] - 0.5
+              and m['swipe']['t'] - m['row1B'] <= 12
+              and m['swipe']['l'] >= m['card']['l'] - 0.5 and m['swipe']['r'] <= m['card']['r'] + 0.5
+              and m['swipe']['b'] <= m['stage']['t'] + 0.5 and m['swipeFs'] == '10px',
+              (m['row1B'], m['swipe'], m['stage'], m['swipeFs']))
+        check('390 상단에 ★ Best · ⚠ Worst · 🔥 상한가 토글 3개가 보인다(관리자)',
+              all(t.get('vis') for t in m['toggles']) and all('vk-btn' in (t.get('cls') or '') for t in m['toggles']),
+              m['toggles'])
+        check('390 토글 3개가 카드 안에서 한 줄에 들어간다',
+              all(t['r']['l'] >= m['card']['l'] - 0.5 and t['r']['r'] <= m['card']['r'] + 0.5 for t in m['toggles'])
+              and max(t['r']['t'] for t in m['toggles']) - min(t['r']['t'] for t in m['toggles']) <= 2
+              and max(t['r']['b'] for t in m['toggles']) <= m['stage']['t'] + 0.5,
+              [t['r'] for t in m['toggles']])
         check('무대·이미지에 touch-action:pan-y',
               m['stageTA'] == 'pan-y' and m['imgTA'] == 'pan-y', (m['stageTA'], m['imgTA']))
         lp.screenshot(path=os.path.join(OUT, 'viewer-mobile-10.png'))
@@ -1251,6 +1325,8 @@ def run():
         }"""
 
         LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
+        LOCK_GREET_LINES = (LOCK_TEXT, '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾',
+                            '내가 옆에서 다 기록해 두고 있어 🐶')
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
@@ -1282,6 +1358,34 @@ def run():
               max(_phr, key=len))
         check('fetch_market.py 날씨 조회는 5초 타임아웃으로 짧게 끊긴다', _fm.WEATHER_TIMEOUT == 5, _fm.WEATHER_TIMEOUT)
 
+        # us_summary — 한국어 이슈·섹터는 10분 자동 갱신이 덮어쓰지 않는다(같은 미국장 안에서는 보존)
+        _orig_quote, _orig_news, _orig_sec = _fm.yahoo_quote, _fm.us_news, _fm.us_sector_moves
+        _fm.yahoo_quote = lambda sym: (100.0, 1.23, '2026-12-04T16:00:00-05:00', '12/04 마감(미국)')
+        _fm.us_news = lambda n: ['새로 읽은 헤드라인']
+        _fm.us_sector_moves = lambda: (['반도체 +1.0%'], ['에너지 -1.0%'])
+        _old_us = {'as_of': '12/04 마감(미국)', 'issues': ['사람이 적은 이슈'], 'sectors_up': ['사람 상승'],
+                   'sectors_down': ['사람 하락'], 'note': '사람 메모'}
+        _same = _fm.us_summary(_old_us)
+        check('fetch_market.py — 같은 미국장(as_of)이면 사람이 적은 이슈·섹터·메모를 보존',
+              _same['issues'] == ['사람이 적은 이슈'] and _same['sectors_up'] == ['사람 상승']
+              and _same['sectors_down'] == ['사람 하락'] and _same['note'] == '사람 메모', _same)
+        _new = _fm.us_summary(dict(_old_us, as_of='12/03 마감(미국)'))
+        check('fetch_market.py — 새 미국장이 시작되면 새로 읽은 이슈·섹터로 갱신',
+              _new['issues'] == ['새로 읽은 헤드라인'] and _new['sectors_up'] == ['반도체 +1.0%']
+              and _new['sectors_down'] == ['에너지 -1.0%'] and _new['as_of'] == '12/04 마감(미국)', _new)
+        _fmt = _fm.us_summary({'as_of': '', 'issues': [], 'sectors_up': [], 'sectors_down': []})
+        check('fetch_market.py — 기존 값이 비어 있으면 새로 읽은 값으로 채운다',
+              _fmt['issues'] == ['새로 읽은 헤드라인'] and _fmt['sectors_up'] == ['반도체 +1.0%'], _fmt)
+        _fm.yahoo_quote, _fm.us_news, _fm.us_sector_moves = _orig_quote, _orig_news, _orig_sec
+
+        # 평일 장중 10분 자동 갱신 워크플로 — 스케줄·수동 실행·main/gh-pages 반영
+        _wf = os.path.join(harness.ROOT, '.github', 'workflows', 'market-update.yml')
+        _wf_txt = open(_wf, encoding='utf-8').read() if os.path.exists(_wf) else ''
+        check('GitHub Actions — 평일 장중 10분(*/10 0-6 * * 1-5) 지수 갱신 워크플로',
+              "*/10 0-6 * * 1-5" in _wf_txt and 'fetch_market.py' in _wf_txt, _wf)
+        check('워크플로 — 수동 실행(workflow_dispatch)과 main·gh-pages 양쪽 반영',
+              'workflow_dispatch' in _wf_txt and 'HEAD:main' in _wf_txt and 'HEAD:gh-pages' in _wf_txt, _wf_txt[:80])
+
         def market_body(weather_date=None, weather=None):
             import copy
             d = copy.deepcopy(market_file)
@@ -1300,7 +1404,7 @@ def run():
         p8.wait_for_timeout(1200)
         st = p8.evaluate(BUBBLE)
         check('잠금 화면 말풍선 문구 “Hi~ 어서와 난 토리야~❤️”(쉼표 없음)', (st['textLock'] or '').strip() == LOCK_TEXT, st['textLock'])
-        check('잠금 말풍선은 8초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '8s', 'infinite'], st['anim'])
+        check('잠금 말풍선은 2.8초 주기 반복 애니메이션', st['anim'] == ['toriBubble', '2.8s', 'infinite'], st['anim'])
         check('잠금 화면 토리도 말하는 프레임(tori-avatar-talk.jpg)을 겹칠 수 있다',
               bool(st['lockTalk']) and st['lockTalk']['src'].endswith('tori-avatar-talk.jpg')
               and st['lockTalk']['anim'] == 'toriTalk' and st['lockTalk']['nat'] > 0, st['lockTalk'])
@@ -1311,19 +1415,25 @@ def run():
             an.pause();
             const at = (t) => { an.currentTime = t; const cs = getComputedStyle(el);
                 return { op: Math.round(parseFloat(cs.opacity) * 100) / 100, clip: cs.clipPath }; };
+            /* 2.8초 한 주기를 8초 기준 비율(0.35배)로 줄여 잰다 */
             const out = { dur: an.effect.getTiming().duration,
-                          a: at(120), b: at(600), c: at(3000), d: at(5000), e: at(5900), f: at(7400) };
+                          a: at(40), b: at(210), c: at(1050), d: at(1750), e: at(1900), f: at(2590) };
             an.play();
             return out;
         }""")
-        check('말풍선은 8초 한 주기 — 0.6초에 다 펼쳐져 약 4.8초 보이고 2초쯤 쉰다',
-              bub_anim and bub_anim['dur'] == 8000 and bub_anim['b']['op'] == 1 and bub_anim['c']['op'] == 1
+        check('잠금 말풍선은 2.8초 한 주기 — 0.2초에 다 펼쳐져 약 1.7초 보이고 0.7초쯤 쉰다',
+              bub_anim and bub_anim['dur'] == 2800 and bub_anim['b']['op'] == 1 and bub_anim['c']['op'] == 1
               and bub_anim['d']['op'] == 1 and bub_anim['f']['op'] == 0, bub_anim)
         check('말풍선이 왼쪽에서 오른쪽으로 펼쳐진다(clip-path inset)',
               bub_anim and 'inset' in (bub_anim['a']['clip'] or '') and bub_anim['a']['op'] < 1
               and bub_anim['c']['clip'] == 'inset(-28px)', bub_anim and (bub_anim['a'], bub_anim['c']))
         check('사라질 때는 부드럽게 페이드아웃(중간 투명도)',
               bub_anim and 0 < bub_anim['e']['op'] < 1, bub_anim and bub_anim['e'])
+        l_greet0 = p8.evaluate("() => TT.lockGreetings.current()")
+        p8.wait_for_timeout(3100)
+        l_greet1 = p8.evaluate("() => TT.lockGreetings.current()")
+        check('잠금 인사는 3초 안에 저절로 다음 문구로 넘어간다(2.8초 주기)',
+              l_greet0 != l_greet1 and l_greet1 in LOCK_GREET_LINES, (l_greet0, l_greet1))
         check('잠금 사진에도 둥실 모션(toriFloat)',
               'toriFloat' in (p8.evaluate("() => getComputedStyle(document.querySelector('.lock-logo')).animationName") or ''),)
         check('잠금 말풍선은 카드 안·비밀번호 입력창과 겹치지 않는다',
@@ -1394,10 +1504,15 @@ def run():
         auto_red = [f for f in auto_frames if f[1]['reds']]
         check('가만히 있어도 잠금 화면에 파란 화살표가 내려온다(9초 안)', bool(auto_blue),
               len(auto_blue))
-        check('파란 화살표는 파란색·아래 화살표(↓)',
-              bool(auto_blue) and all('fx-blue' in b['cls'] and b['txt'] == '↓' for f in auto_blue for b in f[1]['blues'])
-              and all('98, 160, 255' in b['color'] for f in auto_blue for b in f[1]['blues']),
-              auto_blue[0][1]['blues'] if auto_blue else '')
+        # 자동 이벤트는 deflect(72%)와 convert(28%)가 섞인다 — convert로 바뀐 화살표는 빨강 ↑ 가 정답
+        auto_blues = [b for f in auto_blue for b in f[1]['blues']]
+        check('파란 화살표는 파란색·아래 화살표(↓), 바뀌면 빨강 ↑',
+              bool(auto_blues) and all(
+                  ('fx-blue' in b['cls'] and b['txt'] == '↓' and '98, 160, 255' in b['color'])
+                  or ('fx-blue' in b['cls'] and 'turned' in b['cls'] and b['txt'] == '↑'
+                      and '255, 102, 102' in b['color'])
+                  for b in auto_blues),
+              auto_blues[:2])
         check('파란 화살표가 내려오면 빨간 화살표가 다가와 멈춰 서고 ? 가 뜬다',
               bool(auto_red) and bool(auto_q) and all(q['txt'] == '?' for f in auto_q for q in f[1]['qs']),
               (len(auto_red), len(auto_q)))
@@ -1470,13 +1585,18 @@ def run():
         after = p8.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month,
             input: document.querySelector('#date-input').value,
             cal: document.querySelector('#calendar .cal-title').textContent,
-            today: TT.todayKst()})""")
-        check('로그인하면 오늘(KST) 날짜로 연다', after['date'] == TODAY and after['today'] == TODAY, after)
-        check('달력 월도 오늘 달로 맞춘다', after['month'] == TODAY[:7]
-              and (TODAY[:4] + '년 ' + str(int(TODAY[5:7])) + '월') in after['cal'], (after['month'], after['cal']))
-        check('날짜 입력칸도 오늘 날짜', after['input'] == TODAY, after['input'])
+            open: TT.cal.openDate(), today: TT.todayKst()})""")
+        check('로그인하면 오늘 기준 가장 최근 개장일로 연다', after['date'] == after['open'] and after['today'] == TODAY, after)
+        check('달력 월도 그 개장일 달로 맞춘다', after['month'] == after['open'][:7]
+              and (after['open'][:4] + '년 ' + str(int(after['open'][5:7])) + '월') in after['cal'], (after['month'], after['cal']))
+        check('날짜 입력칸도 그 개장일', after['input'] == after['open'], after['input'])
 
         hb = p8.evaluate(BUBBLE)
+        check('헤더 말풍선 주기는 그대로 8초 — 빠른 주기는 잠금 화면에만 적용',
+              p8.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-header'))"
+                          ".animationDuration") == '8s',
+              p8.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-header'))"
+                          ".animationDuration"))
         check('1440 헤더 말풍선은 인사 대신 순환 문구로 시작한다',
               (hb['textHeader'] or '').strip() != LOCK_TEXT and (hb['textHeader'] or '').strip() != 'Hi, 난 토리야',
               hb['textHeader'])
@@ -1777,7 +1897,8 @@ def run():
               mh['actions'] and inside(mh['actions'], mh['topbar'])
               and mh['actions']['y'] >= mh['title']['bottom'] - 0.5,
               (mh['actions'], mh['title']))
-        check('390에서도 8초 주기 말풍선', mh['anim'] == ['toriBubble', '8s', 'infinite'], mh['anim'])
+        check('390에서도 잠금 말풍선은 문구별 2.8/3.8초 주기', mh['anim'][:2] in (['toriBubble', '2.8s'], ['toriBubble', '3.8s'])
+              and mh['anim'][2] == 'infinite', mh['anim'])
         check('390 왼쪽 토리 사진이 커졌다(52px급)',
               mh['avatar'] and 50 <= mh['avatar']['w'] <= 60, mh['avatar'])
         check('390 헤더에서도 토리 입이 움직이는 프레임이 준비돼 있다',
@@ -1935,11 +2056,12 @@ def run():
         m.wait_for_timeout(700)
         home1 = m.evaluate("""() => ({date: TT.state.ui.date, month: TT.state.ui.month, y: window.scrollY,
             fab: document.querySelector('#home-fab').className,
+            open: TT.cal.openDate(),
             hour: new Date().getHours(),
             tab: TT.state.ui.tab, hdr: document.querySelector('#date-input').value})""")
         CHECK_TAB = 'scenario' if 7 <= home1['hour'] < 12 else 'journal'
-        check('390 버튼 한 번으로 오늘 날짜·맨 위·시간대 첫 탭으로 돌아온다',
-              home1['date'] == TODAY and home1['hdr'] == TODAY and home1['y'] == 0
+        check('390 버튼 한 번으로 오늘(최근 개장일) 날짜·맨 위·시간대 첫 탭으로 돌아온다',
+              home1['date'] == home1['open'] and home1['hdr'] == home1['open'] and home1['y'] == 0
               and home1['tab'] == CHECK_TAB and 'is-on' not in home1['fab'], home1)
 
         # 모달이 열렸을 때 — 모바일은 모달을 가리지 않게 숨는다
@@ -1960,10 +2082,11 @@ def run():
         m.click('.brand-text')
         m.wait_for_timeout(700)
         hm = m.evaluate("""() => ({date: TT.state.ui.date, y: window.scrollY,
+            open: TT.cal.openDate(),
             settings: document.querySelector('#settings').hidden, ov: document.body.style.overflow,
             fab: document.querySelector('#home-fab').className})""")
-        check('390 제목을 누르면 오늘 날짜·맨 위로 돌아온다',
-              hm['date'] == TODAY and hm['y'] == 0 and hm['settings'] and hm['ov'] == '', hm)
+        check('390 제목을 누르면 오늘(최근 개장일) 날짜·맨 위로 돌아온다',
+              hm['date'] == hm['open'] and hm['y'] == 0 and hm['settings'] and hm['ov'] == '', hm)
 
         # 모달 안(설정)에서 날짜가 달라진 채 닫으면 버튼이 남아 있다
         m.evaluate("() => { TT.setDate('2026-11-20'); }")
@@ -2007,16 +2130,234 @@ def run():
         d.click('#home-fab')
         d.wait_for_timeout(700)
         dh2 = d.evaluate("""() => ({date: TT.state.ui.date, y: window.scrollY, s: document.querySelector('#settings').hidden,
+            open: TT.cal.openDate(),
             ov: document.body.style.overflow, fab: document.querySelector('#home-fab').className})""")
-        check('1440 모달을 보다가 버튼 한 번이면 모달이 닫히고 오늘 첫 화면으로',
-              dh2['date'] == TODAY and dh2['y'] == 0 and dh2['s'] and dh2['ov'] == '' and 'is-on' not in dh2['fab'], dh2)
+        check('1440 모달을 보다가 버튼 한 번이면 모달이 닫히고 오늘(최근 개장일) 첫 화면으로',
+              dh2['date'] == dh2['open'] and dh2['y'] == 0 and dh2['s'] and dh2['ov'] == '' and 'is-on' not in dh2['fab'], dh2)
         d.evaluate("() => { TT.setDate('2026-11-20'); window.scrollTo(0, 400); }")
         d.wait_for_timeout(400)
         d.click('.brand-text')
         d.wait_for_timeout(700)
-        dh3 = d.evaluate("() => ({date: TT.state.ui.date, y: window.scrollY, d: document.querySelector('#date-input').value})")
-        check('1440 제목을 눌러도 오늘 첫 화면으로', dh3['date'] == TODAY and dh3['d'] == TODAY and dh3['y'] == 0, dh3)
+        dh3 = d.evaluate("() => ({date: TT.state.ui.date, y: window.scrollY, d: document.querySelector('#date-input').value, open: TT.cal.openDate()})")
+        check('1440 제목을 눌러도 오늘(최근 개장일) 첫 화면으로', dh3['date'] == dh3['open'] and dh3['d'] == dh3['open'] and dh3['y'] == 0, dh3)
         cd.close()
+
+        # ---------------------------------------------------------------- 12d. 모바일 KPI 3열 · 기록 일수 리더
+        print('\n[12d] 모바일 KPI 3열 한 줄(기록 일수·매매일지·승률) ·  기록 일수 시나리오/일지 리더')
+        ck = new_context(browser, mobile=True)
+        kp = ck.new_page()
+        collect_errors(kp, errs)
+        kp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(kp)
+        kp.wait_for_timeout(900)
+        kp.evaluate(READER_SEED)
+        kp.wait_for_timeout(350)
+        k = kp.evaluate("""() => {
+            const pick = (s) => Array.from(document.querySelectorAll(s));
+            const boxes = pick('#kpis .kpi').map(c => { const b = c.getBoundingClientRect(); return {cls: c.className, x: b.x, y: b.y, w: b.width, h: b.height}; });
+            const three = pick('#kpis .kpi-days, #kpis .kpi-month, #kpis .kpi-rate').map(c => {
+                const cb = c.getBoundingClientRect();
+                const lab = c.querySelector('.kpi-label'), val = c.querySelector('.kpi-value');
+                const lb = lab.getBoundingClientRect(), vb = val.getBoundingClientRect();
+                return {y: cb.y, oy: c.offsetTop, x: cb.x, w: cb.width, right: cb.right, left: cb.left,
+                        labW: lb.width, labH: lb.height, labIn: lb.left >= cb.left - 0.5 && lb.right <= cb.right + 0.5,
+                        valW: vb.width, valH: vb.height, valIn: vb.left >= cb.left - 0.5 && vb.right <= cb.right + 0.5,
+                        labTxt: lab.textContent.trim(), valTxt: val.textContent.trim()};
+            });
+            const chips = pick('#kpis .kpi-days .kf-chip').map(c => { const b = c.getBoundingClientRect();
+                const cb = document.querySelector('#kpis .kpi-days').getBoundingClientRect();
+                return {l: b.left, r: b.right, w: b.width, inCard: b.left >= cb.left - 0.5 && b.right <= cb.right + 0.5, txt: c.textContent.trim()}; });
+            return {boxes, three, chips, docW: document.documentElement.scrollWidth, win: innerWidth};
+        }""")
+        th = k['three']
+        check('390px — KPI는 기록 일수·12월 매매일지·승률 세 장만',
+              len(k['boxes']) == 3 and sorted(b['cls'].split()[-1] for b in k['boxes']) == ['kpi-days', 'kpi-month', 'kpi-rate'],
+              [b['cls'] for b in k['boxes']])
+        check('390px — 순서가 기록 일수 → 매매일지 → 승률',
+              len(th) == 3 and th[0]['labTxt'].startswith('기록 일수') and th[1]['labTxt'].startswith('12월 매매일지')
+              and th[2]['labTxt'].startswith('승률') and th[0]['x'] < th[1]['x'] < th[2]['x'],
+              [(c['labTxt'], round(c['x'])) for c in th])
+        check('390px — 세 카드가 같은 y(한 줄 3열)',
+              len(th) == 3 and len({c['oy'] for c in th}) == 1, [(c['labTxt'], c['oy'], round(c['w'])) for c in th])
+        check('390px — 세 카드 폭이 같다(3열 균등)', max(c['w'] for c in th) - min(c['w'] for c in th) <= 1.5,
+              [round(c['w']) for c in th])
+        check('390px — 카드 라벨·숫자가 잘리지 않고 한 줄',
+              all(c['labIn'] and c['valIn'] and c['labH'] < 20 and c['valH'] < 34 for c in th),
+              [(c['labTxt'], round(c['labH'], 1), round(c['valH'], 1)) for c in th])
+        check('390px — 기록 일수 카드의 시나리오·일지 칩이 카드 안에 들어온다',
+              len(k['chips']) == 2 and all(c['inCard'] and c['w'] > 0 for c in k['chips']), k['chips'])
+        check('390px — 가로 넘침 없음(스크롤폭 = 화면폭)', k['docW'] <= k['win'] + 1, (k['docW'], k['win']))
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'kpi-3col-mobile.png'), clip=kp.evaluate("""() => {
+            const a = document.querySelector('#kpis').getBoundingClientRect();
+            return {x: 0, y: Math.max(0, a.y - 6), width: innerWidth, height: Math.min(a.height + 12, innerHeight)}; }"""))
+
+        # --- 시장뷰 코스피·코스닥·선물지수도 한 줄 3열 (지수·등락률·기준 시각이 칸 안에)
+        kp.evaluate("""() => { const e = TT.entryOf(TT.state.ui.date);
+            e.scenario.kospi = { value: '5,241.55', pct: -5.01, trend: 'down', asOf: '12/04 장 마감', status: 'CLOSE' };
+            e.scenario.kosdaq = { value: '732.20', pct: -3.87, trend: 'down', asOf: '12/04 장 마감', status: 'CLOSE' };
+            e.scenario.futures = { value: '830.80', pct: 0, trend: 'flat', asOf: '12/04 장 마감', status: 'CLOSE' };
+            TT.renderAll(); window.scrollTo(0, 0); }""")
+        kp.wait_for_timeout(400)
+        mkv = kp.evaluate("""() => { const cards = [...document.querySelectorAll('.mf-grid .mcard')].map(c => {
+            const b = c.getBoundingClientRect();
+            const inp = c.querySelector('.mc-input'), pct = c.querySelector('.mc-pct'), nm = c.querySelector('.mc-name'), ft = c.querySelector('.mc-foot');
+            const ib = inp.getBoundingClientRect(), pb = pct.getBoundingClientRect(), nb = nm.getBoundingClientRect(), fb = ft.getBoundingClientRect();
+            return { key: c.dataset.key, x: b.x, y: b.y, w: b.width, right: b.right,
+              inpIn: ib.left >= b.left - 0.5 && ib.right <= b.right + 0.5, inpSW: inp.scrollWidth, inpCW: inp.clientWidth,
+              pctIn: pb.left >= b.left - 0.5 && pb.right <= b.right + 0.5, pctH: Math.round(pb.height),
+              nameOverlap: nb.right > pb.left + 0.5, footIn: fb.left >= b.left - 0.5 && fb.right <= b.right + 0.5,
+              footSW: ft.scrollWidth, footCW: ft.clientWidth, val: inp.value };
+          });
+          return { cards, win: innerWidth, docW: document.documentElement.scrollWidth }; }""")
+        mc2 = mkv['cards']
+        check('390px — 시장뷰 코스피·코스닥·선물지수가 세로로 쌓이지 않고 한 줄 3열',
+              len(mc2) == 3 and len({round(c['y']) for c in mc2}) == 1 and max(c['w'] for c in mc2) - min(c['w'] for c in mc2) <= 1.5,
+              [(c['key'], round(c['x']), round(c['y']), round(c['w'])) for c in mc2])
+        check('390px — 지수 숫자·등락률·기준 시각이 칸 안에 들어간다(겹침 없음)',
+              all(c['inpIn'] and c['pctIn'] and c['footIn'] and not c['nameOverlap']
+                  and c['pctH'] >= 12 and c['inpSW'] <= c['inpCW'] + 1 for c in mc2), mkv)
+        check('390px — 시장뷰도 가로 넘침 없음', mkv['docW'] <= mkv['win'] + 1, (mkv['docW'], mkv['win']))
+        check('390px — 지수 값이 실제로 보인다', [c['val'] for c in mc2] == ['5,241.55', '732.20', '830.80'], [c['val'] for c in mc2])
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'datebar-3btn-mobile.png'))
+        check('datebar-3btn-mobile.png 저장(날짜 바 3버튼 + KPI 3열 + 시장뷰 3열)',
+              os.path.exists(os.path.join(SHOTS_DIR, 'datebar-3btn-mobile.png')))
+
+        chip = kp.evaluate("""() => [...document.querySelectorAll('.kf-chip')].map(e => ({txt: e.textContent.trim(), act: e.dataset.act,
+            h: e.getBoundingClientRect().height, cur: getComputedStyle(e).cursor}))""")
+        st = kp.evaluate("() => TT.monthStats('2026-12')")
+        check('기록 일수 카드의 🌅 시나리오 · 🌆 일지가 눌러지는 칩',
+              len(chip) == 2 and chip[0]['act'] == 'open-scenario-reader' and chip[1]['act'] == 'open-journal-reader'
+              and all(c['cur'] == 'pointer' and c['h'] >= 20 for c in chip), chip)
+        check('칩 숫자 = 그 달 시나리오·일지 기록 일수',
+              str(st['scDays']) in chip[0]['txt'] and str(st['jDays']) in chip[1]['txt'], (chip, st['scDays'], st['jDays']))
+
+        # --- 시나리오 리더: 시나리오 내용만 · 좌우 순차 넘김
+        kp.click('[data-act="open-scenario-reader"]')
+        kp.wait_for_timeout(400)
+        r1 = kp.evaluate("""() => ({open: !document.querySelector('#reader').hidden,
+            title: document.querySelector('#reader-title').textContent,
+            body: document.querySelector('#reader-sheet').innerText,
+            pos: document.querySelector('#reader-pos').textContent,
+            dates: [...document.querySelectorAll('#reader-dates .rd-chip')].map(c => c.dataset.date),
+            prev: document.querySelector('#reader-prev').disabled, next: document.querySelector('#reader-next').disabled})""")
+        check('시나리오 칩 → 시나리오 리더가 열린다', r1['open'] and '시나리오' in r1['title'], r1['title'])
+        check('첫 화면에 그 달 시나리오 내용(메모·관심종목·매매원칙)',
+              '12/02 시나리오 메모' in r1['body'] and '오늘의 관심종목' in r1['body'] and '매매원칙' in r1['body'], r1['body'][:80])
+        check('시나리오 리더에는 일지 내용이 섞이지 않는다',
+              '매매복기' not in r1['body'] and '공부방' not in r1['body'], r1['body'][:80])
+        check('날짜 칩 목록 · 위치 표시', len(r1['dates']) == 3 and r1['pos'].startswith('2 / 3'), (r1['dates'], r1['pos']))
+        kp.click('[data-act="reader-next"]')
+        kp.wait_for_timeout(300)
+        check('› 버튼 → 다음 날짜로', kp.inner_text('#reader-pos').startswith('3 / 3')
+              and kp.evaluate("() => document.querySelector('#reader-next').disabled"), kp.inner_text('#reader-pos'))
+        kp.keyboard.press('ArrowLeft')
+        kp.wait_for_timeout(300)
+        check('← 키 → 이전 날짜로', kp.inner_text('#reader-pos').startswith('2 / 3'), kp.inner_text('#reader-pos'))
+        kp.click('#reader-dates .rd-chip[data-date="2026-12-01"]')
+        kp.wait_for_timeout(300)
+        s1 = kp.inner_text('#reader-sheet')
+        check('날짜 칩으로 12/01 바로 점프 — 그날 시나리오만',
+              kp.inner_text('#reader-pos').startswith('1 / 3') and '12/01 시나리오 메모' in s1 and '삼성전자' in s1
+              and '침착하게' in s1 and '5,300.12' in s1, s1[:80])
+        check('12/01 시나리오 리더에 12/02 복기가 없다', '12/02 매매복기' not in s1)
+
+        def reader_swipe(pg, direction, dx=120):
+            return pg.evaluate("""(dir) => {
+                const sheet = document.querySelector('#reader-sheet');
+                const b = sheet.getBoundingClientRect();
+                const y0 = b.top + Math.min(120, b.height / 2);
+                const x0 = dir === 'left' ? b.right - 30 : b.left + 30;
+                const mk = (x) => new Touch({identifier: 11, target: sheet, clientX: x, clientY: y0, pageX: x, pageY: y0,
+                                              screenX: x, screenY: y0, radiusX: 2, radiusY: 2, force: 1});
+                const send = (type, touches, changed) => sheet.dispatchEvent(new TouchEvent(type, {
+                    touches: touches, targetTouches: touches, changedTouches: changed, bubbles: true, cancelable: true}));
+                const x1 = dir === 'left' ? x0 - 120 : x0 + 120;
+                send('touchstart', [mk(x0)], [mk(x0)]);
+                [0.4, 0.8, 1].forEach(t => send('touchmove', [mk(x0 + (x1 - x0) * t)], [mk(x0 + (x1 - x0) * t)]));
+                send('touchend', [], [mk(x1)]);
+                return true;
+            }""", direction)
+
+        reader_swipe(kp, 'left')
+        kp.wait_for_timeout(350)
+        check('모바일 스와이프(왼쪽) → 다음 날짜', kp.inner_text('#reader-pos').startswith('2 / 3'), kp.inner_text('#reader-pos'))
+        reader_swipe(kp, 'right')
+        kp.wait_for_timeout(350)
+        check('모바일 스와이프(오른쪽) → 이전 날짜', kp.inner_text('#reader-pos').startswith('1 / 3'), kp.inner_text('#reader-pos'))
+        kp.click('#reader-dates .rd-chip[data-date="2026-12-01"]')
+        kp.wait_for_timeout(300)
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'scenario-reader-modal.png'))
+        kp.keyboard.press('Escape')
+        kp.wait_for_timeout(300)
+        check('Esc로 리더 닫힘 · 스크롤 잠금 해제',
+              kp.evaluate("() => document.querySelector('#reader').hidden") and kp.evaluate("() => document.body.style.overflow") == '')
+
+        # --- 일지 리더
+        kp.click('[data-act="open-journal-reader"]')
+        kp.wait_for_timeout(400)
+        j1 = kp.evaluate("""() => ({title: document.querySelector('#reader-title').textContent,
+            body: document.querySelector('#reader-sheet').innerText,
+            pos: document.querySelector('#reader-pos').textContent,
+            thumbs: document.querySelectorAll('#reader-sheet .ml-thumb').length})""")
+        check('일지 칩 → 매매일지 리더가 열린다', '매매일지' in j1['title'], j1['title'])
+        check('첫 화면에 그날 복기·공부방·Good/Bad-T·적중 여부',
+              '12/02 매매복기 본문' in j1['body'] and '12/02 공부방 기준봉' in j1['body']
+              and 'Good-T' in j1['body'] and '시나리오' in j1['body'] and j1['thumbs'] == 2, j1['body'][:100])
+        check('적중 여부가 ❌로 보인다', '어김' in j1['body'], j1['body'][:80])
+        kp.screenshot(path=os.path.join(SHOTS_DIR, 'journal-reader-modal.png'))
+        kp.click('[data-act="reader-prev"]')
+        kp.wait_for_timeout(300)
+        check('‹ 버튼 → 이전 날짜(12/01) 일지', kp.inner_text('#reader-pos').startswith('1 / 3')
+              and '12/01 복기 내용' in kp.inner_text('#reader-sheet') and '시나리오대로' in kp.inner_text('#reader-sheet'),
+              kp.inner_text('#reader-pos'))
+        check('일지 리더에 그날 시나리오 메모 본문은 없다', '12/01 시나리오 메모' not in kp.inner_text('#reader-sheet'))
+        kp.click('[data-act="reader-goto"]')
+        kp.wait_for_timeout(500)
+        check('“이 날 화면으로” → 리더를 닫고 그 날짜 화면으로',
+              kp.evaluate("() => document.querySelector('#reader').hidden") and kp.evaluate("() => TT.state.ui.date") == '2026-12-01',
+              kp.evaluate("() => TT.state.ui.date"))
+
+        # --- 1440도 같은 세 장이 한 줄
+        kp.set_viewport_size({'width': 1440, 'height': 950})
+        kp.evaluate("() => TT.renderAll()")
+        kp.wait_for_timeout(400)
+        desk = kp.evaluate("""() => { const c = [...document.querySelectorAll('#kpis .kpi')];
+            return {n: c.length, y: [...new Set(c.map(e => e.offsetTop))], w: c.map(e => Math.round(e.getBoundingClientRect().width)),
+                    order: c.map(e => e.querySelector('.kpi-label').textContent.trim())}; }""")
+        check('1440px는 기록 일수·매매일지·승률 세 장이 한 줄(3열)',
+              desk['n'] == 3 and len(desk['y']) == 1 and max(desk['w']) - min(desk['w']) <= 1.5, desk)
+        ck.close()
+
+        # --- 게스트(2027)에서도 같은 리더
+        cgr = new_context(browser, mobile=True)
+        cgr.route('**/guest/data.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=json.dumps(GUEST_PAYLOAD, ensure_ascii=False)))
+        cgr.route('**/guest/images/**', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'image/png'}, body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+        gr = cgr.new_page()
+        collect_errors(gr, errs)
+        gr.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(gr, '2027')
+        gr.wait_for_timeout(1000)
+        gr.evaluate("() => TT.setDate('2026-12-01')")
+        gr.wait_for_timeout(300)
+        gr.click('[data-act="open-scenario-reader"]')
+        gr.wait_for_timeout(400)
+        gs = gr.evaluate("""() => ({body: document.querySelector('#reader-sheet').innerText,
+            pos: document.querySelector('#reader-pos').textContent,
+            prev: document.querySelector('#reader-prev').disabled, next: document.querySelector('#reader-next').disabled})""")
+        check('게스트도 시나리오 리더 — 발행된 시나리오 내용',
+              '게스트 시나리오 메모' in gs['body'] and '삼성전자' in gs['body'], gs['body'][:80])
+        check('게스트는 하루치뿐 — 위치 1/1, 좌우 버튼 비활성', gs['pos'].startswith('1 / 1') and gs['prev'] and gs['next'], gs['pos'])
+        gr.keyboard.press('Escape')
+        gr.click('[data-act="open-journal-reader"]')
+        gr.wait_for_timeout(400)
+        gj = gr.inner_text('#reader-sheet')
+        check('게스트 일지 리더 — 복기·공부방·차트',
+              '게스트 복기 내용' in gj and '게스트 공부방 기준봉 메모' in gj and 'Good-T' in gj, gj[:80])
+        check('게스트 리더도 읽기 전용(입력칸 없음)',
+              gr.evaluate("() => document.querySelectorAll('#reader textarea, #reader input').length") == 0)
+        cgr.close()
 
         # ---------------------------------------------------------------- 13. 미리보기 스크린샷
         print('\n[13] 미리보기 스크린샷')
@@ -2079,6 +2420,417 @@ def run():
         pv2.close()
         pv.close()
         ctx.close()
+
+        # ---------------------------------------------------------------- 13b. 잠금 화면 — 첫 터치로 바로 입력 · 인사 표시 시간
+        print('\n[13b] 잠금 화면 — 자물쇠를 누르기 전에 비밀번호 칸을 눌러도 즉시 입력 · 인사 2.8/3.8/2.8초')
+        ACTIVE = "() => document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null"
+        VALUE = "() => document.querySelector('#lock-input').value"
+
+        # (1) 데스크톱 — 페이지를 연 직후 클릭만으로 포커스·타자
+        lctx = browser.new_context(viewport={'width': 1280, 'height': 950})
+        lpg = lctx.new_page()
+        collect_errors(lpg, errs)
+        lpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        lpg.wait_for_selector('#lock-input', state='visible')
+        lpg.wait_for_timeout(800)
+        check('데스크톱 — 첫 화면에서 비밀번호 칸을 저절로 잡아 두지 않는다(iOS 키보드 먹통 원인 제거)',
+              lpg.evaluate(ACTIVE) != 'lock-input', lpg.evaluate(ACTIVE))
+        dbox = lpg.query_selector('#lock-input').bounding_box()
+        lpg.mouse.click(dbox['x'] + dbox['width'] / 2, dbox['y'] + dbox['height'] / 2)
+        lpg.wait_for_timeout(150)
+        check('데스크톱 — 첫 클릭으로 activeElement=#lock-input', lpg.evaluate(ACTIVE) == 'lock-input', lpg.evaluate(ACTIVE))
+        lpg.keyboard.type('1119')
+        check('데스크톱 — 클릭 직후 타자가 바로 들어간다', lpg.evaluate(VALUE) == '1119', lpg.evaluate(VALUE))
+        lpg.keyboard.press('Enter')
+        try:
+            lpg.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+            unlocked_desktop = True
+        except Exception:
+            unlocked_desktop = False
+        check('데스크톱 — 클릭·타자·Enter 만으로 잠금이 풀린다', unlocked_desktop)
+        lctx.close()
+
+        # (2) 모바일 390 터치 — 자물쇠 버튼 없이 입력칸을 탭만 해도 포커스
+        mctx = new_context(browser, mobile=True)
+        mpg = mctx.new_page()
+        collect_errors(mpg, errs)
+        mpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        mpg.wait_for_selector('#lock-input', state='visible')
+        mpg.wait_for_timeout(800)
+        check('390 — 첫 화면에서 비밀번호 칸이 미리 포커스되어 있지 않다', mpg.evaluate(ACTIVE) != 'lock-input', mpg.evaluate(ACTIVE))
+        cover = mpg.evaluate("""() => { const i = document.querySelector('#lock-input'); const r = i.getBoundingClientRect();
+            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { top: top ? (top.id || top.tagName) : null, pe: getComputedStyle(i).pointerEvents,
+                     us: getComputedStyle(i).userSelect }; }""")
+        check('390 — 입력칸 한가운데를 덮는 레이어가 없다', cover['top'] == 'lock-input' and cover['pe'] == 'auto', cover)
+        mbox = mpg.query_selector('#lock-input').bounding_box()
+        mcx, mcy = mbox['x'] + mbox['width'] / 2, mbox['y'] + mbox['height'] / 2
+        mpg.touchscreen.tap(mcx, mcy)
+        mpg.wait_for_timeout(200)
+        check('390 — 자물쇠를 누르기 전 입력칸을 탭하면 바로 #lock-input 포커스',
+              mpg.evaluate(ACTIVE) == 'lock-input', mpg.evaluate(ACTIVE))
+        mpg.keyboard.type('1119')
+        check('390 — 탭 직후 타자가 바로 들어간다', mpg.evaluate(VALUE) == '1119', mpg.evaluate(VALUE))
+        mpg.touchscreen.tap(mbox['x'] + 15, mcy)   # 입력칸 왼쪽 테두리 안쪽을 다시 탭
+        mpg.wait_for_timeout(150)
+        check('390 — 입력칸 안쪽 여백을 다시 탭해도 계속 포커스 유지', mpg.evaluate(ACTIVE) == 'lock-input', mpg.evaluate(ACTIVE))
+        # 카드 여백(입력칸·제목 밖)을 탭해도 입력칸으로 — iOS 히트테스트가 어긋나도 입력 가능
+        mpg.evaluate("() => { const i = document.querySelector('#lock-input'); i.blur(); }")
+        card = mpg.query_selector('.lock-card').bounding_box()
+        mpg.touchscreen.tap(card['x'] + 6, card['y'] + card['height'] / 2)   # 카드 왼쪽 여백(입력칸 밖)
+        mpg.wait_for_timeout(200)
+        check('390 — 카드 여백을 탭해도 비밀번호 칸으로 포커스(안전망)', mpg.evaluate(ACTIVE) == 'lock-input', mpg.evaluate(ACTIVE))
+        mpg.evaluate("() => { const i = document.querySelector('#lock-input'); i.value = ''; }")
+        mpg.touchscreen.tap(mcx, mcy)
+        mpg.wait_for_timeout(150)
+        mpg.keyboard.type('1119')
+        mpg.keyboard.press('Enter')
+        try:
+            mpg.wait_for_function("() => !document.documentElement.hasAttribute('data-locked')", timeout=8000)
+            unlocked_mobile = True
+        except Exception:
+            unlocked_mobile = False
+        check('390 — 입력칸 탭 → 타자 → Enter 만으로 잠금이 풀린다', unlocked_mobile)
+        mctx.close()
+
+        # (3) 인사 표시 시간 — 1번 2.8초 · 2번 3.8초(+1초) · 3번 2.8초
+        gctx = browser.new_context(viewport={'width': 1440, 'height': 900})
+        gpg = gctx.new_page()
+        collect_errors(gpg, errs)
+        gpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        gpg.wait_for_selector('#lock-input', state='visible')
+        meta = gpg.evaluate("() => ({ ms: TT.lockGreetings.ms, list: TT.lockGreetings.list })")
+        check('잠금 인사 표시 시간은 [2.8초, 3.8초, 2.8초]', meta['ms'] == [2800, 3800, 2800], meta['ms'])
+        GREET = """(sec) => new Promise((resolve) => {
+            const el = document.querySelector('.tori-bubble.is-lock');
+            const txt = el && (el.querySelector('.tb-txt') || el);
+            if (!txt) return resolve(null);
+            const t0 = performance.now();
+            const out = [{ ms: 0, t: txt.textContent.trim(), dur: getComputedStyle(el).animationDuration }];
+            const mo = new MutationObserver(() => {
+                out.push({ ms: Math.round(performance.now() - t0), t: txt.textContent.trim(),
+                           dur: getComputedStyle(el).animationDuration });
+            });
+            mo.observe(txt, { childList: true, characterData: true, subtree: true });
+            setTimeout(() => { mo.disconnect(); resolve({ changes: out }); }, sec * 1000);
+        })"""
+        gr = gpg.evaluate(GREET, 9.9)
+        ch = (gr or {}).get('changes') or []
+        gaps = [round((ch[i + 1]['ms'] - ch[i]['ms']) / 1000.0, 2) for i in range(len(ch) - 1)]
+        check('잠금 인사는 9.9초 안에 세 번 바뀐다(2.8+3.8+2.8)', len(ch) >= 4, [c['t'] for c in ch])
+        if len(ch) >= 4:
+            check('두 번째 인사는 3.8초를 머문다(+1초)', 3.5 <= gaps[1] <= 4.1, gaps)
+            check('세 번째 인사는 2.8초 그대로', 2.5 <= gaps[2] <= 3.1, gaps)
+            check('2번째 인사 동안 말풍선 animation-duration 도 3.8s', ch[1]['dur'] == '3.8s', [c['dur'] for c in ch])
+            check('1·3번째 인사는 2.8s', ch[0]['dur'] == '2.8s' and [c['dur'] for c in ch[2:]] == ['2.8s', '2.8s'],
+                  [c['dur'] for c in ch])
+        gctx.close()
+
+        # ---------------------------------------------------------------- 13c. 주말·공휴일(휴장일) 제외 · 개장일 전용 이동
+        print('\n[13c] 주말·공휴일(휴장일) 제외 — 개장일로만 열리고 이동한다')
+        ct = new_context(browser)
+        tp = ct.new_page()
+        collect_errors(tp, errs)
+        tp.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(tp)
+        tp.wait_for_timeout(900)
+        rules = tp.evaluate("""() => ({
+            sun: TT.cal.latestTradingDay('2026-12-06'),
+            xmas: TT.cal.latestTradingDay('2026-12-25'),
+            eoy: TT.cal.latestTradingDay('2026-12-31'),
+            constitution: TT.cal.latestTradingDay('2026-07-17'),
+            seollal: TT.cal.latestTradingDay('2026-02-17'),
+            seollal27: TT.cal.latestTradingDay('2027-02-09'),
+            next: TT.cal.nextTradingDay('2026-12-24'),
+            prev: TT.cal.prevTradingDay('2026-12-07'),
+            fromFri: TT.cal.nextTradingDay('2026-12-04'),
+            sat: TT.cal.isTradingDay('2026-12-05'),
+            fri: TT.cal.isTradingDay('2026-12-04'),
+            gaecheon: TT.cal.isTradingDay('2026-10-05'),
+            chuseok: TT.cal.isTradingDay('2026-09-25'),
+            election: TT.cal.isTradingDay('2026-06-03'),
+            laborDay: TT.cal.isTradingDay('2026-05-01'),
+            xmas27: TT.cal.isTradingDay('2027-12-27'),
+            rule1231: TT.cal.isTradingDay('2028-12-31'),
+            rule0101: TT.cal.isTradingDay('2028-01-01'),
+            rule0501: TT.cal.isTradingDay('2028-05-01'),
+            plain: TT.cal.isTradingDay('2028-05-02'),
+            reasonSun: TT.cal.holidayReason('2026-12-06'),
+            reasonXmas: TT.cal.holidayReason('2026-12-25')
+        })""")
+        check('일요일 2026-12-06 → 직전 개장일 2026-12-04(금)', rules['sun'] == '2026-12-04', rules['sun'])
+        check('성탄절 2026-12-25 → 12-24(목)', rules['xmas'] == '2026-12-24', rules['xmas'])
+        check('연말 휴장 2026-12-31 → 12-30(수)', rules['eoy'] == '2026-12-30', rules['eoy'])
+        check('제헌절 2026-07-17(2026년부터 공휴일) → 7-16(목)', rules['constitution'] == '2026-07-16', rules['constitution'])
+        check('설 연휴 2026-02-17 → 2-13(금)', rules['seollal'] == '2026-02-13', rules['seollal'])
+        check('2027 설날 대체 2027-02-09 → 2-05(금)', rules['seollal27'] == '2027-02-05', rules['seollal27'])
+        check('다음 개장일 — 12-24 → 12-28 (성탄절·주말 건너뜀)', rules['next'] == '2026-12-28', rules['next'])
+        check('이전 개장일 — 12-07 → 12-04 (주말 건너뜀)', rules['prev'] == '2026-12-04', rules['prev'])
+        check('금요일 다음은 월요일', rules['fromFri'] == '2026-12-07', rules['fromFri'])
+        check('토요일은 휴장일', not rules['sat'] and rules['reasonSun'] == '주말', (rules['sat'], rules['reasonSun']))
+        check('평일 개장일 12-04는 거래일', rules['fri'] is True)
+        check('개천절 대체(10-05)·추석(09-25)·지방선거(06-03)·노동절(05-01) 휴장',
+              not rules['gaecheon'] and not rules['chuseok'] and not rules['election'] and not rules['laborDay'],
+              rules)
+        check('성탄절 대체 2027-12-27 휴장', not rules['xmas27'])
+        check('표에 없는 해도 1/1 · 5/1 · 12/31 은 휴장 규칙으로 처리',
+              not rules['rule1231'] and not rules['rule0101'] and not rules['rule0501'] and rules['plain'], rules)
+
+        # 처음 열리는 날짜 = 오늘 기준 가장 최근 개장일
+        op = tp.evaluate("""() => ({date: TT.state.ui.date, open: TT.cal.openDate(), today: TT.todayKst(),
+            trading: TT.cal.isTradingDay(TT.state.ui.date), input: document.querySelector('#date-input').value,
+            sub: document.querySelector('#date-sub').textContent,
+            todayTitle: document.querySelector('.datebar [data-act=\"today\"]').title})""")
+        check('앱을 열면 오늘 기준 가장 최근 개장일이 선택돼 있다', op['date'] == op['open'] and op['trading'], op)
+        check('날짜칸도 그 개장일', op['input'] == op['open'], op)
+        if not tp.evaluate("() => TT.cal.isTradingDay(TT.todayKst())"):
+            check('오늘이 휴장일이면 선택된 날짜에 “최근 개장일”로 알려 준다', '최근 개장일' in op['sub'], op['sub'])
+            check('“오늘” 버튼 툴팁에 휴장일 · 최근 개장일 안내', '휴장일' in op['todayTitle']
+              and op['open'].replace('-', '.') in op['todayTitle'], op['todayTitle'])
+
+        # < > · 키보드 · 오늘
+        def dnow():
+            return tp.evaluate("() => TT.state.ui.date")
+        tp.evaluate("() => TT.setDate('2026-12-07')")
+        tp.click('.datebar [data-act=\"prev-day\"]')
+        tp.wait_for_timeout(180)
+        check('‹ 이전 날 — 월요일에서 주말을 건너 금요일(12-04)로', dnow() == '2026-12-04', dnow())
+        tp.click('.datebar [data-act=\"next-day\"]')
+        tp.wait_for_timeout(180)
+        check('› 다음 날 — 금요일에서 주말 건너 월요일(12-07)로', dnow() == '2026-12-07', dnow())
+        tp.evaluate("() => TT.setDate('2026-12-24')")
+        tp.click('.datebar [data-act=\"next-day\"]')
+        tp.wait_for_timeout(180)
+        check('› 다음 날 — 성탄절·주말을 건너 12-28(월)로', dnow() == '2026-12-28', dnow())
+        tp.evaluate("() => TT.setDate('2026-12-07')")
+        tp.keyboard.press('ArrowLeft')
+        tp.wait_for_timeout(180)
+        check('← 키도 이전 개장일로', dnow() == '2026-12-04', dnow())
+        tp.click('.datebar [data-act=\"today\"]')
+        tp.wait_for_timeout(180)
+        check('“오늘” 버튼은 오늘이 휴장일이면 최근 개장일로', dnow() == tp.evaluate("() => TT.cal.openDate()"), dnow())
+
+        # 날짜 직접 선택 — 휴장일을 고르면 직전 개장일로
+        tp.evaluate("""() => { const i = document.querySelector('#date-input');
+            i.value = '2026-12-25'; i.dispatchEvent(new Event('change', {bubbles: true})); }""")
+        tp.wait_for_timeout(250)
+        pickd = tp.evaluate("""() => ({d: TT.state.ui.date, toast: (document.querySelector('#toast')||{}).textContent || ''})""")
+        check('날짜칸에 휴장일(12-25)을 넣으면 직전 개장일(12-24)로 바뀐다', pickd['d'] == '2026-12-24', pickd)
+        check('휴장일이라 이동했다고 알려 준다', '휴장일' in pickd['toast'] and '12.24' in pickd['toast'], pickd['toast'])
+
+        # 달력 — 주말·공휴일 칸은 눌리지 않는다
+        tp.evaluate("() => TT.setDate('2026-12-04')")
+        tp.wait_for_timeout(250)
+        cal = tp.evaluate("""() => {
+            const cell = (ds) => document.querySelector('#calendar .cal-cell[data-date="' + ds + '"]');
+            const offCell = (n) => Array.from(document.querySelectorAll('#calendar .cal-cell.off'))
+                .find(function (c) { const lbl = c.getAttribute('aria-label') || ''; return lbl.indexOf('12월 ' + n + '일') >= 0; });
+            const c5 = offCell(5), c6 = offCell(6), c25 = offCell(25), c31 = offCell(31);
+            return { n5: !!c5, n6: !!c6, n25: !!c25, n31: !!c31,
+                     dis5: c5 && c5.disabled, dis6: c6 && c6.disabled, dis25: c25 && c25.disabled, dis31: c31 && c31.disabled,
+                     title25: c25 && c25.title, title6: c6 && c6.title,
+                     text6: c6 && c6.innerText.replace(/\s+/g, ' '),
+                     aria25: c25 && c25.getAttribute('aria-disabled'),
+                     pick5: !!cell('2026-12-05'), pick4: !!cell('2026-12-04'), pick25: !!cell('2026-12-25'),
+                     offN: document.querySelectorAll('#calendar .cal-cell.off').length,
+                     legend: (document.querySelector('#calendar .cal-legend') || {}).innerText || '' };
+        }""")
+        check('달력에서 토·일 칸이 휴장일로 잠긴다', cal['n5'] and cal['n6'] and cal['dis5'] and cal['dis6'], cal)
+        check('달력 휴장 칸 툴팁에 사유 — 12/06 “주말”, 12/25 “성탄절”',
+              '휴장일' in (cal['title6'] or '') and '주말' in (cal['title6'] or '')
+              and '휴장일' in (cal['title25'] or '') and '성탄절' in (cal['title25'] or ''), (cal['title6'], cal['title25']))
+        check('달력 휴장 칸은 흐리게 “휴장”으로 보인다', '휴장' in (cal['text6'] or ''), cal['text6'])
+        check('연말 휴장 12/31 도 잠긴다', cal['n31'] and cal['dis31'], cal)
+        check('휴장 칸에는 날짜 선택 동작이 없다(disabled)', not cal['pick5'] and not cal['pick25'] and cal['aria25'] == 'true', cal)
+        check('개장일 12/04 칸은 그대로 선택된다', cal['pick4'], cal)
+        check('12월 휴장 칸 10개(주말 8 + 성탄절 + 연말)', cal['offN'] == 10, cal['offN'])
+        check('달력 범례에 휴장일 표시', '휴장일' in (cal['legend'] or ''), cal['legend'])
+        before = dnow()
+        tp.evaluate("() => { const b = Array.from(document.querySelectorAll('#calendar .cal-cell.off'))[0]; b.click(); }")
+        tp.wait_for_timeout(200)
+        check('휴장 칸을 눌러도 날짜가 바뀌지 않는다', dnow() == before, (before, dnow()))
+
+        # 게스트도 휴장일 칸은 잠긴다
+        cg2 = new_context(browser, mobile=True)
+        gq = cg2.new_page()
+        collect_errors(gq, errs)
+        gq.route('**/guest/data.json*', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'application/json'}, body=json.dumps(GUEST_PAYLOAD, ensure_ascii=False)))
+        gq.route('**/guest/images/**', lambda route: route.fulfill(
+            status=200, headers={'content-type': 'image/png'}, body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+        gq.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(gq, '2027')
+        gq.wait_for_timeout(1100)
+        gcal = gq.evaluate("""() => ({ mode: TT.state.mode, date: TT.state.ui.date, open: TT.cal.openDate(),
+            off: document.querySelectorAll('#calendar .cal-cell.off').length,
+            dis: Array.from(document.querySelectorAll('#calendar .cal-cell.off')).every(function (c) { return c.disabled; }),
+            docW: document.documentElement.scrollWidth, win: innerWidth })""")
+        check('게스트도 최근 개장일로 열린다', gcal['mode'] == 'guest' and gcal['date'] == gcal['open'], gcal)
+        check('게스트 달력도 휴장일 칸이 모두 잠겨 있다', gcal['off'] >= 8 and gcal['dis'], gcal)
+        check('390 달력이 가로로 넘치지 않는다', gcal['docW'] <= gcal['win'], gcal)
+        gq.screenshot(path=os.path.join(SHOTS_DIR, 'trading-day-guest-390.png'))
+        cg2.close()
+        ct.close()
+
+        # ---------------------------------------------------------------- 13b. 마케뷰 — 최신 지수 자동 반영 · 게스트 버튼 · 쨍한 숫자
+        print('\n[13b] 마케뷰 최신 지수 · 게스트 버튼 · 숫자 색상')
+        import copy as _cp
+        _mk = json.load(open(os.path.join(harness.ROOT, 'market.json'), encoding='utf-8'))
+        _mkv = [(_mk.get(k) or {}).get('value') for k in ('kospi', 'kosdaq', 'futures')]
+
+        def guest_stale(newer=False):
+            g = _cp.deepcopy(GUEST_PAYLOAD)
+            sc = {
+                'kospi': {'value': '5,518.27', 'pct': 3.17, 'trend': 'up', 'asOf': '12/03 장 마감', 'status': 'CLOSE'},
+                'kosdaq': {'value': '756.13', 'pct': 3.27, 'trend': 'up', 'asOf': '12/03 장 마감', 'status': 'CLOSE'},
+                'futures': {'value': '855.75', 'pct': 3.0, 'trend': 'up', 'asOf': '12/03 15:22 장중', 'status': 'OPEN'},
+                'stamp': '12/03 15:42', 'at': '2026-12-03T15:42:46+09:00', 'source': 'naver',
+                'us': {'note': '', 'issues': ['12/03 미국장 이슈'], 'up': [], 'down': [],
+                       'indices': [{'name': '다우', 'value': '51,156.87', 'pct': -0.2}],
+                       'asOf': '12/03 마감(미국)', 'edited': False},
+                'watchlist': [], 'rules': [], 'memo': '',
+            }
+            if newer:
+                sc.update({'stamp': '12/06 17:30', 'at': '2026-12-06T17:30:00+09:00'})
+                for k, v in (('kospi', '5,999.99'), ('kosdaq', '799.99'), ('futures', '899.99')):
+                    sc[k] = dict(sc[k], value=v)
+            g['entries']['2026-12-04'] = {'demo': False, 'updatedAt': 1796484001097,
+                                          'scenario': sc, 'journal': {}}
+            return g
+
+        MK_STATE = """() => {
+            const q = (s) => document.querySelector(s);
+            return { date: TT.state.ui.date, mode: TT.state.mode,
+                vals: ['kospi','kosdaq','futures'].map(k => (q('.mcard[data-key="' + k + '"] input') || {}).value),
+                feet: Array.from(document.querySelectorAll('.mc-foot')).map(e => e.innerText.trim()),
+                stamp: (q('.mk-stamp') || {}).innerText || '',
+                us: (q('.us-box') || {}).innerText ? q('.us-box').innerText.replace(/\\n/g, ' ') : '',
+                btn: !!q('#btn-market'), btnShown: !!(q('#btn-market') || {}).offsetParent,
+                btnCls: (q('#btn-market') || {}).className || '',
+                btnTxt: (q('#btn-market') || {}).innerText || '' };
+        }"""
+
+        def open_guest(payload, route_market=None):
+            ctx = new_context(browser, mobile=True)
+            ctx.route('**/guest/data.json*', lambda r: r.fulfill(
+                status=200, headers={'content-type': 'application/json'},
+                body=json.dumps(payload, ensure_ascii=False)))
+            ctx.route('**/guest/images/**', lambda r: r.fulfill(
+                status=200, headers={'content-type': 'image/png'},
+                body=open(os.path.join(ASSETS, 'chart.png'), 'rb').read()))
+            if route_market:
+                ctx.route('**/market.json*', route_market)
+            pg = ctx.new_page()
+            collect_errors(pg, errs)
+            pg.goto(harness.ORIGIN + '/index.html', wait_until='load')
+            unlock(pg, '2027')
+            pg.wait_for_timeout(1300)
+            return ctx, pg
+
+        _cgm, _g0 = open_guest(guest_stale())
+        _auto = _g0.evaluate(MK_STATE)
+        info('게스트 12/04 마켓뷰: ' + str(_auto['vals']) + ' / ' + _auto['stamp'])
+        check('게스트 — 12/04 엔트리에 12/03 값이 남아 있어도 market.json 최신 지수를 보여 준다',
+              _auto['date'] == '2026-12-04' and _auto['vals'] == _mkv, (_auto['vals'], _mkv))
+        check('게스트 — 지수 기준 시각도 12/04 장 마감',
+              all('12/04' in x for x in _auto['feet']), _auto['feet'])
+        check('게스트 — 나스닥 아침 소식도 market.json 최신(12/04 미국장)',
+              '50,760.79' in _auto['us'] and '12/04' in _auto['us'] and '51,156.87' not in _auto['us'],
+              _auto['us'][:160])
+        check('게스트 화면에도 [📡 현재 지수 불러오기] 버튼이 보인다(admin-only 아님)',
+              _auto['btn'] and _auto['btnShown'] and 'admin-only' not in _auto['btnCls'],
+              (_auto['btnShown'], _auto['btnCls']))
+        _g0.screenshot(path=os.path.join(SHOTS_DIR, 'market-auto-latest-guest-390.png'))
+
+        # 버튼을 직접 눌러도(게스트) 값이 그대로 - 읽기 전용 새로고침
+        _g0.evaluate("() => document.querySelector('#btn-market').click()")
+        _g0.wait_for_timeout(1100)
+        _after = _g0.evaluate(MK_STATE)
+        check('게스트가 버튼을 눌러도 최신 지수 그대로 · 저장되지 않는다',
+              _after['vals'] == _mkv and _after['mode'] == 'guest', (_after['vals'], _after['mode']))
+
+        # 색상 — 어두운 화면에서 쨍한 레드/시안 블루(발광)
+        _col = _g0.evaluate("""() => {
+            const e = TT.entryOf(TT.state.ui.date).scenario;
+            e.kospi = { value: '5,999.99', pct: 3.17, trend: 'up', asOf: '12/04 장 마감', status: 'CLOSE' };
+            e.kosdaq = { value: '799.99', pct: -3.27, trend: 'down', asOf: '12/04 장 마감', status: 'CLOSE' };
+            TT.renderAll();
+            const cs = (sel) => getComputedStyle(document.querySelector(sel));
+            const dark = { inpUp: cs('.mcard[data-key="kospi"] .mc-input').color,
+                           pctUp: cs('.mcard[data-key="kospi"] .mc-pct').color,
+                           pctUpBg: cs('.mcard[data-key="kospi"] .mc-pct').backgroundColor,
+                           shadow: cs('.mcard[data-key="kospi"] .mc-input').textShadow,
+                           inpDown: cs('.mcard[data-key="kosdaq"] .mc-input').color,
+                           pctDown: cs('.mcard[data-key="kosdaq"] .mc-pct').color,
+                           pctDownBg: cs('.mcard[data-key="kosdaq"] .mc-pct').backgroundColor };
+            document.documentElement.dataset.theme = 'light';
+            const light = { pctUpBg: cs('.mcard[data-key="kospi"] .mc-pct').backgroundColor,
+                            pctUp: cs('.mcard[data-key="kospi"] .mc-pct').color,
+                            inpUp: cs('.mcard[data-key="kospi"] .mc-input').color,
+                            pctDownBg: cs('.mcard[data-key="kosdaq"] .mc-pct').backgroundColor };
+            document.documentElement.dataset.theme = 'dark';
+            TT.renderAll();
+            return { dark, light };
+        }""")
+        _d = _col['dark']
+        check('어두운 화면 숫자 — 상승 고채도 레드 #FF4355', _d['inpUp'] == 'rgb(255, 67, 85)', _d['inpUp'])
+        check('어두운 화면 숫자 — 하락 시안 블루 #57C8FF', _d['inpDown'] == 'rgb(87, 200, 255)', _d['inpDown'])
+        check('어두운 화면 등락률 — 상승 #FF4A5C + 붉은 발광',
+              _d['pctUp'] == 'rgb(255, 74, 92)' and 'rgba(255, 44, 62' in _d['pctUpBg'], (_d['pctUp'], _d['pctUpBg']))
+        check('어두운 화면 등락률 — 하락 #5CCAFF + 파란 발광',
+              _d['pctDown'] == 'rgb(92, 202, 255)' and 'rgba(26, 150, 255' in _d['pctDownBg'], (_d['pctDown'], _d['pctDownBg']))
+        check('숫자에 발광(text-shadow)이 걸린다', 'rgba(255, 67, 85' in _d['shadow'] or 'rgba(255,67,85' in _d['shadow'], _d['shadow'])
+        check('라이트 화면에서도 또렷하다 — 흰 글씨 + 진한 빨강/파랑 배경',
+              _col['light']['pctUp'] == 'rgb(255, 255, 255)' and _col['light']['pctUpBg'] == 'rgb(238, 22, 38)'
+              and _col['light']['pctDownBg'] == 'rgb(10, 118, 240)', _col['light'])
+
+        # 엔트리가 오히려 더 새로우면 그대로 둔다
+        _cg3, _g3 = open_guest(guest_stale(newer=True))
+        _keep = _g3.evaluate(MK_STATE)
+        check('저장된 값(12/06 17:30)이 market.json 보다 새로우면 그대로 둔다',
+              _keep['vals'] == ['5,999.99', '799.99', '899.99'], _keep['vals'])
+        _cg3.close()
+
+        # 탭으로 돌아오면 조용히 최신 market.json — 5분 폴링
+        _live = {'doc': _cp.deepcopy(_mk)}
+        _cgv, _gv = open_guest(guest_stale(), route_market=lambda r: r.fulfill(
+            status=200, headers={'content-type': 'application/json'},
+            body=json.dumps(_live['doc'], ensure_ascii=False)))
+        _poll = _gv.evaluate("""() => ({ ms: TT.market.pollMs,
+            mon: TT.market.liveWindow(new Date('2026-12-07T10:00:00+09:00').getTime()),
+            sun: TT.market.liveWindow(new Date('2026-12-06T10:00:00+09:00').getTime()),
+            early: TT.market.liveWindow(new Date('2026-12-07T07:00:00+09:00').getTime()),
+            late: TT.market.liveWindow(new Date('2026-12-07T16:30:00+09:00').getTime()) })""")
+        check('장중 자동 폴링은 5분 간격', _poll['ms'] == 300000, _poll)
+        check('폴링 창은 평일 08:30~16:10 · 주말·새벽·밤은 쉼',
+              _poll['mon'] and not _poll['sun'] and not _poll['early'] and not _poll['late'], _poll)
+        _live['doc']['generated_at'] = '2026-12-04T16:05:00+09:00'
+        _live['doc']['stamp'] = '12/04 16:05'
+        _live['doc']['kospi'] = dict(_live['doc']['kospi'], value='5,250.00', change_pct=-4.85, as_of='12/04 장 마감')
+        _gv.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+        _gv.wait_for_timeout(1400)
+        _vv = _gv.evaluate(MK_STATE)
+        check('탭으로 돌아오면 market.json 을 조용히 다시 받아 최신 값으로',
+              _vv['vals'][0] == '5,250.00' and '12/04' in _vv['stamp'], (_vv['vals'], _vv['stamp']))
+        _cgv.close()
+        _cgm.close()
+
+        # 관리자 — 빈 지난 개장일에 지수를 깔아 “기록 있는 날”로 만들지 않는다 · 버튼은 보인다
+        _cga = new_context(browser)
+        _ga = _cga.new_page()
+        collect_errors(_ga, errs)
+        _ga.goto(harness.ORIGIN + '/index.html', wait_until='load')
+        unlock(_ga, '1119')
+        _ga.wait_for_timeout(1300)
+        _adm = _ga.evaluate("""() => ({ date: TT.state.ui.date, mode: TT.state.mode,
+            scDays: TT.monthStats('2026-12').scDays,
+            kospi: TT.entryOf('2026-12-04').scenario.kospi.value,
+            btnShown: !!(document.querySelector('#btn-market') || {}).offsetParent }) """)
+        check('관리자 화면에도 [📡 현재 지수 불러오기] 버튼이 보인다', _adm['btnShown'], _adm)
+        check('빈 지난 개장일에 지수를 채워 기록 일수로 세지 않는다',
+              _adm['scDays'] == 0 and not _adm['kospi'], _adm)
+        _cga.close()
+
         browser.close()
 
     httpd.shutdown()

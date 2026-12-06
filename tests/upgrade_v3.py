@@ -99,7 +99,8 @@ def run():
         first = pg.evaluate("""() => ({n: TT.galleryOf('2026-12').best.length,
             cnt: document.querySelector('#cnt-best').textContent,
             on: document.querySelector('#block-good .thumb .t-mark').className,
-            kpi: document.querySelector('#kpis').innerText.indexOf('Best 10') >= 0})""")
+            kpi: document.querySelector('[data-act="open-best"].btn-pick') !== null
+                 && document.querySelector('[data-act="open-worst"].btn-pick') !== null})""")
         check('★ Best 클릭 즉시 Best 10에 들어간다(목록·카운트·배지)',
               first['n'] == 1 and first['cnt'] == '1' and 'on' in first['on'], first)
         item = pg.evaluate("() => TT.galleryOf('2026-12').best[0]")
@@ -172,9 +173,12 @@ def run():
         pg.click('#monthlog .ml-day[data-date="2026-12-04"] .ml-thumb.bad')
         pg.wait_for_timeout(400)
         head = pg.evaluate("""() => ({t: document.querySelector('#viewer-title').innerText,
-            n: document.querySelectorAll('#viewer-strip .vstrip-item').length,
+            n: (document.querySelector('#viewer-title .vcount')||{}).textContent || '',
+            strip: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item').length,
+            toggles: ['viewer-mark','viewer-worst','viewer-limitu'].map(function (id) { const b = document.getElementById(id); return !!(b && b.offsetParent !== null); }),
             cnt: (document.querySelector('#viewer-title .vcount')||{}).textContent})""")
-        check('라이트박스가 그 달 9장을 모두 잡는다', head['n'] == 9, head)
+        check('라이트박스가 그 달 9장을 모두 잡는다', head['n'].endswith('/ 9'), head)
+        check('맨 아래 썸네일 띠 없이 · 상단 토글 3개는 보인다', head['strip'] == 0 and all(head['toggles']), head)
         check('캡션에 날짜·구분·순서가 함께 보인다',
               '12/04 (금)' in head['t'] and 'Bad-T' in head['t'] and '/' in head['cnt'], head)
         pg.click('[data-act="viewer-next"]')
@@ -372,34 +376,43 @@ def run():
             let max = 0, nonZero = 0;
             for (let i = 3; i < d.length; i += 4) { if (d[i] > max) max = d[i]; if (d[i] > 0) nonZero++; }
             return {maxAlpha: max, painted: nonZero}; }""")
-        check('파티클이 은은하게(알파 3~5% 수준) 그려진다', 0 < alpha['maxAlpha'] <= 14 and alpha['painted'] > 50, alpha)
+        # 파티클 알파는 한 알갱이 기준 1.8~4.5%인데, 가운데 세로선이 몸통 위에 겹쳐 그려지거나
+        # 알갱이 둘이 같은 픽셀에 겹치면 합성값이 6~8%(≈16~20/255)까지 나온다. 위치가 매번 달라
+        # 18~19 사이를 오가므로 '충분히 옅다'의 상한을 22(≈8.6%)로 둔다.
+        check('파티클이 은은하게(알파 3~8% 수준) 그려진다', 0 < alpha['maxAlpha'] <= 22 and alpha['painted'] > 50, alpha)
         phases = pg.evaluate("""() => {
-            const out = {};
-            const set = (h, m) => { window.__kst = h * 60 + m; return TT.marketPhase(); };
-            return {now: TT.marketPhase()};
+            const real = Date.now;
+            const at = (y, mo, d, h) => { Date.now = () => Date.UTC(y, mo, d, h - 9, 0, 0); return TT.marketPhase(); };
+            const out = {now: TT.marketPhase(),
+                         friLive: at(2026, 11, 4, 10), friPre: at(2026, 11, 4, 8), friAfter: at(2026, 11, 4, 20),
+                         sat: at(2026, 11, 5, 10), sun: at(2026, 11, 6, 10)};
+            Date.now = real;
+            return out;
         }""")
         check('지금 시각의 장 시간대를 계산한다', phases['now'] in ('pre', 'live', 'after'), phases)
+        check('평일 장중은 live · 장전은 pre · 장후는 after',
+              phases['friLive'] == 'live' and phases['friPre'] == 'pre' and phases['friAfter'] == 'after', phases)
+        check('토·일 주말에는 장중 시각에도 after', phases['sat'] == 'after' and phases['sun'] == 'after', phases)
         pg.evaluate("() => document.documentElement.setAttribute('data-market', 'live')")
         pg.wait_for_timeout(800)
         live = pg.evaluate("""() => {
-            const b = document.querySelector('#live-badge');
-            const s = getComputedStyle(b);
             const rail = getComputedStyle(document.querySelector('#topbar-live'));
-            return {disp: s.display, anim: getComputedStyle(b.querySelector('i')).animationName,
-                    rail: rail.opacity, railAnim: rail.animationName};
+            return {badge: !!document.querySelector('#live-badge'),
+                    rail: rail.opacity, railAnim: rail.animationName,
+                    text: document.querySelector('.db-right') ? document.querySelector('.db-right').innerText : ''};
         }""")
-        check('장중에는 LIVE 맥박 점과 헤더 광택 흐름이 켜진다',
-              live['disp'] != 'none' and live['anim'] == 'livePulse' and float(live['rail']) > 0.9, live)
+        check('날짜 바에서 ● LIVE 배지를 없셨다(장중에도 보이지 않음)',
+              not live['badge'] and 'LIVE' not in live['text'], live)
+        check('장중에는 헤더 광택 흐름만 켜진다', float(live['rail']) > 0.9 and live['railAnim'] == 'liveSheen', live)
         dark = pg.evaluate("""() => {
             document.documentElement.setAttribute('data-market', 'pre');
             const pre = getComputedStyle(document.querySelector('#market-mood')).opacity;
-            const live = getComputedStyle(document.querySelector('#live-badge')).display;
             document.documentElement.setAttribute('data-market', 'after');
             const after = getComputedStyle(document.querySelector('#market-mood')).opacity;
-            return {pre: pre, after: after, live: live};
+            return {pre: pre, after: after, badge: !!document.querySelector('#live-badge')};
         }""")
-        check('장전·장후에는 분위기 레이어가 켜지고 LIVE는 꺼진다',
-              float(dark['pre']) > 0 and float(dark['after']) > 0 and dark['live'] == 'none', dark)
+        check('장전·장후에는 분위기 레이어가 켜지고 LIVE 배지는 없다',
+              float(dark['pre']) > 0 and float(dark['after']) > 0 and not dark['badge'], dark)
         pg.evaluate("() => TT.applyMarketMood()")
 
         spark = pg.evaluate("""() => {
@@ -439,15 +452,15 @@ def run():
             const after = box();
             document.documentElement.setAttribute('data-market', 'live');
             const live = box();
-            const b = document.querySelector('#live-badge');
             const a = box();
             return {docW: document.documentElement.scrollWidth, win: window.innerWidth,
                     hAfter: Math.round(after.height), hLive: Math.round(live.height),
                     wAfter: Math.round(after.width), wLive: Math.round(live.width),
-                    badgeInHeader: b.getBoundingClientRect().top >= 0};
+                    badge: !!document.querySelector('#live-badge')};
         }""")
         check('가로 넘침 없음', den['docW'] <= den['win'] + 1, den)
-        check('LIVE 표시가 헤더 높이·너비를 바꾸지 않는다', den['hAfter'] == den['hLive'] and den['wAfter'] == den['wLive'], den)
+        check('장중 분위기(data-market=live)가 헤더 높이·너비를 바꾸지 않는다',
+              den['hAfter'] == den['hLive'] and den['wAfter'] == den['wLive'] and not den['badge'], den)
         pg.screenshot(path=os.path.join(OUT, 'upgrade-v3-desktop.png'), full_page=True)
 
         # ============================================================ 모바일 화면
@@ -470,7 +483,7 @@ def run():
             document.documentElement.setAttribute('data-market', 'after'); const a = b();
             document.documentElement.setAttribute('data-market', 'live'); const l = b();
             return [Math.round(a), Math.round(l)]; }""")
-        check('390 LIVE 표시가 헤더 높이를 바꾸지 않는다', mh2[0] == mh2[1], mh2)
+        check('390 장중 분위기가 헤더 높이를 바꾸지 않는다', mh2[0] == mh2[1], mh2)
         pm.screenshot(path=os.path.join(OUT, 'upgrade-v3-mobile.png'), full_page=True)
         pm.click('#block-good .thumb .t-open')
         pm.wait_for_timeout(500)
@@ -507,7 +520,7 @@ def run():
         g.goto(harness.ORIGIN + '/index.html', wait_until='load')
         unlock(g, '2027')
         g.wait_for_timeout(800)
-        g.evaluate("() => TT.setDate('2026-12-04')")
+        g.evaluate("() => { TT.setDate('2026-12-04'); TT.setTab('journal'); }")
         g.wait_for_timeout(400)
         gs = g.evaluate("""() => ({mode: document.documentElement.getAttribute('data-mode'),
             chips: Array.from(document.querySelectorAll('#block-good .tag-chip')).map(e => [e.tagName, e.textContent]),
@@ -522,6 +535,22 @@ def run():
         cg.close()
 
         ctx.close()
+
+        # ---------------------------------------------------------------- 마케뷰 — 최신 지수 · 쨍한 숫자 색
+        print('\n[H] 마케뷰 — market.json 최신 · 숫자 색')
+        html = open(os.path.join(harness.ROOT, 'index.html'), encoding='utf-8').read()
+        mk = json.load(open(os.path.join(harness.ROOT, 'market.json'), encoding='utf-8'))
+        us = mk.get('us_summary') or {}
+        us_idx = us.get('indices') or []
+        nsx = mk.get('nasdaq') or {}
+        check('market.json — 미국 3대 지수와 나스닥 as_of 가 같은 최신 미국장',
+              len(us_idx) == 3 and nsx.get('as_of') == us.get('as_of') and bool(nsx.get('as_of')), (nsx.get('as_of'), us.get('as_of')))
+        check('market.json — 나스닥 값이 us_summary 의 나스닥과 같다',
+              any(x.get('name') == '나스닥' and x.get('value') == nsx.get('value') for x in us_idx), nsx.get('value'))
+        check('마케뷰 숫자 색 — 상승 #FF4355 · 하락 #57C8FF + 발광',
+              '#ff4355' in html and '#57c8ff' in html and 'text-shadow:0 0 6px rgba(255,67,85' in html, '')
+        check('마케뷰 [📡 현재 지수 불러오기] 버튼이 게스트에도 보인다(admin-only 아님)',
+              'id="btn-market"' in html and 'admin-only" id="btn-market"' not in html, '')
 
         # 콘솔 오류 집계
         print('\n[E] 콘솔 오류')

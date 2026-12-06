@@ -2,7 +2,7 @@
 """🔥 상한가 집계 탭(KPI·모달) · 차트별 체크 · 게스트 발행 · 인사 문구 테스트.
 
 검사 항목
-  · 잠금 인사 'Hi~ 어서와 난 토리야~❤️' (쉼표 없음) + 8초 순환(기본 → 새 문구 2개)
+  · 잠금 인사 'Hi~ 어서와 난 토리야~❤️' (쉼표 없음) + 2.8초 순환(기본 → 새 문구 2개)
   · 헤더 말풍선 순환 목록에 새 문구 2개(게스트 맞이 포함)
   · 승률 옆 🔥 상한가 KPI 카드(이번 달 누적 건수) · 날짜 바 빠른 진입
   · 차트 카드·라이트박스에서 원클릭 체크/해제(+썸네일 🔥 뱃지, 스파크)
@@ -93,6 +93,14 @@ def run():
     check('잠금 인사 목록: 기본 → 새 문구 2개 순서',
           "const LOCK_GREETINGS = [\n  'Hi~ 어서와 난 토리야~❤️',\n  '여긴 우리 형이 매일의 성장을 기록하는 곳이야 🐾',\n  '내가 옆에서 다 기록해 두고 있어 🐶'\n]" in html)
     i_dog = html.find('const TORI_DOG_LINES')
+    check('잠금 말풍선 주기는 2.8초(CSS animation-duration:2.8s)',
+          '.tori-bubble.is-lock{' in html and 'animation-duration:2.8s' in html)
+    check('헤더 말풍선 주기는 8초 그대로', 'animation:toriBubble 8s' in html)
+    check('reduced motion 잠금 인사 타이머도 문구별 2.8·3.8·2.8초(LOCK_GREET_MS = [2800, 3800, 2800])',
+          'const LOCK_GREET_MS = [2800, 3800, 2800];' in html
+          and 'lockGreetTimer = setTimeout(' in html and 'setInterval(lockGreetNext' not in html)
+    check('잠금 인사 2번째 멘트만 +1초 — 문구 교체 때 animation-duration 을 문구 시간으로 다시 잡는다',
+          'el.style.animationDuration = (lockGreetMs(lockGreetIdx) / 1000) + \'s\';' in html)
     i_guest = html.find('const TORI_GUEST_LINES')
     check('강아지 말풍선 목록 뒤에 “내가 옆에서 다 기록해 두고 있어 🐶”',
           i_dog >= 0 and LU2 in html[i_dog:i_guest])
@@ -118,10 +126,22 @@ def run():
             return out; }""")
         check('다음 인사가 새 문구 2개를 차례로 보여 주고 기본으로 돌아온다',
               seq == [LOCK0, LU1, LU2, LOCK0], seq)
-        pg.evaluate("() => { TT.lockGreetings.next(); TT.lockGreetings.next(); }")
-        pg.wait_for_timeout(8400)   # 8초 애니메이션 한 주기
+        before = pg.evaluate("() => TT.lockGreetings.current()")
+        pg.wait_for_timeout(3000)   # 2.8초 애니메이션 한 주기 넘게
         t_after = pg.evaluate("() => TT.lockGreetings.current()")
-        check('8초마다 잠금 인사가 저절로 다음 문구로 바뀐다', t_after in (LOCK0, LU1, LU2) and t_after != LU2, t_after)
+        check('3초 안에 잠금 인사가 저절로 다음 문구로 바뀐다(2.8초 주기)',
+              t_after in (LOCK0, LU1, LU2) and t_after != before, (before, t_after))
+        g_ms = pg.evaluate("() => TT.lockGreetings.ms")
+        check('잠금 인사 표시 시간은 문구별 2.8·3.8·2.8초', g_ms == [2800, 3800, 2800], g_ms)
+        g2 = pg.evaluate("() => { const el = document.querySelector('.tori-bubble.is-lock');\n            return { t: el.textContent.trim(), dur: getComputedStyle(el).animationDuration }; }")
+        check('2번째 인사가 떠 있는 동안 말풍선 주기가 3.8초로 늘어난다',
+              g2['t'] == LU1 and g2['dur'] == '3.8s', g2)
+        g3 = pg.evaluate("""() => { TT.lockGreetings.next(); const el = document.querySelector('.tori-bubble.is-lock');
+            return { t: el.textContent.trim(), dur: getComputedStyle(el).animationDuration }; }""")
+        check('3번째 인사는 다시 2.8초', g3['t'] == LU2 and g3['dur'] == '2.8s', g3)
+        pg.evaluate("() => { TT.lockGreetings.next(); }")
+        g1 = pg.evaluate("() => getComputedStyle(document.querySelector('.tori-bubble.is-lock')).animationDuration")
+        check('첫 인사로 돌아오면 다시 2.8초', g1 == '2.8s', g1)
 
         # ---------------------------------------------------------------- 2. 헤더 말풍선 풀
         print('\n[2] 헤더 말풍선 순환 목록')
@@ -138,8 +158,8 @@ def run():
         check('순환을 끝까지 돌리면 두 문구가 실제로 나온다', LU1 in seen and LU2 in seen)
         ctx.close()
 
-        # ---------------------------------------------------------------- 3. KPI 카드 · 모달 열기
-        print('\n[3] 승률 옆 🔥 상한가 KPI 카드')
+        # ---------------------------------------------------------------- 3. 날짜 바 3버튼 · 모달 열기
+        print('\n[3] 날짜 바 🔥 상한가 버튼 · 모달 열기')
         ctx = new_context(b)
         pg = ctx.new_page()
         collect_errors(pg, errs)
@@ -153,16 +173,19 @@ def run():
             return { cls: e.className, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width),
                      label: (e.querySelector('.kpi-label') || {}).textContent || '',
                      value: (e.querySelector('.kpi-value') || {}).textContent || '' }; })""")
-        check('KPI 카드는 5장', len(cards) == 5, len(cards))
-        check('승률 바로 옆이 🔥 상한가 카드', len(cards) >= 3 and 'kpi-rate' in cards[1]['cls'] and 'kpi-limit' in cards[2]['cls'],
+        check('KPI 카드는 3장(기록 일수·매매일지·승률) — 상한가·Best KPI 카드는 없다',
+              len(cards) == 3 and not any('kpi-limit' in c['cls'] or 'kpi-gal' in c['cls'] for c in cards),
               [c['label'] for c in cards])
-        check('데스크톱 한 줄 5칸으로 나란히', len(set(c['y'] for c in cards)) == 1 and
-              all(abs(cards[i + 1]['x'] - (cards[i]['x'] + cards[i]['w'] + 12)) < 1.5 for i in range(4)),
+        check('KPI 순서는 기록 일수 → 매매일지 → 승률',
+              [c['label'].strip() for c in cards][0].startswith('기록 일수')
+              and cards[1]['label'].strip().startswith('12월 매매일지') and cards[2]['label'].strip().startswith('승률'),
+              [c['label'] for c in cards])
+        check('데스크톱 한 줄 3칸으로 나란히', len(set(c['y'] for c in cards)) == 1 and
+              all(abs(cards[i + 1]['x'] - (cards[i]['x'] + cards[i]['w'] + 12)) < 1.5 for i in range(2)),
               [(c['x'], c['y'], c['w']) for c in cards])
-        check('처음엔 0건', '0' in cards[2]['value'] and '건' in cards[2]['value'], cards[2]['value'])
         check('날짜 바에 🔥 상한가 빠른 진입 버튼', pg.is_visible('[data-act="open-limitup"].btn-pick') and
               pg.inner_text('#cnt-limitu').strip() == '0')
-        pg.click('#kpis .kpi-limit')
+        pg.click('[data-act="open-limitup"].btn-pick')
         pg.wait_for_timeout(300)
         modal = pg.evaluate("""() => ({ open: !document.querySelector('#gallery').hidden,
             title: document.querySelector('#gallery-title').textContent.trim(),
@@ -183,13 +206,13 @@ def run():
         pg.click('[data-act="toggle-mark"][data-mark="limitUp"][data-id="img-01"]')
         pg.wait_for_timeout(250)
         after = pg.evaluate("""() => ({ cnt: document.querySelector('#cnt-limitu').textContent.trim(),
-            kpi: document.querySelector('#kpis .kpi-limit .kpi-value').textContent.trim(),
+            kpi: document.querySelectorAll('#kpis .kpi-limit').length,
             on: !!document.querySelector('.thumb [data-mark="limitUp"].on'),
             flag: (document.querySelector('.thumb .t-lu-flag') || {}).textContent || '',
             sparks: document.querySelectorAll('#spark-layer .spark-dot').length,
             n: TT.limitUp.count('2026-12') })""")
         check('체크하면 이번 달 카운트가 1건', after['cnt'] == '1' and after['n'] == 1, after)
-        check('KPI 카드도 1건으로 바뀐다', '1' in after['kpi'] and '건' in after['kpi'], after['kpi'])
+        check('날짜 바 버튼 숫자도 1건으로 바뀐다(KPI에는 상한가 카드 없음)', after['cnt'] == '1' and after['kpi'] == 0, after)
         check('버튼이 켜지고 썸네일에 🔥 상한가 뱃지', after['on'] and '상한가' in after['flag'], after['flag'])
         check('체크 순간 붉은/금빛 스파크가 터진다', after['sparks'] > 0, after['sparks'])
         pg.wait_for_timeout(900)
@@ -227,17 +250,21 @@ def run():
         check('개수 제한 칸(슬롯)·이미지 첨부는 숨긴다', mm['slots'] == 'none' and mm['add'] == 'none', (mm['slots'], mm['add']))
         pg.click('#gallery .g-thumb img')
         pg.wait_for_timeout(400)
-        vw = pg.evaluate("""() => ({ open: !document.querySelector('#viewer').hidden,
-            title: document.querySelector('#viewer-title').innerText.replace(/\\n/g, ' · '),
-            strip: document.querySelectorAll('#viewer-strip .vstrip-item').length,
-            luBtn: (document.querySelector('#viewer-limitu') || {}).textContent || '',
-            luVis: document.querySelector('#viewer-limitu') ? document.querySelector('#viewer-limitu').offsetParent !== null : false,
-            bestVis: document.querySelector('#viewer-mark').offsetParent !== null })""")
+        vw = pg.evaluate("""() => {
+            const btn = (id) => { const b = document.getElementById(id); return b ? { vis: b.offsetParent !== null,
+                pressed: b.getAttribute('aria-pressed'), on: b.classList.contains('on'), text: b.textContent.trim() } : null; };
+            return { open: !document.querySelector('#viewer').hidden,
+                title: document.querySelector('#viewer-title').innerText.replace(/\\n/g, ' · '),
+                strip: document.querySelectorAll('#viewer-strip, #viewer .vstrip-item').length,
+                lu: btn('viewer-limitu'), best: btn('viewer-mark'), worst: btn('viewer-worst') };
+        }""")
         check('썸네일을 누르면 라이트박스로 열린다(1 / 12)', vw['open'] and '1 / 12' in vw['title'], vw['title'])
         check('🔥 상한가 구분 표시', '상한가' in vw['title'], vw['title'])
-        check('라이트박스 아래 🔥 상한가 “해제” 버튼', vw['luVis'] and '해제' in vw['luBtn'], vw['luBtn'])
-        check('상한가 보기에서는 ★ Best 버튼을 숨긴다', not vw['bestVis'])
-        check('아래 띠에 12장이 모두 있다', vw['strip'] == 12, vw['strip'])
+        check('상단 Good-T 배지 옆 🔥 상한가 토글이 켜짐으로 보인다',
+              vw['lu'] and vw['lu']['vis'] and vw['lu']['pressed'] == 'true' and vw['lu']['on'], vw['lu'])
+        check('상한가 보기에서도 ★ Best · ⚠ Worst 토글이 함께 보인다', vw['best'] and vw['best']['vis'] and vw['worst']['vis'],
+              (vw['best'], vw['worst']))
+        check('맨 아래 썸네일 띠는 없다', vw['strip'] == 0, vw['strip'])
         pg.click('[data-act="viewer-next"]')
         pg.wait_for_timeout(250)
         t2 = pg.evaluate("() => document.querySelector('#viewer-title').innerText.replace(/\\n/g, ' · ')")
@@ -254,13 +281,16 @@ def run():
         pg.wait_for_timeout(200)
         pg.click('#block-good .t-open')
         pg.wait_for_timeout(350)
-        luv = pg.evaluate("() => ({ t: document.querySelector('#viewer-limitu').textContent.trim(), vis: document.querySelector('#viewer-limitu').offsetParent !== null })")
-        check('일반 차트 라이트박스에도 🔥 상한가 버튼', luv['vis'] and '해제' in luv['t'], luv)
+        luv = pg.evaluate("""() => { const b = document.querySelector('#viewer-limitu');
+            return { t: b.textContent.trim(), vis: b.offsetParent !== null, pressed: b.getAttribute('aria-pressed') }; }""")
+        check('일반 차트 라이트박스에도 🔥 상한가 토글이 켜져 있다', luv['vis'] and luv['pressed'] == 'true', luv)
         pg.click('#viewer-limitu')
         pg.wait_for_timeout(300)
-        un = pg.evaluate("""() => ({ n: TT.limitUp.count('2026-12'), t: document.querySelector('#viewer-limitu').textContent.trim(),
-            cnt: document.querySelector('#cnt-limitu').textContent.trim() })""")
-        check('라이트박스에서 해제하면 11건', un['n'] == 11 and un['cnt'] == '11' and '등록' in un['t'], un)
+        un = pg.evaluate("""() => { const b = document.querySelector('#viewer-limitu');
+            return { n: TT.limitUp.count('2026-12'), pressed: b.getAttribute('aria-pressed'), on: b.classList.contains('on'),
+                cnt: document.querySelector('#cnt-limitu').textContent.trim() }; }""")
+        check('라이트박스에서 해제하면 11건 · 토글도 꺼짐', un['n'] == 11 and un['cnt'] == '11'
+              and un['pressed'] == 'false' and not un['on'], un)
         pg.keyboard.press('Escape')
         pg.wait_for_timeout(250)
 
@@ -405,8 +435,8 @@ def run():
         ok3, st3 = scroll_probe(pg, '[data-act="next-day"]')
         check('1440 › 다음 날 버튼도 맨 위로', ok3 and st3['d'] == '2026-12-09', st3)
         ok4, st4 = scroll_probe(pg, '[data-act="today"]')
-        today = pg.evaluate("() => TT.todayKst()")
-        check('1440 오늘 버튼도 맨 위로', ok4 and st4['d'] == today, (st4, today))
+        today = pg.evaluate("() => TT.cal.openDate()")
+        check('1440 오늘 버튼도 맨 위로(오늘이 휴장일이면 최근 개장일)', ok4 and st4['d'] == today, (st4, today))
 
         guest_doc = pg.evaluate("() => TT.buildGuestPayload().doc")
         ctx.close()
@@ -427,15 +457,24 @@ def run():
         mk = pgm.evaluate("""() => { const out = [];
             document.querySelectorAll('#kpis .kpi').forEach(function (e) { const r = e.getBoundingClientRect();
                 out.push({ cls: e.className, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) }); });
-            return { cards: out, docW: document.documentElement.scrollWidth, win: innerWidth,
+            const btns = Array.from(document.querySelectorAll('.db-right .btn-pick')).map(function (e) { const r = e.getBoundingClientRect();
+                return { txt: e.textContent.trim(), y: Math.round(r.y), w: Math.round(r.width), r: Math.round(r.right), sw: e.scrollWidth, cw: e.clientWidth }; });
+            return { cards: out, btns: btns, docW: document.documentElement.scrollWidth, win: innerWidth,
                      datebar: Math.round(document.querySelector('.db-right').getBoundingClientRect().right) }; }""")
-        check('390 상한가 카드는 두 칸을 다 쓴다', any('kpi-limit' in c['cls'] and c['w'] > 300 for c in mk['cards']),
-              [c for c in mk['cards'] if 'kpi-limit' in c['cls']])
+        check('390 KPI는 기록 일수·매매일지·승률 세 장이 한 줄 3열',
+              len(mk['cards']) == 3 and any('kpi-days' in c['cls'] for c in mk['cards'])
+              and not any('kpi-limit' in c['cls'] or 'kpi-gal' in c['cls'] for c in mk['cards'])
+              and len({c['y'] for c in mk['cards']}) == 1,
+              [(c['cls'].split()[-1], c['y'], c['w']) for c in mk['cards']])
+        check('390 날짜 바 Best 10 · Worst 5 · 🔥 상한가 세 버튼이 한 줄',
+              len(mk['btns']) == 3 and len({b['y'] for b in mk['btns']}) == 1
+              and all(b['sw'] <= b['cw'] + 1 for b in mk['btns']),
+              [(b['txt'], b['y'], b['w'], b['sw'], b['cw']) for b in mk['btns']])
         check('390 카드가 화면 안에 들어온다', all(c['x'] >= 0 and c['x'] + c['w'] <= mk['win'] + 1 for c in mk['cards']), mk['docW'])
         check('390 가로 넘침 없음', mk['docW'] <= mk['win'] + 1, mk['docW'])
         check('390 날짜 바 버튼도 화면 안', mk['datebar'] <= mk['win'] + 1, mk['datebar'])
-        mc = pgm.evaluate("() => ({ cnt: document.querySelector('#cnt-limitu').textContent.trim(), kpi: document.querySelector('#kpis .kpi-limit .kpi-value').textContent.trim() })")
-        check('390 에서도 체크한 3건이 카드에 보인다', mc['cnt'] == '3' and '3' in mc['kpi'], mc)
+        mc = pgm.evaluate("() => ({ cnt: document.querySelector('#cnt-limitu').textContent.trim(), kpi: document.querySelectorAll('#kpis .kpi-limit').length })")
+        check('390 에서도 체크한 3건이 날짜 바 버튼에 보인다', mc['cnt'] == '3' and mc['kpi'] == 0, mc)
         pgm.screenshot(path=os.path.join(SHOTS, 'limitup-mobile.png'))
         pgm.evaluate("() => { const el = document.querySelector('#block-good'); if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); }")
         pgm.wait_for_timeout(500)
@@ -484,10 +523,10 @@ def run():
         pg3.wait_for_timeout(1200)
         gm = pg3.evaluate("""() => ({ mode: TT.state.mode,
             cnt: document.querySelector('#cnt-limitu').textContent.trim(),
-            kpi: document.querySelector('#kpis .kpi-limit .kpi-value').textContent.trim(),
+            kpi: document.querySelectorAll('#kpis .kpi-limit').length,
             markBtns: Array.from(document.querySelectorAll('.thumb [data-act="toggle-mark"]')).filter(function (e) { return e.offsetParent !== null; }).length,
             markInDom: document.querySelectorAll('.thumb [data-act="toggle-mark"]').length })""")
-        check('게스트도 상한가 12건을 본다', gm['mode'] == 'guest' and gm['cnt'] == '12' and '12' in gm['kpi'], gm)
+        check('게스트도 상한가 12건을 본다', gm['mode'] == 'guest' and gm['cnt'] == '12' and gm['kpi'] == 0, gm)
         check('게스트는 체크 버튼이 보이지 않는다(읽기 전용)', gm['markBtns'] == 0 and gm['markInDom'] >= 0, gm)
         pg3.click('[data-act="open-limitup"].btn-pick')
         pg3.wait_for_timeout(400)
@@ -503,6 +542,13 @@ def run():
             img: (document.querySelector('#viewer-img') || {}).naturalWidth || 0 })""")
         check('게스트도 라이트박스로 넘겨 본다(이미지 로드)', gv2['open'] and '/ 12' in gv2['t'] and gv2['img'] > 0, gv2)
         check('게스트 라이트박스에는 체크 버튼이 없다', not gv2['luVis'])
+        gmkt = pg3.evaluate("""() => { const b = document.querySelector('#btn-market');
+            const inp = document.querySelector('.mcard .mc-input');
+            return { btn: !!b, shown: !!(b && b.offsetParent), cls: (b || {}).className || '',
+                     color: inp ? getComputedStyle(inp).color : '', cards: document.querySelectorAll('.mcard').length }; }""")
+        check('게스트 390 — [📡 현재 지수 불러오기] 버튼이 보인다', gmkt['shown'] and 'admin-only' not in gmkt['cls'], gmkt)
+        check('게스트 390 — 지수 카드 3개와 숫자가 그대로 렌더된다',
+              gmkt['cards'] == 3 and gmkt['color'].startswith('rgb('), gmkt)
         pg3.screenshot(path=os.path.join(SHOTS, 'limitup-guest.png'))
         ctx.close()
         b.close()
