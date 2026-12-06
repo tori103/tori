@@ -3372,7 +3372,7 @@ async function syncNow(opts) {
     changed = await pullRemote();
     if (dropLegacyDemo()) changed = true;
     /* 원격과 실제로 달라졌을 때만 다시 그린다 — 같은 내용이면 화면을 건드리지 않아 깜빡임이 없다. */
-    if (changed && renderSignature() !== before) renderAll();
+    if (changed && renderSignature() !== before) { renderAll(); syncLatestMarket({ save: false }); }
     await pushRemote();
     save({ skipCloud: true });
     lastSyncAt = new Date();
