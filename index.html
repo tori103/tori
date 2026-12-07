@@ -1319,6 +1319,76 @@ html[data-locked] #bg-fx{display:none}
 .btn.btn-fire:hover{filter:brightness(1.08)}
 .vcoach-ro{font-size:10.5px;color:#f0d9b0}
 
+/* ---------- 토비의 종목 평 — 라이트박스 차트 바로 아래 ---------- */
+/* 평가가 있는 차트만: 차트 높이를 살짝 줄여 평가 카드와 한 화면에 들어오게 한다 */
+#viewer.has-rev .viewer-card{overflow-y:auto;overflow-x:hidden}
+/* 평가 카드가 앉을 자리를 남기고 차트가 남은 높이를 다 쓴다 — 카드와 차트 사이는 카드 간격(10px) */
+#viewer.has-rev .viewer-stage{min-height:210px}
+.viewer-review{flex:none;box-sizing:border-box;margin:0 auto;max-width:100%;min-width:0;display:flex;justify-content:center}
+.viewer-review[hidden]{display:none}
+.vrev-card{width:100%;box-sizing:border-box;border-radius:14px;padding:11px 13px 12px;
+  background:linear-gradient(180deg, rgba(139,92,246,.18), rgba(20,15,36,.70) 62%), rgba(11,9,20,.74);
+  border:1px solid rgba(167,139,250,.55);
+  box-shadow:0 16px 34px -22px rgba(109,40,217,.95), inset 0 1px 0 rgba(255,255,255,.08);
+  color:#f3effc;backdrop-filter:blur(9px) saturate(1.05);-webkit-backdrop-filter:blur(9px) saturate(1.05)}
+.vrev-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;letter-spacing:-0.01em}
+.vrev-head b{font-size:12.5px;font-weight:900;color:#fff}
+.vrev-paw{font-size:12px;line-height:1}
+.vrev-dot{color:#a78bfa;font-weight:900}
+.vrev-stars{font-size:14px;letter-spacing:1.5px;color:#ffd166;line-height:1;white-space:nowrap}
+.vrev-stars i{font-style:normal;color:rgba(255,255,255,.20)}
+.vrev-need{font-size:11px;font-weight:900;color:#ffb3c0;background:rgba(239,63,92,.18);
+  border:1px solid rgba(239,63,92,.42);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.vrev-tag{margin-left:auto;font-size:11px;font-weight:900;color:#d3c2ff;background:rgba(139,92,246,.24);
+  border:1px solid rgba(167,139,250,.48);border-radius:7px;padding:2px 8px;white-space:nowrap;letter-spacing:-0.01em}
+.vrev-sum{margin:8px 0 0;font-size:13.5px;line-height:1.52;font-weight:750;color:#f6f2ff;
+  letter-spacing:-0.015em;word-break:keep-all;overflow-wrap:anywhere}
+.vrev-line{display:flex;gap:6px;margin:6px 0 0;font-size:13px;line-height:1.5;letter-spacing:-0.012em;word-break:keep-all}
+.vrev-line b{font-weight:900}
+.vrev-line.ok{color:#c2f7dd}.vrev-line.ok b{color:#6ef2bd}
+.vrev-line.ck{color:#ffe0bd}.vrev-line.ck b{color:#ffc06b}
+.vrev-ico{flex:none;font-weight:900}
+@media (max-width:900px){
+  #viewer.has-rev .viewer-stage{min-height:180px}
+  .viewer-review{width:100%!important}
+  .vrev-card{padding:10px 12px 11px;border-radius:13px}
+  .vrev-sum{font-size:13px;margin-top:7px}
+  .vrev-line{font-size:12.5px;margin-top:5px}
+  .vrev-tag{margin-left:0}
+}
+
+/* ---------- 오늘의 토비 AI 종목별 복기 (접이식) ---------- */
+.rev-acc{margin-top:12px;border-radius:14px;border:1px solid rgba(167,139,250,.38);overflow:hidden;
+  background:linear-gradient(180deg, rgba(139,92,246,.11), rgba(255,255,255,.012) 62%), var(--panel)}
+.ra-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 13px;border:0;background:none;
+  text-align:left;color:var(--text);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ra-head:hover{background:rgba(139,92,246,.10)}
+.ra-title{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:850;letter-spacing:-0.02em;color:#e9dcff;min-width:0}
+.ra-count{flex:none;font-size:10.5px;font-weight:800;color:#c9b6ff;background:rgba(139,92,246,.20);
+  border:1px solid rgba(167,139,250,.36);border-radius:7px;padding:2px 7px;white-space:nowrap}
+.ra-toggle{margin-left:auto;flex:none;font-size:10.5px;font-weight:850;color:#b49bff;white-space:nowrap}
+.ra-body{display:flex;flex-direction:column;gap:5px;padding:0 9px 9px}
+.ra-body[hidden]{display:none}
+.ra-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 9px;width:100%;
+  padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.035);
+  color:var(--text);text-align:left;cursor:pointer;transition:all .14s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ra-row:hover{background:rgba(139,92,246,.15);border-color:rgba(167,139,250,.52)}
+.ra-row .ra-name{font-size:12.5px;font-weight:900;letter-spacing:-0.02em;white-space:nowrap}
+.ra-row .ra-name i{font-style:normal;font-size:10px;font-weight:900;padding:1px 5px;border-radius:5px;margin-right:3px}
+.ra-row.good .ra-name i{color:#6ef2bd;background:rgba(62,224,161,.14);border:1px solid rgba(62,224,161,.32)}
+.ra-row.bad .ra-name i{color:#ffb3c0;background:rgba(239,63,92,.16);border:1px solid rgba(239,63,92,.34)}
+.ra-row .ra-sum{min-width:0;font-size:11.5px;color:var(--muted);line-height:1.45;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra-row .ra-rate{font-size:12px;white-space:nowrap}
+@media (max-width:760px){
+  .ra-head{padding:9px 11px;gap:6px}
+  .ra-title{font-size:12.5px}
+  .ra-row{grid-template-columns:minmax(0,1fr) auto;row-gap:3px;padding:8px 9px}
+  .ra-row .ra-sum{grid-column:1/-1;grid-row:2;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px}
+  .ra-row .ra-rate{grid-row:1;grid-column:2;justify-self:end}
+}
+
 @media (max-width:760px){
   .wl-row{grid-template-columns:minmax(0,1fr) auto auto;gap:0 3px;padding:1px 4px;align-items:center}
   .wl-row input.name{grid-column:1;grid-row:1;height:23px}
@@ -1672,6 +1742,7 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
       <img id="viewer-img" alt="">
       <button type="button" class="stage-nav next" data-act="viewer-next" aria-label="다음 이미지">›</button>
     </div>
+    <div class="viewer-review" id="viewer-review" hidden></div>
     <div class="viewer-meta" id="viewer-meta">
       <div class="viewer-tags" id="viewer-tags"></div>
       <textarea class="viewer-coach" id="viewer-coach" rows="1" maxlength="140" placeholder="이 차트의 타점 코칭 한 줄 — 어디서 진입·청산했어야 했는지" aria-label="차트 타점 코칭"></textarea>
@@ -2131,6 +2202,22 @@ function blankEntry() {
    src·remote가 없어도 id가 있는 이미지는 버리지 않고 그대로 살린다. */
 function keepImg(i) { return !!(i && typeof i === 'object' && (i.src || i.remote || i.id)); }
 
+/* ---------- 토비의 종목 평(review) ----------
+   일지 이미지에 선택적으로 붙는 AI 평가. 저장·불러오기·동기화 어디서도 지우지 않는다. */
+function normReview(r) {
+  if (!r || typeof r !== 'object') return null;
+  const out = {
+    stars: Math.max(0, Math.min(5, Math.round(Number(r.stars) || 0))),
+    tag: String(r.tag || '').trim().slice(0, 24),
+    summary: String(r.summary || '').trim().slice(0, 160),
+    good: String(r.good || '').trim().slice(0, 160),
+    check: String(r.check || '').trim().slice(0, 160)
+  };
+  if (!out.tag && !out.summary && !out.good && !out.check && !out.stars) return null;
+  return out;
+}
+function reviewOf(im) { return (im && typeof im === 'object') ? normReview(im.review) : null; }
+
 function normalizeImage(i, origin) {
   const out = {
     id: i.id || uid(),
@@ -2149,6 +2236,8 @@ function normalizeImage(i, origin) {
     if (t.length) out.tags = t.slice(0, 8);
   }
   if (i.coach) out.coach = String(i.coach).slice(0, 160);
+  const rv = normReview(i.review);
+  if (rv) out.review = rv;
   return out;
 }
 function normIndex(o) {
@@ -2537,6 +2626,9 @@ function serialImage(im) {
   if (im.origin) o.origin = im.origin;
   if (im.tags && im.tags.length) o.tags = im.tags.slice(0, 8);
   if (im.coach) o.coach = String(im.coach).slice(0, 160);
+  /* 토비의 종목 평 — 자동 저장이 이 필드를 지우지 않도록 반드시 함께 싣는다 */
+  const rv = normReview(im.review);
+  if (rv) o.review = rv;
   return o;
 }
 function serialEntry(e) {
@@ -4439,6 +4531,40 @@ function setFollowScenario(v) {
     : (v ? '시나리오대로 매매 ⭕ · 이번 달 원칙 매매율에 반영됐어요' : '시나리오대로 매매 ❌ · 다음엔 계획대로'));
 }
 
+/* 오늘의 토비 AI 종목별 복기 — review가 있는 종목만 1줄씩, 기본은 접힘 */
+function reviewRowsOf(e) {
+  const rows = [];
+  if (!e || !e.journal) return rows;
+  [['good', 'Good'], ['bad', 'Bad']].forEach(function (p) {
+    (e.journal[p[0]] || []).forEach(function (im) {
+      const rv = reviewOf(im);
+      if (rv) rows.push({ kind: p[0], im: im, rv: rv, label: p[1] });
+    });
+  });
+  return rows;
+}
+function reviewAccHTML(e, ds) {
+  const rows = reviewRowsOf(e);
+  if (!rows.length) return '';   /* 평가가 없는 날은 섹션 자체를 숨긴다 */
+  const open = !!state.ui.revAccOpen && state.ui.revAccDate === ds;
+  return '<div class="rev-acc" id="block-tobereview">' +
+    '<button type="button" class="ra-head" data-act="review-acc" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="review-acc-body">' +
+      '<span class="ra-title"><span aria-hidden="true">🐾</span> 오늘의 토비 AI 종목별 복기</span>' +
+      '<span class="ra-count">' + rows.length + '종목 분석 완료</span>' +
+      '<span class="ra-toggle">' + (open ? '접기 ▲' : '펼치기 ▼') + '</span>' +
+    '</button>' +
+    '<div class="ra-body" id="review-acc-body"' + (open ? '' : ' hidden') + '>' +
+      rows.map(function (r) {
+        return '<button type="button" class="ra-row ' + r.kind + '" data-act="review-row" data-kind="' + r.kind + '" data-id="' + esc(r.im.id) + '">' +
+          '<span class="ra-name"><i>' + r.label + '</i>' + esc(r.im.name || '차트') + '</span>' +
+          '<span class="ra-sum">' + esc(r.rv.summary || r.rv.tag || '') + '</span>' +
+          '<span class="ra-rate">' + starsHTML(r.rv.stars) + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div>' +
+  '</div>';
+}
+
 function journalHTML(e, ds) {
   const j = e.journal;
   const good = j.good || [];
@@ -4485,6 +4611,8 @@ function journalHTML(e, ds) {
 
     (legacy.length ? ('<details class="legacy"><summary>🗂 이전 기록 이미지 (미분류) ' + legacy.length + '장<span class="lg-hint" style="margin-left:6px">Good-T / Bad-T로 옮기면 승률에 반영됩니다</span></summary>' +
       thumbsHTML('legacy', legacy, null) + '</details>') : '') +
+
+    reviewAccHTML(e, ds) +
 
     '<div class="block" id="block-review">' +
     '  <div class="block-head"><h3>🪞 금일 매매복기</h3><span class="hint">계획과 실제가 어디서 달라졌는지</span></div>' +
@@ -5050,6 +5178,51 @@ function vdateLabel(ds) {
   const d = parseYmd(ds);
   return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' (' + DAYS[d.getDay()] + ')';
 }
+/* ---------- 토비의 종목 평 ---------- */
+function starsHTML(n) {
+  n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  if (!n) return '<span class="vrev-need">체크 필요</span>';
+  return '<span class="vrev-stars" aria-label="별점 ' + n + '점 / 5">' + '★'.repeat(n) +
+    '<i>' + '★'.repeat(5 - n) + '</i></span>';
+}
+function reviewCardHTML(rv) {
+  rv = normReview(rv);
+  if (!rv) return '';
+  return '<div class="vrev-card">' +
+    '<div class="vrev-head"><span class="vrev-paw" aria-hidden="true">🐾</span><b>토비의 종목 평</b>' +
+      '<span class="vrev-dot" aria-hidden="true">·</span>' + starsHTML(rv.stars) +
+      (rv.tag ? '<span class="vrev-tag">' + esc(rv.tag) + '</span>' : '') +
+    '</div>' +
+    (rv.summary ? '<p class="vrev-sum">' + esc(rv.summary) + '</p>' : '') +
+    (rv.good ? '<p class="vrev-line ok"><span class="vrev-ico" aria-hidden="true">✔</span><span><b>잘한 점</b> ' + esc(rv.good) + '</span></p>' : '') +
+    (rv.check ? '<p class="vrev-line ck"><span class="vrev-ico" aria-hidden="true">△</span><span><b>체크</b> ' + esc(rv.check) + '</span></p>' : '') +
+  '</div>';
+}
+/* 평가 카드는 차트 바로 아래, 차트와 같은 폭으로 — 한 시선 안에 들어오게 한다 */
+function layoutReview() {
+  const box = $('#viewer-review');
+  if (!box || box.hidden) return;
+  const stage = $('#viewer-stage');
+  const img = $('#viewer-img');
+  if (!stage) return;
+  const v = state.ui.viewer;
+  if (!v) return;
+  const list = viewerList(v);
+  const it = list[viewerFindIndex(list, v)];
+  if (!it) return;
+  const wide = window.matchMedia ? window.matchMedia('(min-width: 901px)').matches : true;
+  if (!wide) { box.style.width = '100%'; return; }
+  const nw = Number(it.img && it.img.w) || 0;
+  const nh = Number(it.img && it.img.h) || 0;
+  const sw = stage.clientWidth || 0;
+  const sh = stage.clientHeight || 0;
+  const byH = (nw && nh && sh) ? Math.round(sh * nw / nh) : sw;
+  /* 이미지가 이미 그려졌으면 실제 폭을 그대로 쓰고, 아니면 높이에서 계산한다 */
+  const drawn = (img && img.clientWidth) || 0;
+  const imgW = drawn > 0 ? drawn : Math.max(0, Math.min(sw || byH, byH));
+  box.style.width = Math.max(300, Math.min(imgW || 300, 680)) + 'px';
+}
+
 function renderViewer() {
   if (!state.ui.viewer) return;
   const v = state.ui.viewer;
@@ -5061,6 +5234,7 @@ function renderViewer() {
   v.id = it.img.id;
   const iv = $('#viewer-img');
   const src = it.gal ? galSrc(it.img) : imgSrc(it.img);
+  iv.onload = function () { layoutReview(); };
   iv.src = src;
   iv.alt = it.img.name || '차트 이미지';
   const remote = it.gal ? galRemote(it.img) : (it.img.remote || '');
@@ -5080,6 +5254,23 @@ function renderViewer() {
     '</span>' +
     '<span class="swipe-hint" id="viewer-swipe">← 좌우로 밀어 넘기기 →</span>';
   hydrateImages($('#viewer'));
+  /* 토비의 종목 평 — 평가(review)가 있는 차트에서만 그린다. 없으면 기존 화면 그대로 */
+  const revTarget = viewerTarget(it) || it.img;
+  const revData = reviewOf(revTarget) || reviewOf(it.img);
+  const revBox = $('#viewer-review');
+  if (revBox) {
+    if (revData) {
+      revBox.innerHTML = reviewCardHTML(revData);
+      revBox.hidden = false;
+      $('#viewer').classList.add('has-rev');
+    } else {
+      revBox.innerHTML = '';
+      revBox.hidden = true;
+      $('#viewer').classList.remove('has-rev');
+    }
+  }
+  layoutReview();
+  if (window.requestAnimationFrame) window.requestAnimationFrame(layoutReview);
   const multi = list.length > 1;
   $$('#viewer .stage-nav').forEach(function (b) { b.style.display = multi ? 'grid' : 'none'; });
   const swipe = $('#viewer-swipe');
@@ -5865,6 +6056,22 @@ function handleClick(el, ev) {
       break;
     case 'move-img': moveImage(el.dataset.id, el.dataset.to); break;
     case 'open-img': openViewer(el.dataset.kind, el.dataset.id); break;
+    case 'review-row': openViewer(el.dataset.kind, el.dataset.id, { date: state.ui.date }); break;
+    case 'review-acc': {
+      const box = $('#block-tobereview');
+      if (!box) break;
+      const body = box.querySelector('.ra-body');
+      const head = box.querySelector('.ra-head');
+      const tog = box.querySelector('.ra-toggle');
+      if (!body || !head) break;
+      const open = body.hasAttribute('hidden');
+      if (open) body.removeAttribute('hidden'); else body.setAttribute('hidden', '');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (tog) tog.textContent = open ? '접기 ▲' : '펼치기 ▼';
+      state.ui.revAccOpen = open;
+      state.ui.revAccDate = state.ui.date;
+      break;
+    }
     case 'del-img': deleteImage(el.dataset.kind, el.dataset.id); break;
     case 'toggle-mark': toggleMark(el.dataset.kind, el.dataset.id, el.dataset.mark); break;
     case 'tag-toggle': toggleTag(el.dataset.kind, el.dataset.id, el.dataset.tag); break;
@@ -5928,7 +6135,8 @@ function onModelInput(el) {
 function bindEvents() {
   /* 메인으로 버튼 — 스크롤·모달·날짜 변화에 맞춰 보이게/숨기게 */
   window.addEventListener('scroll', updateHomeFab, { passive: true });
-  window.addEventListener('resize', function () { layoutHeaderBubble(); updateHomeFab(); });
+  window.addEventListener('resize', function () { layoutHeaderBubble(); updateHomeFab(); layoutReview(); });
+  window.addEventListener('orientationchange', function () { setTimeout(layoutReview, 120); });
   const mo = new MutationObserver(function () { updateHomeFab(); });
   MODAL_IDS.forEach(function (id) {
     const el = $('#' + id);
@@ -6375,6 +6583,13 @@ function buildGuestPayload() {
         const o = { id: x.id, name: x.name, w: x.w, h: x.h, ts: x.ts, remote: remote, addedAt: x.addedAt || 0 };
         if (x.date) o.date = x.date;
         if (x.imageId) o.imageId = x.imageId;
+        /* 태그·코칭·토비의 종목 평은 연결된 일지 이미지에서 함께 싣는다 */
+        if (linked) {
+          if (linked.tags && linked.tags.length) o.tags = linked.tags.slice(0, 8);
+          if (linked.coach) o.coach = linked.coach;
+          const rv = normReview(linked.review);
+          if (rv) o.review = rv;
+        }
         out[k].push(o);
       });
     });
