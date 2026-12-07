@@ -6649,6 +6649,39 @@ let autoPubDirty = false;      /* 이 기기에서 고친 내용이 아직 게�
 let autoPubLastAt = null;
 let autoPubLastOk = null;
 
+/* 발행 전에 저장소의 최신 기록을 먼저 받아 둔다.
+   옛 화면(스테일 탭)이 들고 있는 상태로 게스트를 발행해 최신 기록(예: 평가·새 차트)을
+   덮어쓰는 사고를 막는다. 내가 방금 고친 최신 내용은 updatedAt이 더 커서 그대로 남는다. */
+async function pullBeforePublish() {
+  try {
+    let months = monthKeys();
+    const idx = await ghReadTextIn('journal/v3/index.json');
+    if (idx) {
+      try {
+        const meta = JSON.parse(idx.text);
+        if (meta && Array.isArray(meta.months) && meta.months.length) {
+          const set = {};
+          months.concat(meta.months).forEach(function (m) { if (/^\d{4}-\d{2}$/.test(m)) set[m] = 1; });
+          months = Object.keys(set).sort();
+        }
+      } catch (e) {}
+    }
+    let changed = false;
+    for (let i = 0; i < months.length; i++) {
+      const f = await ghReadTextIn('journal/v3/' + months[i] + '.json');
+      if (!f) continue;
+      let data = null;
+      try { data = JSON.parse(f.text); } catch (e) { continue; }
+      if (data && applyRemoteMonth(data)) changed = true;
+    }
+    if (changed) { renderAll(); save({ skipCloud: true }); }
+    return changed;
+  } catch (e) {
+    console.warn('[ttsl] 발행 전 최신 기록 확인 실패', e);
+    return false;
+  }
+}
+
 async function publishGuest(opts) {
   opts = opts || {};
   const quiet = !!opts.quiet;          /* 자동 발행 — 모달·버튼·실패 경고 없이 조용히 */
@@ -6665,6 +6698,8 @@ async function publishGuest(opts) {
   const btn = quiet ? null : $('#btn-publish-go');
   if (btn) { btn.disabled = true; btn.textContent = '발행 중…'; }
   try {
+    log('0/4 저장소의 최신 기록과 맞추는 중…');
+    if (await pullBeforePublish()) log('   최신 기록으로 맞췄어요');
     log('1/4 차트 이미지를 비공개 저장소에 올리는 중…');
     const months = monthKeys();
     for (let mi = 0; mi < months.length; mi++) {
