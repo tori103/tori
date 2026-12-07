@@ -6137,6 +6137,14 @@ function bindEvents() {
   window.addEventListener('scroll', updateHomeFab, { passive: true });
   window.addEventListener('resize', function () { layoutHeaderBubble(); updateHomeFab(); layoutReview(); });
   window.addEventListener('orientationchange', function () { setTimeout(layoutReview, 120); });
+  /* 다른 탭·앱을 보다가 돌아오면 저장소의 최신 기록을 조용히 확인한다.
+     옛 화면이 들고 있던 상태로 저장해 최신 기록(차트·평가)을 덮는 사고를 줄인다. (1분에 한 번) */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden || state.mode === 'guest' || isLocked() || !ghReady()) return;
+    if (syncBusy || publishing) return;
+    if (lastSyncAt && (Date.now() - lastSyncAt.getTime()) < 60000) return;
+    syncNow({ quiet: true });
+  });
   const mo = new MutationObserver(function () { updateHomeFab(); });
   MODAL_IDS.forEach(function (id) {
     const el = $('#' + id);
