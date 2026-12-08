@@ -1327,7 +1327,7 @@ def run():
         LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
         LOCK_GREET_LINES = (LOCK_TEXT, '나는 고구마를 좋아해 🍠',
                             '여기는 우리 형의 기록이 쌓이는 공간이야 ✍🏻',
-                            '들어오면… 비밀 하나 알려줄까? 🤫')
+                            '암호 누르고 들어와 🔐')
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
@@ -1907,8 +1907,8 @@ def run():
         check('390 잠금 3번째 인사는 2~3줄로 자연스럽게 접힌다',
               greet390[2]['t'] == LOCK_GREET_LINES[2] and 2 <= greet390[2]['lines'] <= 3
               and greet390[2]['right'] <= greet390[2]['cardW'] + 0.5, greet390[2])
-        check('390 잠금 4번째 인사는 2~3줄로 자연스럽게 접힌다',
-              greet390[3]['t'] == LOCK_GREET_LINES[3] and 2 <= greet390[3]['lines'] <= 3
+        check('390 잠금 4번째 인사는 한 줄로 카드 안에 들어온다',
+              greet390[3]['t'] == LOCK_GREET_LINES[3] and greet390[3]['lines'] == 1
               and greet390[3]['right'] <= greet390[3]['cardW'] + 0.5, greet390[3])
         unlock(p9)
         p9.wait_for_timeout(1400)
