@@ -888,19 +888,28 @@ html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
 #zoom-img{position:absolute;top:50%;left:50%;display:block;
   width:100vw;height:100vh;height:100dvh;object-fit:contain;object-position:center;
   max-width:none;max-height:none;
-  transform:translate(-50%,-50%) translate(var(--ztx,0px),var(--zty,0px)) scale(var(--zs,1));
+  transform:translate(-50%,-50%) translate(var(--ztx,0px),var(--zty,0px)) translateX(var(--zsw,0px)) scale(var(--zs,1));
   transform-origin:center center;will-change:transform;background:#000;
   -webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;
   touch-action:none;cursor:zoom-in}
 #zoomview.zoomed #zoom-img{cursor:grab}
 #zoomview.dragging #zoom-img{cursor:grabbing;transition:none}
+#zoom-img.zslide{animation:zoomSlide .24s ease-out}
+@keyframes zoomSlide{from{opacity:.25}to{opacity:1}}
 .zoom-close{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));
   width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
   background:rgba(10,14,20,.62);border:1px solid rgba(255,255,255,.24);color:#eef3fa;font-size:15px;line-height:1;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:all .15s}
 .zoom-close:hover{background:rgba(255,90,110,.85);border-color:transparent}
-.zoom-scale{position:absolute;z-index:3;top:calc(15px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));
+/* 종목 알약 — 지금 몇 번째 차트인지 아주 은은하게 (닫기 ✕는 오른쪽 위) */
+.zoom-badge{position:absolute;z-index:3;top:calc(13px + env(safe-area-inset-top));left:calc(13px + env(safe-area-inset-left));
+  pointer-events:none;max-width:calc(100vw - 96px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:10.5px;font-weight:800;letter-spacing:.01em;color:rgba(226,236,246,.82);
+  background:rgba(8,12,18,.44);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 9px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.6}
+.zoom-badge[hidden]{display:none}
+.zoom-scale{position:absolute;z-index:3;top:calc(44px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));
   pointer-events:none;font-size:11px;font-weight:800;letter-spacing:.02em;color:#cfdaea;
   background:rgba(8,12,18,.55);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 9px;
   opacity:0;transition:opacity .25s ease}
@@ -1799,8 +1808,9 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
 <div id="zoomview" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="차트 전체화면 확대">
   <img id="zoom-img" alt="" draggable="false" aria-hidden="true">
   <div class="zoom-scale" id="zoom-scale" aria-hidden="true">1×</div>
+  <div class="zoom-badge" id="zoom-badge" aria-hidden="true"></div>
   <button type="button" class="zoom-close" id="zoom-close" aria-label="크게 보기 닫기">✕</button>
-  <div class="zoom-hint" id="zoom-hint">🔍 두 손가락으로 확대 · 두 번 탭하면 원래대로</div>
+  <div class="zoom-hint" id="zoom-hint">👆 두 손가락 확대 · 밀어서 넘기기 · 두 번 탭 원래대로</div>
 </div>
 
 <!-- ================= Best 10 / Worst 5 ================= -->
@@ -5286,7 +5296,11 @@ function renderViewer() {
   v.id = it.img.id;
   const iv = $('#viewer-img');
   const src = it.gal ? galSrc(it.img) : imgSrc(it.img);
-  iv.onload = function () { layoutReview(); };
+  iv.onload = function () {
+    layoutReview();
+    /* 확대 레이어가 열려 있으면 늦게 로드된 그림으로 그쪽도 맞춘다 */
+    if (zoomState.open) { zoomCopyFromViewer(); zoomSet(zoomState.s, zoomState.tx, zoomState.ty); }
+  };
   iv.src = src;
   iv.alt = it.img.name || '차트 이미지';
   const remote = it.gal ? galRemote(it.img) : (it.img.remote || '');
@@ -5586,7 +5600,7 @@ function zoomLockGestures(on) {
 function zoomShowHint() {
   const hint = $('#zoom-hint');
   if (!hint) return;
-  hint.textContent = '🔍 두 손가락으로 확대 · 두 번 탭하면 원래대로';
+  hint.textContent = '👆 두 손가락 확대 · 밀어서 넘기기 · 두 번 탭 원래대로';
   hint.classList.remove('off');
   if (zoomHintTimer) clearTimeout(zoomHintTimer);
   zoomHintTimer = setTimeout(function () {
@@ -5595,21 +5609,70 @@ function zoomShowHint() {
   }, 2600);
 }
 
+/* 상단 종목 알약 — 지금 보고 있는 차트가 몇 번째인지 아주 작게 */
+function zoomMeta() {
+  const v = state.ui.viewer;
+  if (!v) return null;
+  const list = viewerList(v);
+  const idx = viewerFindIndex(list, v);
+  const it = list[idx];
+  if (!it) return null;
+  return { name: (it.img && it.img.name) || '차트', i: idx + 1, n: list.length };
+}
+function zoomPaintMeta() {
+  const el = $('#zoom-badge');
+  if (!el) return;
+  const m = zoomMeta();
+  if (!m) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  const txt = m.name + ' · ' + m.i + ' / ' + m.n;
+  if (el.textContent !== txt) el.textContent = txt;
+}
+
+/* 라이트박스가 보여 주는 차트를 확대 레이어에 그대로 옮긴다(늦게 로드된 그림도 따라온다) */
+function zoomCopyFromViewer() {
+  const img = zoomImgEl();
+  const src = $('#viewer-img');
+  if (!img || !src) return false;
+  const raw = src.getAttribute('src') || src.currentSrc || '';
+  const remote = src.getAttribute('data-remote');
+  if (remote) img.setAttribute('data-remote', remote); else img.removeAttribute('data-remote');
+  if (raw && img.getAttribute('src') !== raw) img.setAttribute('src', raw);
+  img.alt = src.alt || '차트 이미지';
+  zoomState.nw = src.naturalWidth || 0;
+  zoomState.nh = src.naturalHeight || 0;
+  zoomPaintMeta();
+  return !!raw;
+}
+
+/* 확대 뷰어를 닫지 않고 이전/다음 차트로 — 라이트박스와 '토비의 종목 평'도 같은 종목으로 맞춘다 */
+function zoomStep(delta) {
+  if (!zoomState.open) return;
+  const v = state.ui.viewer;
+  if (!v) return;
+  const list = viewerList(v);
+  if (list.length < 2) return;
+  viewerStep(delta);
+  zoomState.s = 1; zoomState.tx = 0; zoomState.ty = 0;
+  const img = zoomImgEl();
+  if (img) img.style.setProperty('--zsw', '0px');
+  zoomCopyFromViewer();
+  zoomApply();
+  if (img) { img.classList.remove('zslide'); void img.offsetWidth; img.classList.add('zslide'); }
+}
+
 function openZoom() {
   const box = zoomBoxEl();
   const img = zoomImgEl();
   const src = $('#viewer-img');
   if (!box || !img || !src) return;
-  const raw = src.currentSrc || src.getAttribute('src') || '';
+  const raw = src.getAttribute('src') || src.currentSrc || '';
   if (!raw) return;
-  const remote = src.getAttribute('data-remote');
-  if (remote) img.setAttribute('data-remote', remote); else img.removeAttribute('data-remote');
-  if (img.getAttribute('src') !== raw) img.setAttribute('src', raw);
-  img.alt = src.alt || '차트 이미지';
-  zoomState.nw = src.naturalWidth || 0;
-  zoomState.nh = src.naturalHeight || 0;
+  zoomCopyFromViewer();
+  img.classList.remove('zslide');
   zoomState.open = true;
   zoomState.s = 1; zoomState.tx = 0; zoomState.ty = 0;
+  img.style.setProperty('--zsw', '0px');
   box.hidden = false;
   box.removeAttribute('aria-hidden');
   void box.offsetWidth;
@@ -5632,6 +5695,7 @@ function closeZoom() {
   zoomState.open = false;
   zoomState.s = 1; zoomState.tx = 0; zoomState.ty = 0;
   zoomImgEl() && zoomImgEl().style.setProperty('--zs', '1');
+  zoomImgEl() && zoomImgEl().style.setProperty('--zsw', '0px');
   zoomLockGestures(false);
   document.body.style.overflow = ($('#viewer') && !$('#viewer').hidden) ? 'hidden' : '';
 }
@@ -5645,6 +5709,7 @@ function bindViewerZoom() {
   let mode = 'idle';                       /* idle | pan | pinch */
   let moved = 0, tStart = 0;
   let panX = 0, panY = 0, panT0x = 0, panT0y = 0;
+  let swX = 0, swY = 0;                    /* 1배에서 좌우 밀기 시작점 */
   let pinD0 = 1, pinS0 = 1, pinM0 = { x: 0, y: 0 }, pinT0 = { x: 0, y: 0 };
   let lastTapAt = 0, tapX = 0, tapY = 0, tapTimer = 0, lastTouchAt = 0;
   let pinchUsed = false;                  /* 이번 제스처에서 두 손가락을 썩었으면 탭으로 보지 않는다 */
@@ -5653,10 +5718,16 @@ function bindViewerZoom() {
   const dist = function (a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) || 1; };
   const mid = function (a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   const onCloseBtn = function (e) { return !!(e.target && e.target.closest && e.target.closest('.zoom-close')); };
+  /* 1배에서 좌우로 민 흔적을 지운다 */
+  const resetSwipe = function () {
+    const im = zoomImgEl();
+    if (im) im.style.setProperty('--zsw', '0px');
+  };
 
   const beginPan = function (x, y) {
     mode = 'pan';
     panX = x; panY = y;
+    swX = x; swY = y;
     panT0x = zoomState.tx; panT0y = zoomState.ty;
     moved = 0;
   };
@@ -5688,9 +5759,17 @@ function bindViewerZoom() {
   const updatePan = function (x, y) {
     const dx = x - panX, dy = y - panY;
     moved = Math.max(moved, Math.sqrt(dx * dx + dy * dy));
-    if (zoomState.s > 1.001) {
+    if (zoomState.s > 1.02) {
       zoomSet(zoomState.s, panT0x + dx, panT0y + dy);
       if (moved > 6) box.classList.add('dragging');
+      return;
+    }
+    /* 1배에서는 그림이 따라오지 않는다 — 다만 좌우로 밀고 있으면 살짝 밀린 느낌만 준다 */
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; }
+      lastTapAt = 0;
+      const im = zoomImgEl();
+      if (im) im.style.setProperty('--zsw', Math.round(dx * 0.5) + 'px');
     }
   };
 
@@ -5753,7 +5832,16 @@ function bindViewerZoom() {
     /* 1배 아래로 줄어들었으면 부드럽게 원래 크기로 */
     if (zoomState.s < 1.001) zoomSet(1, 0, 0);
     const ch = e.changedTouches && e.changedTouches[0];
-    if (wasPinch || !ch) { moved = 0; return; }
+    if (wasPinch || !ch) { moved = 0; resetSwipe(); return; }
+    const swDx = ch.clientX - swX, swDy = ch.clientY - swY;
+    resetSwipe();
+    /* 1배(scale<=1.02)에서 좌우로 충분히 밀면 라이트박스의 이전/다음 차트로 넘어간다.
+       확대 중(>1.02)에는 한 손가락 드래그가 차트 이동(패닝)이라 넘기지 않는다. */
+    if (zoomState.s <= 1.02 && Math.abs(swDx) >= 46 && Math.abs(swDx) > Math.abs(swDy)) {
+      zoomStep(swDx < 0 ? 1 : -1);
+      moved = 0;
+      return;
+    }
     const quick = (Date.now() - tStart) <= 340;
     if (!quick || moved > 14) { moved = 0; return; }
     const now = Date.now();
@@ -5780,6 +5868,7 @@ function bindViewerZoom() {
   box.addEventListener('touchcancel', function () {
     mode = 'idle'; moved = 0; pinchUsed = false;
     box.classList.remove('dragging');
+    resetSwipe();
     if (zoomState.s < 1.001) zoomSet(1, 0, 0);
   });
 
@@ -5806,22 +5895,25 @@ function bindViewerZoom() {
   box.addEventListener('pointerdown', function (e) {
     if (!zoomState.open || e.pointerType === 'touch' || e.button !== 0) return;
     if (onCloseBtn(e)) return;
-    if (zoomState.s <= 1.001) return;
     mouseDown = true; mX = e.clientX; mY = e.clientY;
     mTx = zoomState.tx; mTy = zoomState.ty;
-    box.classList.add('dragging');
+    if (zoomState.s > 1.02) box.classList.add('dragging');
   });
   box.addEventListener('pointermove', function (e) {
     if (!mouseDown || e.pointerType === 'touch') return;
+    if (zoomState.s <= 1.02) return;
     zoomSet(zoomState.s, mTx + (e.clientX - mX), mTy + (e.clientY - mY));
   });
-  const endMouse = function () {
+  const endMouse = function (e, allowStep) {
     if (!mouseDown) return;
     mouseDown = false;
     box.classList.remove('dragging');
+    if (!allowStep || !e || e.pointerType === 'touch') return;
+    const dx = e.clientX - mX, dy = e.clientY - mY;
+    if (zoomState.s <= 1.02 && Math.abs(dx) >= 46 && Math.abs(dx) > Math.abs(dy)) zoomStep(dx < 0 ? 1 : -1);
   };
-  box.addEventListener('pointerup', endMouse);
-  box.addEventListener('pointercancel', endMouse);
+  box.addEventListener('pointerup', function (e) { endMouse(e, true); });
+  box.addEventListener('pointercancel', function (e) { endMouse(e, false); });
 
   const closeBtn = $('#zoom-close');
   if (closeBtn) closeBtn.addEventListener('click', function (e) { e.stopPropagation(); closeZoom(); });
@@ -6618,7 +6710,9 @@ function bindEvents() {
     const inField = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
     if (!$('#zoomview').hidden) {
       if (ev.key === 'Escape') closeZoom();
-      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight' || ev.key === ' ') ev.preventDefault();
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); zoomStep(-1); }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); zoomStep(1); }
+      else if (ev.key === ' ') ev.preventDefault();
       return;
     }
     if (!$('#viewer').hidden) {
@@ -8101,6 +8195,9 @@ function init() {
     reader: { open: openReader, close: closeReader, step: readerStep, jump: readerJump, dates: readerDates, render: renderReader,
               state: function () { return state.ui.reader; } },
     viewerStep: viewerStep, viewerItems: viewerItems, loadGuestData: loadGuestData,
+    zoom: { open: openZoom, close: closeZoom, step: zoomStep, meta: zoomMeta,
+            state: function () { return { open: zoomState.open, s: zoomState.s, tx: zoomState.tx, ty: zoomState.ty,
+                                          nw: zoomState.nw, nh: zoomState.nh, zoomed: !$('#zoomview').hidden && zoomState.s > 1.02 }; } },
     viewerToggleMark: viewerToggleMark, viewerToggleWorst: viewerToggleWorst, viewerToggleLimitUp: viewerToggleLimitUp,
     cal: { isMarketHoliday: isMarketHoliday, isTradingDay: isTradingDay, prevTradingDay: prevTradingDay,
            nextTradingDay: nextTradingDay, latestTradingDay: latestTradingDay, holidayReason: holidayReason,
