@@ -170,6 +170,9 @@ def run():
               (not zB['open']) and ('3 / 7' in zB['title']) and zA['badge'].split(' · ')[0] in zB['title'],
               [zA['badge'], zB['title']])
         check('닫은 뒤에도 확대 이미지는 그대로(다음 열 때 재사용)', zB['zoomSrc'] == zA['zoomSrc'], zB['zoomSrc'])
+        sync_shot = os.path.join(harness.ROOT, '..', 'shots', '1209-zoom-lightbox-sync.png')
+        pg.screenshot(path=sync_shot)
+        print('  저장:', sync_shot)
 
         # --- 스크린샷: 확대 뷰어 · 1x · 두 번째 차트
         pg.click('#viewer-img')
@@ -180,10 +183,6 @@ def run():
         pg.screenshot(path=shot)
         check('스크린샷 저장', os.path.exists(shot), shot)
         print('\n  저장:', shot)
-
-        shot2 = os.path.join(harness.ROOT, '..', 'shots', '1209-zoom-badge.png')
-        pg.screenshot(path=shot2)
-        print('  저장:', shot2)
 
         errs_txt = [e for e in errs if 'favicon' not in (e[2] or '')]
         check('콘솔 에러 0건', len(errs_txt) == 0, errs_txt[:3])
