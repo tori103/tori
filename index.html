@@ -891,7 +891,7 @@ html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
   transform:translate(-50%,-50%) translate(var(--ztx,0px),var(--zty,0px)) scale(var(--zs,1));
   transform-origin:center center;will-change:transform;background:#000;
   -webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;
-  cursor:zoom-in}
+  touch-action:none;cursor:zoom-in}
 #zoomview.zoomed #zoom-img{cursor:grab}
 #zoomview.dragging #zoom-img{cursor:grabbing;transition:none}
 .zoom-close{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));
