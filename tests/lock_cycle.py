@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """잠금 화면 토리 인사 순환 실측 — 문구가 몇 초마다 바뀌는지 시간축으로 찍는다.
 
-문구별 표시 시간은 1번 2.8초 · 2번 3.8초(+1초) · 3번 2.8초다.
+문구별 표시 시간은 LOCK_GREET_MS(2.8 · 2.8 · 3.0 · 2.8초)를 따른다.
 
 사용:
     python3 tests/lock_cycle.py                        # 로컬 index.html
@@ -68,19 +68,19 @@ def main():
                 for i in range(len(res['changes']) - 1)]
         print('간격(초):', gaps)
         # 각 간격은 그 순간 떠 있던 문구의 표시 시간과 같아야 한다 (첫 간격은 관측이 주기 중간에 시작돼 짧다)
-        want = res['ms'] or [2800, 3800, 2800]
+        want = res['ms'] or []
         lines = res['list'] or []
         steady, bad = [], []
         for i in range(len(gaps)):
             line = res['changes'][i]['t']
-            idx = lines.index(line) if line in lines else i % 3
-            exp = want[idx] / 1000.0
+            idx = lines.index(line) if line in lines else i % max(len(want), 1)
+            exp = (want[idx] if idx < len(want) else 0) / 1000.0
             steady.append((line[:12], gaps[i], exp))
             if i >= 1 and abs(gaps[i] - exp) > 0.35:
                 bad.append((line[:12], gaps[i], exp))
-        print('기대 간격(2.8 / 3.8 / 2.8):', [round(w / 1000.0, 2) for w in want])
-        # 문구가 다 펼쳐진 순간의 화면을 세 문구씩 남긴다
-        for i in range(3):
+        print('기대 간격:', [round(w / 1000.0, 2) for w in want])
+        # 문구가 다 펼쳐진 순간의 화면을 문구 수만큼 남긴다
+        for i in range(len(lines) or 3):
             try:
                 pg.wait_for_function(
                     "(prev) => { const t = document.querySelector('.tori-bubble.is-lock .tb-txt');"
@@ -95,7 +95,8 @@ def main():
         b.close()
     httpd.shutdown()
     ok = len(gaps) >= 2 and not bad
-    print('RESULT:', 'OK — 2.8초 → 3.8초 → 2.8초 순서로 세 문구가 이어진다' if ok
+    print('RESULT:', 'OK — %s 순서로 %d개 문구가 이어진다'
+          % (' → '.join('%.1f초' % (w / 1000.0) for w in want), len(want)) if ok
           else 'FAIL — 주기를 확인하세요 (%s)' % (bad or gaps,))
     return 0 if ok else 1
 

@@ -1325,8 +1325,9 @@ def run():
         }"""
 
         LOCK_TEXT = 'Hi~ 어서와 난 토리야~❤️'
-        LOCK_GREET_LINES = (LOCK_TEXT, '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾',
-                            '내가 옆에서 기록해 주고 있어 🐶')
+        LOCK_GREET_LINES = (LOCK_TEXT, '나는 고구마를 좋아해 🍠',
+                            '여기는 우리 형의 기록이 쌓이는 공간이야 ✍🏻',
+                            '들어오면… 비밀 하나 알려줄까? 🤫')
 
         def inside(box, outer):
             return bool(box and outer and box['x'] >= outer['x'] - 0.5 and box['right'] <= outer['right'] + 0.5
@@ -1880,9 +1881,9 @@ def run():
               (mlock['lock'], mlock['win']))
         greet390 = p9.evaluate("""() => {
             const list = TT.lockGreetings.list;
-            for (let k = 0; k < 4 && TT.lockGreetings.current() !== list[0]; k++) TT.lockGreetings.next();
+            for (let k = 0; k < list.length && TT.lockGreetings.current() !== list[0]; k++) TT.lockGreetings.next();
             const out = [];
-            for (let i = 0; i < 3; i++) {
+            for (let i = 0; i < list.length; i++) {
                 if (i) TT.lockGreetings.next();
                 const b = document.querySelector('.tori-bubble.is-lock');
                 const t = b.querySelector('.tb-txt');
@@ -1900,11 +1901,15 @@ def run():
         check('390 잠금 1번째 인사는 한 줄로 카드 안에 들어온다',
               greet390[0]['t'] == LOCK_GREET_LINES[0] and greet390[0]['lines'] == 1
               and greet390[0]['right'] <= greet390[0]['cardW'] + 0.5, greet390[0])
-        check('390 잠금 2번째 인사는 2~3줄로 자연스럽게 접힌다',
-              greet390[1]['t'] == LOCK_GREET_LINES[1] and 2 <= greet390[1]['lines'] <= 3, greet390[1])
-        check('390 잠금 3번째 인사는 줄바꿈 없이 한 줄 · 카드 오른쪽으로 잘리지 않는다',
-              greet390[2]['t'] == LOCK_GREET_LINES[2] and greet390[2]['lines'] == 1
+        check('390 잠금 2번째 인사는 한 줄로 카드 안에 들어온다',
+              greet390[1]['t'] == LOCK_GREET_LINES[1] and greet390[1]['lines'] == 1
+              and greet390[1]['right'] <= greet390[1]['cardW'] + 0.5, greet390[1])
+        check('390 잠금 3번째 인사는 2~3줄로 자연스럽게 접힌다',
+              greet390[2]['t'] == LOCK_GREET_LINES[2] and 2 <= greet390[2]['lines'] <= 3
               and greet390[2]['right'] <= greet390[2]['cardW'] + 0.5, greet390[2])
+        check('390 잠금 4번째 인사는 2~3줄로 자연스럽게 접힌다',
+              greet390[3]['t'] == LOCK_GREET_LINES[3] and 2 <= greet390[3]['lines'] <= 3
+              and greet390[3]['right'] <= greet390[3]['cardW'] + 0.5, greet390[3])
         unlock(p9)
         p9.wait_for_timeout(1400)
         mh = p9.evaluate(BUBBLE)
@@ -1924,7 +1929,7 @@ def run():
               mh['actions'] and inside(mh['actions'], mh['topbar'])
               and mh['actions']['y'] >= mh['title']['bottom'] - 0.5,
               (mh['actions'], mh['title']))
-        check('390에서도 잠금 말풍선은 문구별 2.8/3.8초 주기', mh['anim'][:2] in (['toriBubble', '2.8s'], ['toriBubble', '3.8s'])
+        check('390에서도 잠금 말풍선은 문구별 2.8/3.0초 주기', mh['anim'][:2] in (['toriBubble', '2.8s'], ['toriBubble', '3s'])
               and mh['anim'][2] == 'infinite', mh['anim'])
         check('390 왼쪽 토리 사진이 커졌다(52px급)',
               mh['avatar'] and 50 <= mh['avatar']['w'] <= 60, mh['avatar'])
@@ -2449,7 +2454,7 @@ def run():
         ctx.close()
 
         # ---------------------------------------------------------------- 13b. 잠금 화면 — 첫 터치로 바로 입력 · 인사 표시 시간
-        print('\n[13b] 잠금 화면 — 자물쇠를 누르기 전에 비밀번호 칸을 눌러도 즉시 입력 · 인사 2.8/3.8/2.8초')
+        print('\n[13b] 잠금 화면 — 자물쇠를 누르기 전에 비밀번호 칸을 눌러도 즉시 입력 · 인사 2.8/2.8/3.0/2.8초')
         ACTIVE = "() => document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null"
         VALUE = "() => document.querySelector('#lock-input').value"
 
@@ -2520,14 +2525,15 @@ def run():
         check('390 — 입력칸 탭 → 타자 → Enter 만으로 잠금이 풀린다', unlocked_mobile)
         mctx.close()
 
-        # (3) 인사 표시 시간 — 1번 2.8초 · 2번 3.8초(+1초) · 3번 2.8초
+        # (3) 인사 표시 시간 — 1번 2.8초 · 2번 2.8초 · 3번 3.0초 · 4번 2.8초
         gctx = browser.new_context(viewport={'width': 1440, 'height': 900})
         gpg = gctx.new_page()
         collect_errors(gpg, errs)
         gpg.goto(harness.ORIGIN + '/index.html', wait_until='load')
         gpg.wait_for_selector('#lock-input', state='visible')
         meta = gpg.evaluate("() => ({ ms: TT.lockGreetings.ms, list: TT.lockGreetings.list })")
-        check('잠금 인사 표시 시간은 [2.8초, 3.8초, 2.8초]', meta['ms'] == [2800, 3800, 2800], meta['ms'])
+        check('잠금 인사 표시 시간은 [2.8, 2.8, 3.0, 2.8초]', meta['ms'] == [2800, 2800, 3000, 2800], meta['ms'])
+        check('잠금 인사 목록 4개(순서대로)', meta['list'] == list(LOCK_GREET_LINES), meta['list'])
         GREET = """(sec) => new Promise((resolve) => {
             const el = document.querySelector('.tori-bubble.is-lock');
             const txt = el && (el.querySelector('.tb-txt') || el);
@@ -2541,16 +2547,19 @@ def run():
             mo.observe(txt, { childList: true, characterData: true, subtree: true });
             setTimeout(() => { mo.disconnect(); resolve({ changes: out }); }, sec * 1000);
         })"""
-        gr = gpg.evaluate(GREET, 9.9)
+        gr = gpg.evaluate(GREET, 12.2)
         ch = (gr or {}).get('changes') or []
         gaps = [round((ch[i + 1]['ms'] - ch[i]['ms']) / 1000.0, 2) for i in range(len(ch) - 1)]
-        check('잠금 인사는 9.9초 안에 세 번 바뀐다(2.8+3.8+2.8)', len(ch) >= 4, [c['t'] for c in ch])
-        if len(ch) >= 4:
-            check('두 번째 인사는 3.8초를 머문다(+1초)', 3.5 <= gaps[1] <= 4.1, gaps)
-            check('세 번째 인사는 2.8초 그대로', 2.5 <= gaps[2] <= 3.1, gaps)
-            check('2번째 인사 동안 말풍선 animation-duration 도 3.8s', ch[1]['dur'] == '3.8s', [c['dur'] for c in ch])
-            check('1·3번째 인사는 2.8s', ch[0]['dur'] == '2.8s' and [c['dur'] for c in ch[2:]] == ['2.8s', '2.8s'],
-                  [c['dur'] for c in ch])
+        order = [c['t'] for c in ch]
+        check('잠금 인사는 12초 안에 네 문구를 순서대로 지나 첫 인사로 돌아온다',
+              order[:5] == list(LOCK_GREET_LINES) + [LOCK_GREET_LINES[0]], order)
+        want = {t: w for t, w in zip(meta['list'], meta['ms'])}
+        bad = [(order[i], gaps[i], want.get(order[i], 0) / 1000.0) for i in range(len(gaps))
+               if abs(gaps[i] - want.get(order[i], 0) / 1000.0) > 0.35]
+        check('문구마다 제 시간(2.8/2.8/3.0/2.8초)만큼 머문다', not bad, bad or gaps)
+        durs = [(order[i], ch[i]['dur']) for i in range(len(ch))]
+        check('문구별 말풍선 animation-duration 도 그 문구의 시간을 따른다',
+              all(abs(float(d.rstrip('s')) - want.get(t, 0) / 1000.0) < 0.01 for t, d in durs), durs)
         gctx.close()
 
         # ---------------------------------------------------------------- 13c. 주말·공휴일(휴장일) 제외 · 개장일 전용 이동

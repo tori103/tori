@@ -242,11 +242,11 @@ html[data-theme="light"] .lock-fx .fx-blue{color:rgba(44,106,235,.85);text-shado
   animation:toriBubble 8s cubic-bezier(.22,.9,.3,1) infinite}
 /* 꼬리는 말풍선 밖으로 나가야 해서 overflow 는 열어 두고, 긴 대사는 좁은 화면에서 두 줄로 접는다 */
 .tori-bubble .tb-txt{display:block;word-break:keep-all;overflow-wrap:break-word;line-height:1.32}
-/* 잠금 화면 인사 — 로그인 전 세 문구가 2.8초마다 빠르게 이어진다(헤더 말풍선은 8초 그대로) */
+/* 잠금 화면 인사 — 로그인 전 네 문구가 2.8~3.0초 간격으로 빠르게 이어진다(헤더 말풍선은 8초 그대로) */
 .tori-bubble.is-lock{left:calc(50% + 46px);top:34px;max-width:min(320px, calc(50% - 46px));animation-duration:2.8s}
 .tori-bubble.is-lock::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #ffe9dc}
-/* 1·3번째 인사는 한 줄 — 줄바꿈을 막고 여백·자간을 좁힌 뒤, 글자 크기는 카드 안에 들어오도록 lockGreetFit 이 맞춘다 */
+/* 짧은 인사는 한 줄 — 줄바꿈을 막고 여백·자간을 좁힌 뒤, 글자 크기는 카드 안에 들어오도록 lockGreetFit 이 맞춘다 */
 .tori-bubble.is-lock.is-oneline{padding:3px 5px 4px;max-width:none}
 .tori-bubble.is-lock.is-oneline .tb-txt{white-space:nowrap;letter-spacing:-0.02em}
 html[data-theme="light"] .lock-bg-arrows .arr{color:rgba(228,62,62,.6);text-shadow:0 0 10px rgba(255,90,90,.35)}
@@ -3912,14 +3912,15 @@ const TORI_GUEST_LINES = [
   '친구분, 우리 형 비결은 손절이 짧다는 거예요',
   '형 친구분이면 저도 반가워요, 어서 앉으세요'
 ];
-/* 잠금 화면 인사 — 기본 인사 다음에 두 문구가 이어서 나온다 */
+/* 잠금 화면 인사 — 네 문구가 순서대로 돌아가며 나온다 (개수는 LOCK_GREETINGS.length 를 따른다) */
 const LOCK_GREETINGS = [
   'Hi~ 어서와 난 토리야~❤️',
-  '원칙을 지키려는 노력이 조용히 쌓이고 있는 곳이야 🐾',
-  '내가 옆에서 기록해 주고 있어 🐶'
+  '나는 고구마를 좋아해 🍠',
+  '여기는 우리 형의 기록이 쌓이는 공간이야 ✍🏻',
+  '들어오면… 비밀 하나 알려줄까? 🤫'
 ];
-/* 문구별 화면에 머무는 시간 — 2번째 인사만 1초 더(2.8 → 3.8초), 1·3번째는 2.8초 그대로 */
-const LOCK_GREET_MS = [2800, 3800, 2800];
+/* 문구별 화면에 머무는 시간 — 3번째만 0.2초 더(3.0초), 나머지는 2.8초 */
+const LOCK_GREET_MS = [2800, 2800, 3000, 2800];
 let toriDeck = [];
 let toriDeckWeather = '';
 let toriLastLine = '';
@@ -4023,21 +4024,21 @@ function startToriBubble() {
   }
 }
 
-/* 잠금 화면 인사 — 문구마다 표시 시간이 다르다: 2.8초 → 3.8초 → 2.8초
+/* 잠금 화면 인사 — 문구마다 표시 시간이 다르다(LOCK_GREET_MS: 2.8 → 2.8 → 3.0 → 2.8초).
    (문구를 바꿀 때마다 말풍선 애니메이션을 0%부터 다시 시작해 그 문구의 시간만큼 보여 준다.
     CSS .tori-bubble.is-lock 의 animation-duration 은 첫 문구 기본값 2.8s.) */
 let lockGreetIdx = 0;
 let lockGreetTimer = 0;
 function lockGreetEl() { return document.querySelector('.tori-bubble.is-lock'); }
 function lockGreetMs(idx) { return LOCK_GREET_MS[idx] || LOCK_GREET_MS[0]; }
-/* 1·3번째 인사는 390px 폰에서도 한 줄 — 말풍선이 카드 밖으로 넘치지 않게 글자 크기를 맞춘다.
-   CSS 로 줄바꿈을 막아 두고(.is-oneline), 넘칠 때만 0.25px 씩 줄여 카드 오른쪽 안쪽에 앉힌다.
-   (2번째 인사는 길어서 2~3줄로 자연스럽게 접히게 둔다.) */
-function lockGreetFit(el, txt, idx) {
-  const oneLine = (idx === 0 || idx === 2);
-  el.classList.toggle('is-oneline', oneLine);
-  if (txt) txt.style.fontSize = '';
-  if (!oneLine || !txt) return;
+/* 짧은 인사는 390px 폰에서도 한 줄 — 말풍선이 카드 밖으로 넘치지 않게 글자 크기를 맞춘다.
+   모든 문구에 한 줄을 먼저 시도하고(CSS .is-oneline 으로 줄바꿈을 막고), 0.25px 씩 줄여
+   카드 오른쪽 안쪽에 앉힌다. 8.6px 까지 줄여도 넘치면(긴 문구) 두 줄로 자연스럽게 접는다.
+   문구 개수·순서가 바뀌어도 고칠 곳이 없다. */
+function lockGreetFit(el, txt) {
+  el.classList.add('is-oneline');
+  if (!txt) return;
+  txt.style.fontSize = '';
   const card = document.querySelector('.lock-card');
   const cs = getComputedStyle(el);
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
@@ -4045,11 +4046,12 @@ function lockGreetFit(el, txt, idx) {
   const room = (card ? card.clientWidth - el.offsetLeft : el.offsetWidth) - padX - 3;
   const tooWide = function () { return txt.getBoundingClientRect().width > room; };
   let fs = parseFloat(getComputedStyle(txt).fontSize) || 9.5;
-  for (let i = 0; i < 24 && tooWide() && fs > 7.5; i++) {
+  /* 8.6px 아래로는 줄이지 않는다 — 눈이 편한 크기보다 한 줄을 더 챙기지는 않는다 */
+  for (let i = 0; i < 24 && tooWide() && fs > 8.6; i++) {
     fs -= 0.25;
     txt.style.fontSize = fs + 'px';
   }
-  /* 아주 좁은 화면(320px)에서는 더 줄여도 안 들어가므로, 그때만 두 줄로 접어 잘리지 않게 둔다 */
+  /* 8.6px 까지 줄여도 안 들어가면(긴 문구·아주 좁은 화면) 한 줄을 포기하고 두 줄로 접어 잘리지 않게 둔다 */
   if (tooWide()) {
     el.classList.remove('is-oneline');
     txt.style.fontSize = '';
@@ -4061,7 +4063,7 @@ function lockGreetPaint() {
   const line = LOCK_GREETINGS[lockGreetIdx];
   const txt = el.querySelector('.tb-txt');
   if (txt) txt.textContent = line; else el.textContent = line;
-  lockGreetFit(el, txt, lockGreetIdx);
+  lockGreetFit(el, txt);
   /* 말풍선 애니메이션을 이 문구의 시간으로 다시 시작 — 펼쳐짐·페이드아웃 비율도 시간에 맞춰 같이 늘어난다 */
   el.style.animation = 'none';
   void el.offsetWidth;
