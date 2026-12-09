@@ -348,25 +348,34 @@ html.has-custom-avatar .tori-talk{display:none}
    ============================================================ */
 .winter-fx{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
 html[data-locked][data-winter-fx="on"] .winter-fx{display:block}
-/* 산타·루돌프 눈썰매 — 왼쪽 아래에서 오른쪽 위 하늘로 천천히 올라간다 */
-.winter-fx .wf-sled{position:absolute;left:0;top:0;width:118px;opacity:0;will-change:transform,opacity;
-  filter:drop-shadow(0 10px 18px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(244,206,146,.20));
+/* 산타·루돌프 눈썰매(일러스트 PNG) — 왼쪽 아래에서 오른쪽 위 하늘로,
+   수평에 가까운 완만한 대각선(≈11도)으로 스르륵 떠오른다 */
+.winter-fx .wf-sled{position:absolute;left:0;top:0;width:155px;opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(244,206,146,.28));
   animation:wfSledRise 20s cubic-bezier(.42,.03,.5,.97) infinite}
-.winter-fx .wf-sled > svg{display:block;width:100%;height:auto;overflow:visible}
-.winter-fx .wf-sled-inner{transform-origin:32% 84%;animation:wfSledBob 6.5s ease-in-out infinite}
+.winter-fx .wf-sled-img{display:block;width:100%;height:auto;overflow:visible;
+  -webkit-user-drag:none;user-select:none;
+  /* 다크 테마에서는 별가루·금빛이 밤하늘에 그대로 녹아들게 */
+  mix-blend-mode:screen;animation:wfSledBob 6.5s ease-in-out infinite}
 @keyframes wfSledRise{
-  0%{transform:translate3d(-8px,104px,0) rotate(-9deg);opacity:0}
-  9%{opacity:.72}
-  71%{opacity:.72}
-  100%{transform:translate3d(220px,-30px,0) rotate(-19deg);opacity:0}
+  0%{transform:translate3d(-20px,46px,0) rotate(-2deg);opacity:0}
+  9%{opacity:.88}
+  71%{opacity:.88}
+  100%{transform:translate3d(310px,-14px,0) rotate(-6deg);opacity:0}
 }
 @keyframes wfSledBob{
-  0%,100%{transform:translate3d(0,0,0) rotate(-13deg)}
-  35%{transform:translate3d(1px,-2.2px,0) rotate(-14.4deg)}
-  70%{transform:translate3d(-1px,1.6px,0) rotate(-12.2deg)}
+  0%,100%{transform:translate3d(0,0,0)}
+  35%{transform:translate3d(1px,-1.4px,0)}
+  70%{transform:translate3d(-1px,1px,0)}
 }
 @media (max-width:600px){
-  .winter-fx .wf-sled{width:82px}
+  .winter-fx .wf-sled{width:112px;animation-name:wfSledRiseSm}
+}
+@keyframes wfSledRiseSm{
+  0%{transform:translate3d(-16px,38px,0) rotate(-2deg);opacity:0}
+  9%{opacity:.88}
+  71%{opacity:.88}
+  100%{transform:translate3d(215px,-10px,0) rotate(-6deg);opacity:0}
 }
 /* 360도 회전하며 천천히 내리는 눈꽃 — 군데군데 소량만 */
 .winter-fx .wf-snow{position:absolute;inset:0;pointer-events:none}
@@ -390,15 +399,10 @@ html[data-locked][data-winter-fx="on"] .winter-fx{display:block}
   100%{transform:translate3d(var(--sway,8px),0,0)}
 }
 @keyframes wfSpin{to{transform:rotate(360deg)}}
-/* 라이트 테마 — 밝은 유리에 금빛이 묻히므로 진한 브론즈·슬레이트로 바꾼다 */
-html[data-theme="light"] .winter-fx #wfGold stop:nth-child(1){stop-color:#8d6526}
-html[data-theme="light"] .winter-fx #wfGold stop:nth-child(2){stop-color:#bd8f3c}
-html[data-theme="light"] .winter-fx #wfGold stop:nth-child(3){stop-color:#7f5a1f}
-html[data-theme="light"] .winter-fx #wfGoldSoft stop:nth-child(1){stop-color:#e9c98c}
-html[data-theme="light"] .winter-fx #wfGoldSoft stop:nth-child(2){stop-color:#a97c33}
-html[data-theme="light"] .winter-fx .wf-sled{filter:drop-shadow(0 8px 14px rgba(122,86,26,.22))}
+/* 라이트 테마 — 밝은 유리 위에서는 screen 블렌드를 끄고(흰 배경에 묻힘) 그림자만 부드럽게 */
+html[data-theme="light"] .winter-fx .wf-sled-img{mix-blend-mode:normal}
+html[data-theme="light"] .winter-fx .wf-sled{filter:drop-shadow(0 6px 12px rgba(122,86,26,.22))}
 html[data-theme="light"] .winter-fx .wf-flake{color:#8ba0bd}
-html[data-theme="light"] .winter-fx .wf-head{fill:#e6c288}
 
 /* ============================================================ 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:11px;
@@ -493,11 +497,26 @@ html[data-theme="light"] .db-day.is-today{color:#9a3412}
 .dow.sun{color:#ff8da1;background:var(--loss-soft)}
 .dow.sat{color:#7fb6ff;background:rgba(89,165,255,.12)}
 .date-sub{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+/* 날짜 선택 — 애플 이모지 📅 는 글리프에 JUL 17 이 박혀 있어 날짜가 틀린 것처럼 보인다.
+   대신 실제 선택 날짜(한국시간 오늘/고른 날)를 그리는 작은 미니 달력 배지. */
 .date-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
-  border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:all .15s}
-.date-pick:hover{background:var(--panel-3)}
+  padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.20);cursor:pointer;overflow:hidden;
+  background:linear-gradient(180deg,#fffdfa,#ece5db);transition:transform .15s, filter .15s;
+  box-shadow:0 3px 9px -4px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.9)}
+.date-pick:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.date-pick:active{transform:translateY(0) scale(.97)}
 .date-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.date-pick::after{content:"📅";font-size:13px;pointer-events:none}
+.date-pick::before{content:attr(data-mon);position:absolute;left:0;right:0;top:0;height:11px;
+  display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none;
+  font-size:6.5px;font-weight:900;letter-spacing:.03em;color:#fff;text-shadow:0 1px 1px rgba(120,10,10,.45);
+  background:linear-gradient(180deg,#ff8072,#de3f39);
+  box-shadow:inset 0 -1px 0 rgba(90,10,10,.35)}
+.date-pick::after{content:attr(data-day);position:absolute;left:0;right:0;top:11px;bottom:0;
+  display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none;
+  font-size:13.5px;font-weight:900;letter-spacing:-.05em;color:#221814;
+  font-variant-numeric:tabular-nums}
+html[data-theme="light"] .date-pick{border-color:rgba(20,25,40,.18);
+  box-shadow:0 3px 8px -4px rgba(20,30,50,.38), inset 0 1px 0 #fff}
 .db-right{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .date-status{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;
@@ -1718,89 +1737,8 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
   <div class="winter-fx" id="winter-fx" aria-hidden="true">
     <div class="wf-snow" id="wf-snow"></div>
     <div class="wf-sled" id="wf-sled">
-      <svg viewBox="0 0 320 162" role="presentation" focusable="false">
-        <defs>
-          <linearGradient id="wfGold" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stop-color="#fff6e2"/>
-            <stop offset=".46" stop-color="#f0d7a6"/>
-            <stop offset="1" stop-color="#c8a067"/>
-          </linearGradient>
-          <linearGradient id="wfGoldSoft" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stop-color="#fbeacd" stop-opacity=".96"/>
-            <stop offset="1" stop-color="#d6b079" stop-opacity=".84"/>
-          </linearGradient>
-          <radialGradient id="wfNose" cx=".38" cy=".32" r=".75">
-            <stop offset="0" stop-color="#ffd6cb"/>
-            <stop offset=".46" stop-color="#ff5a5f"/>
-            <stop offset="1" stop-color="#dd2c3d"/>
-          </radialGradient>
-          <radialGradient id="wfNoseGlow" cx=".5" cy=".5" r=".5">
-            <stop offset="0" stop-color="#ff6a6a" stop-opacity=".5"/>
-            <stop offset="1" stop-color="#ff6a6a" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="wfHalo" cx=".5" cy=".5" r=".5">
-            <stop offset="0" stop-color="#f7ddb2" stop-opacity=".22"/>
-            <stop offset="1" stop-color="#f7ddb2" stop-opacity="0"/>
-          </radialGradient>
-          <!-- 루돌프 한 마리 — 오른쪽으로 달리는 자세, 로컬 좌표 0~100 × 0~64 -->
-          <g id="wf-deer">
-            <ellipse cx="46" cy="33" rx="24.5" ry="6.8" transform="rotate(-8 46 33)" fill="url(#wfGoldSoft)"/>
-            <ellipse cx="29" cy="33" rx="8.5" ry="7.4" transform="rotate(-6 29 33)" fill="url(#wfGoldSoft)"/>
-            <path fill="url(#wfGoldSoft)" d="M21 28C15 25 11 28 11.5 33 14 31 18 30.5 21 31.5Z"/>
-            <path fill="url(#wfGoldSoft)" d="M60 28.5 75 13.5 82 18 70 33Z"/>
-            <path fill="url(#wfGoldSoft)" d="M75 15C77 10.5 84 8.5 89 10.5L95.5 14C94.5 17 88.5 19 83.5 19 78.5 19 74 17.5 75 15Z"/>
-            <g fill="none" stroke="url(#wfGold)" stroke-width="1.3" stroke-linecap="round">
-              <path d="M79.5 7.5C78 2 73.5 0.2 70 1.6"/>
-              <path d="M79.5 7.5C81.5 2 86.5 0.8 90.2 2.6"/>
-              <path d="M73.2 1.5C71.8 0.4 70.4 0.3 69.6 1"/>
-              <path d="M86.4 1.7C87.8 0.6 89.2 0.5 90 1.2"/>
-            </g>
-            <g fill="none" stroke="url(#wfGold)" stroke-width="2" stroke-linecap="round">
-              <path d="M65 34C69 42 73 50 77 57"/>
-              <path d="M60 35.5C62 44 63 52 62 60"/>
-              <path d="M26 36.5C21 43.5 16 49.5 12 55.5"/>
-              <path d="M33 37C32 44.5 33 52.5 36 60"/>
-            </g>
-          </g>
-        </defs>
-        <g class="wf-sled-inner">
-          <ellipse cx="164" cy="88" rx="158" ry="56" fill="url(#wfHalo)"/>
-          <!-- 뒤쪽 은은한 금빛 별가루 -->
-          <g fill="#f7e2b6">
-            <circle cx="2" cy="140" r="1.4" opacity=".42"/>
-            <circle cx="9" cy="152" r="1" opacity=".3"/>
-            <circle cx="18" cy="158" r=".85" opacity=".24"/>
-            <circle cx="1" cy="126" r=".95" opacity=".34"/>
-            <circle cx="14" cy="145" r=".75" opacity=".26"/>
-          </g>
-          <!-- 고삐 -->
-          <g fill="none" stroke="url(#wfGoldSoft)" stroke-width="1.3" stroke-linecap="round" opacity=".65">
-            <path d="M96 75C118 74 142 82 164 88"/>
-            <path d="M220 74C230 62 240 50 248 38"/>
-          </g>
-          <!-- 앞쪽 루돌프(코에 빨간 점) -->
-          <g transform="translate(232,10) scale(.82)">
-            <use href="#wf-deer"/>
-            <circle cx="94.8" cy="14.2" r="5.4" fill="url(#wfNoseGlow)"/>
-            <circle cx="94.8" cy="14.2" r="1.95" fill="url(#wfNose)"/>
-          </g>
-          <!-- 뒤쪽 루돌프 -->
-          <g transform="translate(150,64) scale(.74)"><use href="#wf-deer"/></g>
-          <!-- 썰매 날 -->
-          <path fill="none" stroke="url(#wfGold)" stroke-width="3.1" stroke-linecap="round"
-                d="M8 143C8 134 18 129 32 129L100 127C114 126 120 116 114 106"/>
-          <!-- 썰매 몸체 -->
-          <path fill="url(#wfGoldSoft)" d="M20 128C22 117 32 109 48 106L92 100 96 112C80 122 40 127 20 128Z"/>
-          <path fill="none" stroke="url(#wfGold)" stroke-width="2.5" stroke-linecap="round" d="M22 126C20 114 21 102 26 92"/>
-          <!-- 산타 실루엣 (썰매 위에 앉아 고삐를 잡는다) -->
-          <path fill="url(#wfGold)" d="M31 97C29 84 37 71 53 63 62 67 68 79 68 92 63 96 45 98 31 97Z"/>
-          <circle class="wf-head" cx="58" cy="56" r="6.6" fill="#fff6e6" opacity=".95"/>
-          <path fill="url(#wfGold)" d="M50.5 51C55 48 62 48 66 51L66 54.5C61 51.5 55 51.5 50.5 54.5Z"/>
-          <path fill="url(#wfGold)" d="M52 50C51 42.5 56 36.5 61 38.5L64 40.5 57 46Z"/>
-          <circle cx="64.5" cy="41" r="2.7" fill="url(#wfGoldSoft)"/>
-          <path fill="none" stroke="url(#wfGold)" stroke-width="2.8" stroke-linecap="round" d="M59 71C71 69 84 70 96 74"/>
-        </g>
-      </svg>
+      <img class="wf-sled-img" src="./assets/santa-sleigh.png" alt="" aria-hidden="true"
+           width="440" height="246" draggable="false" decoding="async">
     </div>
   </div>
   <!-- /WINTER SEASON FX -->
@@ -4265,6 +4203,19 @@ function startLockGreeting() {
 /* ============================================================
    7. 렌더 — 날짜 바 / KPI / 시장뷰
    ============================================================ */
+/* 날짜 선택 버튼의 미니 달력 배지 — 지금 고른 날짜(기본: 한국시간 오늘 개장일)를 그린다 */
+function syncDatePick(ds) {
+  const lab = document.querySelector('.date-pick');
+  if (!lab || !ds) return;
+  const p = String(ds).split('-');
+  const m = parseInt(p[1], 10), dd = parseInt(p[2], 10);
+  if (!m || !dd) return;
+  lab.setAttribute('data-mon', m + '월');
+  lab.setAttribute('data-day', String(dd));
+  lab.setAttribute('aria-label', '날짜 직접 선택 — ' + m + '월 ' + dd + '일');
+  lab.title = '날짜 직접 선택 (' + m + '월 ' + dd + '일)';
+}
+
 function renderDateBar() {
   const ds = state.ui.date;
   const d = parseYmd(ds);
@@ -4303,6 +4254,7 @@ function renderDateBar() {
   if (nx) { nx.title = '다음 개장일 (휴장일 건너뜀)'; nx.setAttribute('aria-label', '다음 개장일'); }
   const di = $('#date-input');
   if (di && document.activeElement !== di) di.value = ds;
+  syncDatePick(ds);
 
   const good = e ? (e.journal.good || []).length : 0;
   const bad = e ? (e.journal.bad || []).length : 0;
