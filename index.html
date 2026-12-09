@@ -285,7 +285,7 @@ html.has-custom-avatar .tori-talk{display:none}
   .lock-card h1{animation:none;background-position:50% 50%}
   .tori-bubble{opacity:1}
   .tori-talk{animation:none;opacity:0}
-  .lock-bg-arrows,.lock-fx{display:none}
+  .lock-bg-arrows,.lock-fx,.winter-fx{display:none !important}
 }
 .lock-card h1{font-size:18px;letter-spacing:-0.04em;font-weight:850}
 /* 잠금 제목 — 화이트·샴페인 실버가 7초에 걸쳐 은은히 흐르는 그라데이션(빛만 스치는 절제된 톤) */
@@ -336,6 +336,69 @@ html.has-custom-avatar .tori-talk{display:none}
    카드 좌우 여백을 그만큼 넓혀(48px) 폼이 카드 안에서 자연스럽게 앉는다. */
 .lock-field,.lock-btn{max-width:248px;margin-left:auto;margin-right:auto}
 .lock-card{padding-left:48px;padding-right:48px}
+
+/* ============================================================
+   === WINTER SEASON FX (임시) ===
+   겨울 시즌에만 쓰는 잠금 화면 연출. 지나면 통째로 끈다:
+     · JS  const WINTER_FX_ENABLED = false;
+     · 또는 HTML 의 <div id="winter-fx"> 블록과 이 CSS 블록을 지운다
+   · html[data-locked][data-winter-fx="on"] 일 때만 보인다 → 잠금 해제되면 자동으로 사라진다
+   · 모든 요소 pointer-events:none — 입력칸·자물쇠·말풍선 클릭을 방해하지 않는다
+   · 카드(z-index:1)보다 뒤(z-index:0)에 깔려 글자를 덮지 않는다
+   ============================================================ */
+.winter-fx{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
+html[data-locked][data-winter-fx="on"] .winter-fx{display:block}
+/* 산타·루돌프 눈썰매 — 왼쪽 아래에서 오른쪽 위 하늘로 천천히 올라간다 */
+.winter-fx .wf-sled{position:absolute;left:0;top:0;width:118px;opacity:0;will-change:transform,opacity;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(244,206,146,.20));
+  animation:wfSledRise 20s cubic-bezier(.42,.03,.5,.97) infinite}
+.winter-fx .wf-sled > svg{display:block;width:100%;height:auto;overflow:visible}
+.winter-fx .wf-sled-inner{transform-origin:32% 84%;animation:wfSledBob 6.5s ease-in-out infinite}
+@keyframes wfSledRise{
+  0%{transform:translate3d(-8px,104px,0) rotate(-9deg);opacity:0}
+  9%{opacity:.72}
+  71%{opacity:.72}
+  100%{transform:translate3d(220px,-30px,0) rotate(-19deg);opacity:0}
+}
+@keyframes wfSledBob{
+  0%,100%{transform:translate3d(0,0,0) rotate(-13deg)}
+  35%{transform:translate3d(1px,-2.2px,0) rotate(-14.4deg)}
+  70%{transform:translate3d(-1px,1.6px,0) rotate(-12.2deg)}
+}
+@media (max-width:600px){
+  .winter-fx .wf-sled{width:82px}
+}
+/* 360도 회전하며 천천히 내리는 눈꽃 — 군데군데 소량만 */
+.winter-fx .wf-snow{position:absolute;inset:0;pointer-events:none}
+.winter-fx .wf-flake{position:absolute;top:-40px;left:var(--x,50%);width:var(--sz,14px);height:var(--sz,14px);
+  color:var(--tint,#eef5ff);opacity:0;will-change:transform,opacity;
+  animation:wfFall var(--dur,18s) linear infinite;animation-delay:var(--delay,0s)}
+.winter-fx .wf-sway{display:block;width:100%;height:100%;will-change:transform;
+  animation:wfSway var(--sway-d,6s) ease-in-out infinite alternate}
+.winter-fx .wf-spin{display:block;width:100%;height:100%;will-change:transform;
+  animation:wfSpin var(--spin-d,11s) linear infinite}
+.winter-fx .wf-spin.rev{animation-direction:reverse}
+.winter-fx .wf-flake svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes wfFall{
+  0%{transform:translate3d(0,-8vh,0);opacity:0}
+  9%{opacity:var(--op,.3)}
+  86%{opacity:var(--op,.3)}
+  100%{transform:translate3d(0,104vh,0);opacity:0}
+}
+@keyframes wfSway{
+  0%{transform:translate3d(calc(-1 * var(--sway,8px)),0,0)}
+  100%{transform:translate3d(var(--sway,8px),0,0)}
+}
+@keyframes wfSpin{to{transform:rotate(360deg)}}
+/* 라이트 테마 — 밝은 유리에 금빛이 묻히므로 진한 브론즈·슬레이트로 바꾼다 */
+html[data-theme="light"] .winter-fx #wfGold stop:nth-child(1){stop-color:#8d6526}
+html[data-theme="light"] .winter-fx #wfGold stop:nth-child(2){stop-color:#bd8f3c}
+html[data-theme="light"] .winter-fx #wfGold stop:nth-child(3){stop-color:#7f5a1f}
+html[data-theme="light"] .winter-fx #wfGoldSoft stop:nth-child(1){stop-color:#e9c98c}
+html[data-theme="light"] .winter-fx #wfGoldSoft stop:nth-child(2){stop-color:#a97c33}
+html[data-theme="light"] .winter-fx .wf-sled{filter:drop-shadow(0 8px 14px rgba(122,86,26,.22))}
+html[data-theme="light"] .winter-fx .wf-flake{color:#8ba0bd}
+html[data-theme="light"] .winter-fx .wf-head{fill:#e6c288}
 
 /* ============================================================ 버튼 */
 .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:11px;
@@ -1650,6 +1713,98 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
     <span class="arr" style="--x:92%;--s:.9;--d:2.35s;--o:.7;--delay:-.8s">▲</span>
     <div class="lock-fx" id="lock-fx" aria-hidden="true"></div>
   </div>
+
+  <!-- === WINTER SEASON FX (임시) === 잠금 화면에만 보이는 겨울 연출 -->
+  <div class="winter-fx" id="winter-fx" aria-hidden="true">
+    <div class="wf-snow" id="wf-snow"></div>
+    <div class="wf-sled" id="wf-sled">
+      <svg viewBox="0 0 320 162" role="presentation" focusable="false">
+        <defs>
+          <linearGradient id="wfGold" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff6e2"/>
+            <stop offset=".46" stop-color="#f0d7a6"/>
+            <stop offset="1" stop-color="#c8a067"/>
+          </linearGradient>
+          <linearGradient id="wfGoldSoft" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#fbeacd" stop-opacity=".96"/>
+            <stop offset="1" stop-color="#d6b079" stop-opacity=".84"/>
+          </linearGradient>
+          <radialGradient id="wfNose" cx=".38" cy=".32" r=".75">
+            <stop offset="0" stop-color="#ffd6cb"/>
+            <stop offset=".46" stop-color="#ff5a5f"/>
+            <stop offset="1" stop-color="#dd2c3d"/>
+          </radialGradient>
+          <radialGradient id="wfNoseGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ff6a6a" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#ff6a6a" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="wfHalo" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#f7ddb2" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#f7ddb2" stop-opacity="0"/>
+          </radialGradient>
+          <!-- 루돌프 한 마리 — 오른쪽으로 달리는 자세, 로컬 좌표 0~100 × 0~64 -->
+          <g id="wf-deer">
+            <ellipse cx="46" cy="33" rx="24.5" ry="6.8" transform="rotate(-8 46 33)" fill="url(#wfGoldSoft)"/>
+            <ellipse cx="29" cy="33" rx="8.5" ry="7.4" transform="rotate(-6 29 33)" fill="url(#wfGoldSoft)"/>
+            <path fill="url(#wfGoldSoft)" d="M21 28C15 25 11 28 11.5 33 14 31 18 30.5 21 31.5Z"/>
+            <path fill="url(#wfGoldSoft)" d="M60 28.5 75 13.5 82 18 70 33Z"/>
+            <path fill="url(#wfGoldSoft)" d="M75 15C77 10.5 84 8.5 89 10.5L95.5 14C94.5 17 88.5 19 83.5 19 78.5 19 74 17.5 75 15Z"/>
+            <g fill="none" stroke="url(#wfGold)" stroke-width="1.3" stroke-linecap="round">
+              <path d="M79.5 7.5C78 2 73.5 0.2 70 1.6"/>
+              <path d="M79.5 7.5C81.5 2 86.5 0.8 90.2 2.6"/>
+              <path d="M73.2 1.5C71.8 0.4 70.4 0.3 69.6 1"/>
+              <path d="M86.4 1.7C87.8 0.6 89.2 0.5 90 1.2"/>
+            </g>
+            <g fill="none" stroke="url(#wfGold)" stroke-width="2" stroke-linecap="round">
+              <path d="M65 34C69 42 73 50 77 57"/>
+              <path d="M60 35.5C62 44 63 52 62 60"/>
+              <path d="M26 36.5C21 43.5 16 49.5 12 55.5"/>
+              <path d="M33 37C32 44.5 33 52.5 36 60"/>
+            </g>
+          </g>
+        </defs>
+        <g class="wf-sled-inner">
+          <ellipse cx="164" cy="88" rx="158" ry="56" fill="url(#wfHalo)"/>
+          <!-- 뒤쪽 은은한 금빛 별가루 -->
+          <g fill="#f7e2b6">
+            <circle cx="2" cy="140" r="1.4" opacity=".42"/>
+            <circle cx="9" cy="152" r="1" opacity=".3"/>
+            <circle cx="18" cy="158" r=".85" opacity=".24"/>
+            <circle cx="1" cy="126" r=".95" opacity=".34"/>
+            <circle cx="14" cy="145" r=".75" opacity=".26"/>
+          </g>
+          <!-- 고삐 -->
+          <g fill="none" stroke="url(#wfGoldSoft)" stroke-width="1.3" stroke-linecap="round" opacity=".65">
+            <path d="M96 75C118 74 142 82 164 88"/>
+            <path d="M220 74C230 62 240 50 248 38"/>
+          </g>
+          <!-- 앞쪽 루돌프(코에 빨간 점) -->
+          <g transform="translate(232,10) scale(.82)">
+            <use href="#wf-deer"/>
+            <circle cx="94.8" cy="14.2" r="5.4" fill="url(#wfNoseGlow)"/>
+            <circle cx="94.8" cy="14.2" r="1.95" fill="url(#wfNose)"/>
+          </g>
+          <!-- 뒤쪽 루돌프 -->
+          <g transform="translate(150,64) scale(.74)"><use href="#wf-deer"/></g>
+          <!-- 썰매 날 -->
+          <path fill="none" stroke="url(#wfGold)" stroke-width="3.1" stroke-linecap="round"
+                d="M8 143C8 134 18 129 32 129L100 127C114 126 120 116 114 106"/>
+          <!-- 썰매 몸체 -->
+          <path fill="url(#wfGoldSoft)" d="M20 128C22 117 32 109 48 106L92 100 96 112C80 122 40 127 20 128Z"/>
+          <path fill="none" stroke="url(#wfGold)" stroke-width="2.5" stroke-linecap="round" d="M22 126C20 114 21 102 26 92"/>
+          <!-- 산타 실루엣 (썰매 위에 앉아 고삐를 잡는다) -->
+          <path fill="url(#wfGold)" d="M31 97C29 84 37 71 53 63 62 67 68 79 68 92 63 96 45 98 31 97Z"/>
+          <circle class="wf-head" cx="58" cy="56" r="6.6" fill="#fff6e6" opacity=".95"/>
+          <path fill="url(#wfGold)" d="M50.5 51C55 48 62 48 66 51L66 54.5C61 51.5 55 51.5 50.5 54.5Z"/>
+          <path fill="url(#wfGold)" d="M52 50C51 42.5 56 36.5 61 38.5L64 40.5 57 46Z"/>
+          <circle cx="64.5" cy="41" r="2.7" fill="url(#wfGoldSoft)"/>
+          <path fill="none" stroke="url(#wfGold)" stroke-width="2.8" stroke-linecap="round" d="M59 71C71 69 84 70 96 74"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <!-- /WINTER SEASON FX -->
+
   <form class="lock-card" id="lock-form" autocomplete="off" novalidate>
     <div class="lock-logo"><img id="lock-avatar-img" src="tori-avatar.jpg" alt="로고 사진" width="100" height="100"><img class="tori-talk" src="tori-avatar-talk.jpg" alt="" aria-hidden="true" width="100" height="100"></div>
     <span class="tori-bubble is-lock" aria-hidden="true"><span class="tb-txt">Hi~ 어서와 난 토리야~❤️</span></span>
@@ -7641,6 +7796,91 @@ const LockFx = (function () {
   };
 })();
 
+/* === WINTER SEASON FX (임시) — 잠금 화면 산타 눈썰매 + 360도 회전 눈꽃 ===
+   겨울이 지나면 WINTER_FX_ENABLED = false 한 줄로 끄거나,
+   index.html 의 WINTER SEASON FX 블록(CSS·HTML·JS)을 통째로 지우면 된다.
+   · html[data-locked][data-winter-fx="on"] 일 때만 그린다 (잠금 해제 → 자동으로 사라짐)
+   · 모든 요소 pointer-events:none — 입력·클릭·스크롤을 방해하지 않는다 */
+const WINTER_FX_ENABLED = true;
+const WinterFx = (function () {
+  let built = false, count = 0, resizeTimer = 0;
+
+  function reduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function isMobile() { return window.innerWidth <= 600; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* 6각 대칭 눈꽃 결정 — 가지 3개씩 붙은 팔을 60도씩 여섯 번 */
+  function flakeMarkup() {
+    let arms = '';
+    for (let k = 0; k < 6; k++) {
+      arms += '<g transform="rotate(' + (k * 60) + ' 12 12)">'
+        + '<path d="M12 12V1.4"/>'
+        + '<path d="M12 5.2 9.6 2.8"/><path d="M12 5.2 14.4 2.8"/>'
+        + '<path d="M12 8.4 10.3 6.7"/><path d="M12 8.4 13.7 6.7"/>'
+        + '</g>';
+    }
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"'
+      + ' stroke-width="1.05" stroke-linecap="round">' + arms
+      + '<circle cx="12" cy="12" r=".85" fill="currentColor" stroke="none"/></svg>';
+  }
+
+  function build() {
+    const L = document.getElementById('wf-snow');
+    if (!L) return;
+    L.textContent = '';
+    /* “너무 지저분하지 않게 군데군데” — 모바일 9~11개, 데스크톱 14~16개 */
+    const n = isMobile() ? 9 + Math.floor(Math.random() * 3) : 14 + Math.floor(Math.random() * 3);
+    const markup = flakeMarkup();
+    const tints = ['#eef5ff', '#e3edff', '#f9e7c4', '#f4f9ff', '#e8e2ff'];
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('div');
+      f.className = 'wf-flake';
+      const dur = rand(14, 26);
+      f.style.setProperty('--x', Math.round(rand(2, 96)) + '%');
+      f.style.setProperty('--sz', rand(10, 20).toFixed(1) + 'px');
+      f.style.setProperty('--op', rand(0.18, 0.42).toFixed(2));
+      f.style.setProperty('--dur', dur.toFixed(1) + 's');
+      f.style.setProperty('--delay', (-Math.random() * dur).toFixed(1) + 's');
+      f.style.setProperty('--sway', rand(5, 14).toFixed(1) + 'px');
+      f.style.setProperty('--sway-d', rand(4, 7.5).toFixed(1) + 's');
+      f.style.setProperty('--spin-d', rand(8, 15).toFixed(1) + 's');
+      f.style.setProperty('--tint', tints[i % tints.length]);
+      f.innerHTML = '<span class="wf-sway"><span class="wf-spin'
+        + (Math.random() < 0.5 ? ' rev' : '') + '">' + markup + '</span></span>';
+      frag.appendChild(f);
+    }
+    L.appendChild(frag);
+    built = true;
+    count = n;
+  }
+
+  function ensure() {
+    if (!WINTER_FX_ENABLED || reduced()) return;
+    if (!built) build();
+  }
+
+  function init() {
+    document.documentElement.setAttribute('data-winter-fx', WINTER_FX_ENABLED ? 'on' : 'off');
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (!built) return;
+        if (isMobile() !== (count <= 11)) build();   /* 폭이 바뀌면 개수를 다시 잡는다 */
+      }, 400);
+    }, { passive: true });
+    if (isLocked()) ensure();
+  }
+
+  return {
+    init: init, ensure: ensure, rebuild: build,
+    enabled: function () { return WINTER_FX_ENABLED; },
+    layer: function () { return document.getElementById('winter-fx'); },
+    snow: function () { return document.querySelectorAll('#wf-snow .wf-flake').length; },
+    busy: function () { return document.querySelectorAll('#wf-snow .wf-spin').length; }
+  };
+})();
+
 /* ============================================================
    시장 분위기 · LIVE · 배경 파티클 · 보상 스파크
    ============================================================ */
@@ -7833,6 +8073,7 @@ function setLocked(locked) {
     try { sessionStorage.removeItem(SS_OPEN); sessionStorage.removeItem('ttsl.mode'); localStorage.removeItem(LS_UNTIL); } catch (e) {}
     document.documentElement.setAttribute('data-locked', '1');
     LockFx.start();
+    try { WinterFx.ensure(); } catch (e) {}
     try { Particles.stop(); } catch (e) {}
     if (msg) msg.textContent = '';
     if (input) { input.value = ''; input.type = 'password'; }
@@ -8182,6 +8423,7 @@ function init() {
 
   state.ready = true;
   if (isLocked()) LockFx.start();
+  try { WinterFx.init(); } catch (e) {}   /* 겨울 임시 연출 — 잠금 화면에서만 */
   startLockGreeting();          /* 잠금 화면 인사도 2.8초마다 다음 문구로 */
   updateHomeFab();
   layoutHeaderBubble();
@@ -8212,7 +8454,7 @@ function init() {
     renderMonthLog: renderMonthLog, renderGallery: renderGallery, renderViewer: renderViewer,
     bubble: { next: toriHeaderNext, pool: toriPool, current: function () { const el = toriHeaderEl(); return el ? el.textContent : ''; },
               stock: TORI_STOCK_LINES, dog: TORI_DOG_LINES, guest: TORI_GUEST_LINES, weather: toriWeatherLine },
-    lockFx: LockFx,
+    lockFx: LockFx, winterFx: WinterFx,
     imgdb: { put: idbImgPut, get: idbImgGet, del: idbImgDel, saved: function () { return Array.from(imgSaved); },
              mem: function () { return imgMem.size; }, hydrate: initImageCache },
     patternStats: patternStats, renderPatternStats: renderPatternStats,
