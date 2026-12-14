@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-14T11:59:21+09:00",
-  "generated_at_kst": "2026-12-14 11:59",
-  "stamp": "12/14 11:59",
+  "generated_at": "2026-12-14T12:09:41+09:00",
+  "generated_at_kst": "2026-12-14 12:09",
+  "stamp": "12/14 12:09",
   "kospi": {
     "name": "코스피",
-    "value": "5,160.69",
-    "change_pct": 1.9,
+    "value": "5,154.27",
+    "change_pct": 1.78,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/14 11:58 장중",
-    "traded_at": "2026-12-14T11:58:00+09:00",
+    "as_of": "12/14 12:09 장중",
+    "traded_at": "2026-12-14T12:09:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "732.01",
-    "change_pct": 3.41,
+    "value": "731.22",
+    "change_pct": 3.3,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/14 11:58 장중",
-    "traded_at": "2026-12-14T11:58:00+09:00",
+    "as_of": "12/14 12:09 장중",
+    "traded_at": "2026-12-14T12:09:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "785.15",
-    "change_pct": 1.49,
+    "value": "785.00",
+    "change_pct": 1.47,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/14 11:38 장중",
-    "traded_at": "2026-12-14T11:38:58+09:00",
+    "as_of": "12/14 11:49 장중",
+    "traded_at": "2026-12-14T11:49:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -88,23 +88,23 @@
       "value": "181,000",
       "change_pct": 7.29,
       "trend": "up",
-      "as_of": "12/14 11:59 장중"
+      "as_of": "12/14 12:09 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "98,600",
-      "change_pct": 5.68,
+      "value": "98,100",
+      "change_pct": 5.14,
       "trend": "up",
-      "as_of": "12/14 11:59 장중"
+      "as_of": "12/14 12:09 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "177,000",
-      "change_pct": 0.63,
+      "value": "176,900",
+      "change_pct": 0.57,
       "trend": "up",
-      "as_of": "12/14 11:59 장중"
+      "as_of": "12/14 12:09 장중"
     }
   },
   "weather": "오늘 광교 구름조금 · 6°C",
@@ -112,6 +112,6 @@
   "weather_place": "광교",
   "weather_source": "open-meteo",
   "weather_code": 2,
-  "weather_temp": 5.8,
+  "weather_temp": 6.0,
   "missing": []
 }
