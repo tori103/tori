@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-14T15:31:41+09:00",
-  "generated_at_kst": "2026-12-14 15:31",
-  "stamp": "12/14 15:31",
+  "generated_at": "2026-12-14T15:39:37+09:00",
+  "generated_at_kst": "2026-12-14 15:39",
+  "stamp": "12/14 15:39",
   "kospi": {
     "name": "코스피",
-    "value": "5,137.63",
-    "change_pct": 1.45,
+    "value": "5,131.24",
+    "change_pct": 1.32,
     "trend": "up",
     "status": "CLOSE",
     "status_label": "마감",
     "as_of": "12/14 장 마감",
-    "traded_at": "2026-12-14T15:30:00+09:00",
+    "traded_at": "2026-12-14T15:39:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "734.16",
+    "value": "734.17",
     "change_pct": 3.71,
     "trend": "up",
     "status": "CLOSE",
     "status_label": "마감",
     "as_of": "12/14 장 마감",
-    "traded_at": "2026-12-14T15:31:00+09:00",
+    "traded_at": "2026-12-14T15:39:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "780.00",
-    "change_pct": 0.83,
+    "value": "779.70",
+    "change_pct": 0.79,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/14 15:11 장중",
-    "traded_at": "2026-12-14T15:11:59+09:00",
+    "as_of": "12/14 15:19 장중",
+    "traded_at": "2026-12-14T15:19:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -88,7 +88,7 @@
       "value": "182,900",
       "change_pct": 8.42,
       "trend": "up",
-      "as_of": "12/14 15:31 장중"
+      "as_of": "12/14 15:39 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
@@ -96,7 +96,7 @@
       "value": "98,200",
       "change_pct": 5.25,
       "trend": "up",
-      "as_of": "12/14 15:31 장중"
+      "as_of": "12/14 15:39 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
@@ -104,7 +104,7 @@
       "value": "175,500",
       "change_pct": -0.23,
       "trend": "down",
-      "as_of": "12/14 15:31 장중"
+      "as_of": "12/14 15:39 장중"
     }
   },
   "weather": "오늘 광교 흐림 · 6°C",
@@ -112,6 +112,6 @@
   "weather_place": "광교",
   "weather_source": "open-meteo",
   "weather_code": 3,
-  "weather_temp": 5.8,
+  "weather_temp": 6.2,
   "missing": []
 }
