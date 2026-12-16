@@ -529,9 +529,12 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 html[data-theme="light"] .db-day.is-today{color:#9a3412}
 .db-meta{display:flex;align-items:center;gap:7px;min-width:0}
 .db-meta b{font-size:14.5px;font-weight:850;letter-spacing:-0.035em;white-space:nowrap}
-.dow{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--panel-3);border-radius:7px;padding:2px 7px;letter-spacing:.02em}
-.dow.sun{color:#ff8da1;background:var(--loss-soft)}
-.dow.sat{color:#7fb6ff;background:rgba(89,165,255,.12)}
+.dow{display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;line-height:1.35;color:#ffffff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:2px 8px;letter-spacing:.02em}
+.dow.sun{color:#ff9fb0;background:rgba(255,122,138,.16);border-color:rgba(255,122,138,.40)}
+.dow.sat{color:#9ecbff;background:rgba(89,165,255,.16);border-color:rgba(89,165,255,.40)}
+html[data-theme="light"] .dow{color:var(--text);background:rgba(15,23,42,.07);border-color:rgba(15,23,42,.18)}
+html[data-theme="light"] .dow.sun{color:#be123c;background:rgba(225,29,72,.10);border-color:rgba(225,29,72,.28)}
+html[data-theme="light"] .dow.sat{color:#1d4ed8;background:rgba(37,99,235,.10);border-color:rgba(37,99,235,.28)}
 .date-sub{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
 /* 날짜 선택 — 애플 이모지 📅 는 글리프에 JUL 17 이 박혀 있어 날짜가 틀린 것처럼 보인다.
    대신 실제 선택 날짜(한국시간 오늘/고른 날)를 그리는 작은 미니 달력 배지. */
@@ -1115,7 +1118,8 @@ html[data-theme="light"] #viewer .swipe-hint{color:#94a3b8}
   border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:var(--text);
   font-size:12.5px;font-weight:850;letter-spacing:-0.02em;transition:border-color .15s,background .15s}
 .ml-date:hover{border-color:rgba(255,198,92,.45);background:rgba(255,198,92,.09)}
-.ml-date .dow{font-size:10.5px;font-weight:750;color:var(--muted)}
+.ml-date .dow{font-size:11px;font-weight:850;color:#ffffff;background:transparent;border:0;padding:0}
+html[data-theme="light"] .ml-date .dow{color:var(--text)}
 .ml-date .go{font-size:9px;font-weight:750;color:var(--faint);letter-spacing:.02em}
 .ml-date:hover .go{color:var(--gold)}
 .ml-counts{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:750;color:var(--muted);white-space:nowrap}
@@ -1169,7 +1173,8 @@ html[data-theme="light"] .mly-month.is-on small{color:#8a3b1c}
 .mly-day-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mly-date{display:inline-flex;align-items:baseline;gap:6px;padding:0;border:0;background:none;color:var(--text);cursor:pointer;font-family:inherit}
 .mly-date .num{font-size:17px;font-weight:900;letter-spacing:-.035em}
-.mly-date .dow{font-size:13px;font-weight:800;color:var(--muted)}
+.mly-date .dow{font-size:13px;font-weight:850;color:#ffffff;background:transparent;border:0;padding:0}
+html[data-theme="light"] .mly-date .dow{color:var(--text)}
 .mly-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .mly-b{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:850;padding:3px 8px;border-radius:8px;white-space:nowrap;
   border:1px solid var(--line);background:var(--panel-3);color:var(--muted);letter-spacing:-.01em}
