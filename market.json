@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-16T13:29:30+09:00",
-  "generated_at_kst": "2026-12-16 13:29",
-  "stamp": "12/16 13:29",
+  "generated_at": "2026-12-16T13:39:31+09:00",
+  "generated_at_kst": "2026-12-16 13:39",
+  "stamp": "12/16 13:39",
   "kospi": {
     "name": "코스피",
-    "value": "5,050.73",
-    "change_pct": 0.81,
+    "value": "5,047.90",
+    "change_pct": 0.76,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/16 13:28 장중",
-    "traded_at": "2026-12-16T13:28:00+09:00",
+    "as_of": "12/16 13:39 장중",
+    "traded_at": "2026-12-16T13:39:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "734.25",
-    "change_pct": -0.85,
+    "value": "733.34",
+    "change_pct": -0.97,
     "trend": "down",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/16 13:29 장중",
-    "traded_at": "2026-12-16T13:29:00+09:00",
+    "as_of": "12/16 13:39 장중",
+    "traded_at": "2026-12-16T13:39:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "766.45",
-    "change_pct": 0.82,
+    "value": "768.00",
+    "change_pct": 1.03,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/16 13:09 장중",
-    "traded_at": "2026-12-16T13:09:59+09:00",
+    "as_of": "12/16 13:19 장중",
+    "traded_at": "2026-12-16T13:19:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -86,26 +86,26 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "176,500",
-      "change_pct": -1.56,
+      "value": "176,400",
+      "change_pct": -1.62,
       "trend": "down",
-      "as_of": "12/16 13:29 장중"
+      "as_of": "12/16 13:39 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "97,100",
-      "change_pct": 1.25,
+      "value": "97,300",
+      "change_pct": 1.46,
       "trend": "up",
-      "as_of": "12/16 13:29 장중"
+      "as_of": "12/16 13:39 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "173,800",
-      "change_pct": 1.22,
+      "value": "173,700",
+      "change_pct": 1.16,
       "trend": "up",
-      "as_of": "12/16 13:29 장중"
+      "as_of": "12/16 13:39 장중"
     }
   },
   "weather": "오늘 광교 비 · 우산 챙겨!",
