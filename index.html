@@ -708,15 +708,52 @@ html[data-theme="light"] .mc-input.down{color:#0468d6;text-shadow:none}
 .us-form .row{display:flex;gap:6px;justify-content:flex-end}
 
 /* ============================================================ 탭 */
-.tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:5px;border-radius:16px;
+.tabs{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:5px;border-radius:16px;
   background:rgba(255,255,255,.028);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 html[data-theme="light"] .tabs{background:rgba(15,23,42,.028)}
-.tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:12px;z-index:0;
+.tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:12px;z-index:0;
   background:linear-gradient(180deg, rgba(255,120,90,.20), rgba(255,90,120,.06));
   border:1px solid rgba(255,140,100,.30);box-shadow:0 10px 24px -18px rgba(255,90,60,.9), inset 0 1px 0 rgba(255,255,255,.10);
   transition:transform .3s cubic-bezier(.4,0,.2,1)}
 .tabs[data-active="journal"]::before{transform:translateX(100%)}
 .tabs[data-active="monthly"]::before{transform:translateX(200%)}
+.tabs[data-active="reports"]::before{transform:translateX(300%)}
+
+/* 리포트 아카이브 탭 */
+.rp-wrap{padding:18px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.rp-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rp-chip{padding:7px 13px;border-radius:11px;font-size:12.5px;font-weight:750;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.15s}
+.rp-chip.is-on{color:#fff;background:linear-gradient(180deg, rgba(255,120,90,.25), rgba(255,90,120,.10));border-color:rgba(255,140,100,.45)}
+html[data-theme="light"] .rp-chip{background:rgba(15,23,42,.04)}
+html[data-theme="light"] .rp-chip.is-on{color:#7c2d12;background:rgba(255,120,90,.16)}
+.rp-hero{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#0b1736 0%,#142854 100%);border:1px solid rgba(120,160,255,.22);color:#f8fafc}
+.rp-hero-img{width:88px;height:88px;border-radius:14px;object-fit:cover;flex:0 0 auto;border:1px solid rgba(255,255,255,.15);background:#0b1736}
+.rp-hero-body{flex:1;min-width:0}
+.rp-hero-title{font-size:17px;font-weight:850;letter-spacing:-0.02em;margin-bottom:4px;color:#fff}
+.rp-hero-sub{font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-bottom:10px}
+.rp-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rp-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;background:linear-gradient(180deg,#ff7043,#e64a19);color:#fff;box-shadow:0 6px 16px -6px rgba(230,74,25,.6)}
+.rp-btn.sub{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.18)}
+.rp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rp-card{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+html[data-theme="light"] .rp-card{background:rgba(15,23,42,.025)}
+.rp-card h4{font-size:13.5px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.rp-list{display:flex;flex-direction:column;gap:8px}
+.rp-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.45;padding-bottom:7px;border-bottom:1px dashed var(--line-2)}
+.rp-row:last-child{padding-bottom:0;border-bottom:none}
+.rp-badge-up{color:#ff5252;font-weight:800;white-space:nowrap}
+.rp-badge-dn{color:#448aff;font-weight:800;white-space:nowrap}
+.rp-top5{display:flex;flex-direction:column;gap:10px}
+.rp-pick{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+html[data-theme="light"] .rp-pick{background:#fff}
+.rp-pick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:850;margin-bottom:4px}
+.rp-pick-prices{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.rp-pick-why{font-size:12.5px;line-height:1.5;color:var(--text)}
+@media(max-width:720px){
+  .rp-grid{grid-template-columns:1fr}
+  .rp-hero{padding:14px;gap:12px}
+  .rp-hero-img{width:72px;height:72px}
+}
 .tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:42px;padding:0 6px;border-radius:12px;
   font-size:13px;font-weight:800;letter-spacing:-0.02em;color:var(--muted);transition:color .2s;white-space:nowrap}
 .tab .tl-short{display:none}
@@ -1409,7 +1446,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .viewer-stage img{border-radius:8px}
   .gallery-grid{grid-template-columns:repeat(2,1fr)}
   .tabs{padding:4px}
-  .tabs::before{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3)}
+  .tabs::before{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4)}
   .tab{height:40px;font-size:11.5px;gap:4px;padding:0 3px;letter-spacing:-0.03em}
   .tab .tl-full{display:none}
   .tab .tl-short{display:inline}
@@ -1946,6 +1983,7 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-scenario" data-act="tab" data-tab="scenario"><span class="tl-full">🌅 장 시작 전 시나리오</span><span class="tl-short">🌅 시나리오</span><span class="tab-count" id="cnt-scenario">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-journal" data-act="tab" data-tab="journal"><span class="tl-full">🌆 장 마감 후 복기</span><span class="tl-short">🌆 복기</span><span class="tab-count" id="cnt-journal">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-monthly" data-act="tab" data-tab="monthly"><span class="tl-full">📅 월별 매매일지</span><span class="tl-short">📅 월별</span><span class="tab-count" id="cnt-monthly">0</span></button>
+          <button type="button" class="tab" role="tab" aria-selected="false" id="tab-reports" data-act="tab" data-tab="reports"><span class="tl-full">📊 토리의 시장분석</span><span class="tl-short">📊 리포트</span><span class="tab-count" id="cnt-reports">0</span></button>
         </div>
 
         <section class="panel" id="panel" role="tabpanel" aria-labelledby="tab-scenario"></section>
@@ -4925,11 +4963,86 @@ function journalHTML(e, ds) {
     '</div>';
 }
 
+function ensureReportsLoaded() {
+  if (state.ui.reportsLoading || state.ui.reportsLoaded) return;
+  state.ui.reportsLoading = true;
+  fetch('reports/index.json?t=' + Date.now())
+    .then(function (r) { return r.ok ? r.json() : { reports: [] }; })
+    .then(function (data) {
+      state.ui.reports = Array.isArray(data && data.reports) ? data.reports : [];
+      state.ui.reportsLoaded = true;
+      state.ui.reportsLoading = false;
+      if (!state.ui.reportDate && state.ui.reports.length) state.ui.reportDate = state.ui.reports[0].date;
+      renderTabCounts();
+      if (state.ui.tab === 'reports') renderPanel();
+    })
+    .catch(function () {
+      state.ui.reports = [];
+      state.ui.reportsLoaded = true;
+      state.ui.reportsLoading = false;
+    });
+}
+
+function reportsHTML() {
+  ensureReportsLoaded();
+  const list = state.ui.reports || [];
+  if (!state.ui.reportsLoaded) {
+    return '<div class="rp-wrap"><div class="rp-card"><h4>📊 토리의 시장분석 리포트</h4><p style="font-size:13px;color:var(--muted);margin:0">리포트 목록을 불러오는 중입니다...</p></div></div>';
+  }
+  if (!list.length) {
+    return '<div class="rp-wrap">' +
+      '<div class="rp-hero">' +
+        '<img class="rp-hero-img" src="assets/tori-bull.png" alt="토리 애널리스트">' +
+        '<div class="rp-hero-body">' +
+          '<div class="rp-hero-title">📊 토리의 시장분석 리포트</div>' +
+          '<div class="rp-hero-sub">평일 오후 6시 30분마다 당일 장마감·애프터마켓 특이종목·내일 주도주 TOP 5 PDF가 여기에 자동으로 쌓입니다.<br>첫 리포트는 오늘(12/17) 오후 6시 30분에 올라옵니다!</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  const curDate = state.ui.reportDate || list[0].date;
+  const rep = list.find(function (x) { return x.date === curDate; }) || list[0];
+  const moodImg = rep.mood === 'bear' ? 'assets/tori-bear.png' : (rep.mood === 'flat' ? 'assets/tori-flat.png' : 'assets/tori-bull.png');
+  const chips = list.map(function (r) {
+    const on = r.date === rep.date ? ' is-on' : '';
+    return '<button type="button" class="rp-chip' + on + '" data-act="report-date" data-date="' + esc(r.date) + '">' + esc(r.date) + '</button>';
+  }).join('');
+  const nxtUp = (rep.nxtUp || []).map(function (it) {
+    return '<div class="rp-row"><div><b>' + esc(it.name) + '</b><div style="font-size:11.5px;color:var(--muted)">' + esc(it.note || '') + '</div></div><span class="rp-badge-up">' + esc(it.chg || '') + '</span></div>';
+  }).join('') || '<div style="font-size:12px;color:var(--muted)">특이 상승 종목 없음</div>';
+  const nxtDn = (rep.nxtDown || []).map(function (it) {
+    return '<div class="rp-row"><div><b>' + esc(it.name) + '</b><div style="font-size:11.5px;color:var(--muted)">' + esc(it.note || '') + '</div></div><span class="rp-badge-dn">' + esc(it.chg || '') + '</span></div>';
+  }).join('') || '<div style="font-size:12px;color:var(--muted)">특이 하락 종목 없음</div>';
+  const top5 = (rep.top5 || []).map(function (it, idx) {
+    return '<div class="rp-pick">' +
+      '<div class="rp-pick-head"><span>' + (idx + 1) + '위 · ' + esc(it.name) + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.close || '') + '</span></div>' +
+      '<div class="rp-pick-prices">매수 ' + esc(it.buy || '-') + ' · 목표 ' + esc(it.target || '-') + ' · 손절 ' + esc(it.stop || '-') + '</div>' +
+      '<div class="rp-pick-why">' + esc(it.reason || '') + '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="rp-wrap">' +
+    '<div class="rp-chips">' + chips + '</div>' +
+    '<div class="rp-hero">' +
+      '<img class="rp-hero-img" src="' + esc(moodImg) + '" alt="토리 애널리스트">' +
+      '<div class="rp-hero-body">' +
+        '<div class="rp-hero-title">📊 토리의 시장분석 리포트 · ' + esc(rep.date) + '</div>' +
+        '<div class="rp-hero-sub">' + esc(rep.summary || '') + '</div>' +
+        (rep.pdf ? '<div class="rp-hero-actions"><a class="rp-btn" href="' + esc(rep.pdf) + '" target="_blank" rel="noopener">📄 PDF 보고서 열기</a><a class="rp-btn sub" href="' + esc(rep.pdf) + '" download>⬇️ PDF 저장</a></div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="rp-grid">' +
+      '<div class="rp-card"><h4>🔴 애프터마켓 상승 특이종목</h4><div class="rp-list">' + nxtUp + '</div></div>' +
+      '<div class="rp-card"><h4>🔵 애프터마켓 하락 특이종목</h4><div class="rp-list">' + nxtDn + '</div></div>' +
+    '</div>' +
+    (top5 ? '<div class="rp-card"><h4>🏆 내일 단기스윙·단타 주도주 TOP 5</h4><div class="rp-top5">' + top5 + '</div></div>' : '') +
+  '</div>';
+}
+
 function paintTabs() {
-  const tab = state.ui.tab === 'journal' ? 'journal' : (state.ui.tab === 'monthly' ? 'monthly' : 'scenario');
+  const tab = state.ui.tab === 'journal' ? 'journal' : (state.ui.tab === 'monthly' ? 'monthly' : (state.ui.tab === 'reports' ? 'reports' : 'scenario'));
   const tabsEl = $('.tabs');
   if (tabsEl) tabsEl.setAttribute('data-active', tab);
-  ['scenario', 'journal', 'monthly'].forEach(function (t) {
+  ['scenario', 'journal', 'monthly', 'reports'].forEach(function (t) {
     const btn = $('#tab-' + t);
     if (!btn) return;
     const on = tab === t;
@@ -4939,9 +5052,18 @@ function paintTabs() {
   $('#panel').setAttribute('aria-labelledby', 'tab-' + tab);
 }
 function renderPanel() {
+  ensureReportsLoaded();
   const ds = state.ui.date;
   const e = entryOf(ds);
-  const tab = state.ui.tab === 'journal' ? 'journal' : (state.ui.tab === 'monthly' ? 'monthly' : 'scenario');
+  const tab = state.ui.tab === 'journal' ? 'journal' : (state.ui.tab === 'monthly' ? 'monthly' : (state.ui.tab === 'reports' ? 'reports' : 'scenario'));
+  if (tab === 'reports') {
+    $('#panel').innerHTML = reportsHTML();
+    paintSaveState();
+    paintTabs();
+    renderTabCounts();
+    if (state.mode === 'guest') lockGuestInputs();
+    return;
+  }
   if (state.mode === 'guest' && !Object.keys(pruneEntries()).length) {
     $('#panel').innerHTML = '<div class="guest-empty"><b>👁️ 게스트 보기 모드</b><br><br>아직 게스트로 발행된 매매일지가 없습니다.<br>관리자가 상단 <b>📤 게스트 발행</b>을 누르면 최신 매매일지와 차트 이미지가 여기에 보입니다.</div>';
     paintTabs();
@@ -4966,6 +5088,8 @@ function renderTabCounts() {
   $('#cnt-journal').textContent = b;
   const mc = $('#cnt-monthly');
   if (mc) mc.textContent = monthlyMonths().length;
+  const rc = $('#cnt-reports');
+  if (rc) rc.textContent = (state.ui.reports || []).length;
 }
 
 /* ============================================================
@@ -6978,6 +7102,7 @@ function handleClick(el, ev) {
     }
 
     case 'open-study': goToStudy(el.dataset.date); break;
+    case 'report-date': state.ui.reportDate = el.dataset.date; renderPanel(); break;
     case 'settings-close': closeSettings(); break;
     case 'publish-close': closePublish(); break;
     case 'avatar-pick': if (!guest) pickAvatar(); break;
@@ -7128,7 +7253,7 @@ function bindEvents() {
   document.addEventListener('paste', function (ev) {
     if (state.mode === 'guest') return;
     if (!$('#viewer').hidden || !$('#settings').hidden || !$('#gallery').hidden || !$('#monthlog').hidden) return;
-    if (state.ui.tab === 'monthly') return;
+    if (state.ui.tab === 'monthly' || state.ui.tab === 'reports') return;
     const items = ev.clipboardData && ev.clipboardData.items;
     if (!items) return;
     const files = [];
