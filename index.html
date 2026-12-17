@@ -743,7 +743,7 @@ html[data-theme="light"] .rp-chip.is-on{color:#7c2d12;background:rgba(255,120,90
   border:1px solid rgba(255,150,130,.24);color:#ffffff;
   box-shadow:0 16px 36px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14)}
 html[data-theme="light"] .rp-hero{background:linear-gradient(145deg,rgba(153,27,27,.86),rgba(124,45,65,.84));border-color:rgba(255,255,255,.35)}
-.rp-hero-img{width:88px;height:88px;border-radius:14px;object-fit:cover;flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:#0b1736}
+.rp-hero-img{width:96px;height:96px;border-radius:0;object-fit:contain;flex:0 0 auto;border:0;background:transparent;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
 .rp-hero-body{flex:1;min-width:0}
 .rp-hero-title{font-size:17px;font-weight:850;letter-spacing:-0.02em;margin-bottom:4px;color:#fff}
 .rp-hero-sub{font-size:12.5px;color:rgba(255,255,255,.90);line-height:1.5;margin-bottom:10px}
@@ -773,11 +773,11 @@ html[data-theme="light"] .rp-viewer{background:rgba(15,23,42,.95)}
 .rp-vbtn.is-on{color:#fff;background:linear-gradient(180deg,#ff7043,#e64a19);border-color:transparent}
 .rp-vbtn.close{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26)}
 .rp-vstage{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:4px 0 max(16px,env(safe-area-inset-bottom))}
-.rp-vimg{width:100%;max-width:860px;height:auto;cursor:pointer;display:block;background:#0b1736}
+.rp-vimg{width:100%;max-width:860px;height:auto;cursor:pointer;display:block;background:#161218}
 @media(max-width:720px){
   .rp-grid{grid-template-columns:1fr}
   .rp-hero{padding:14px;gap:12px}
-  .rp-hero-img{width:72px;height:72px}
+  .rp-hero-img{width:78px;height:78px}
 }
 .tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:42px;padding:0 6px;border-radius:12px;
   font-size:13px;font-weight:800;letter-spacing:-0.02em;color:var(--muted);border:1px solid transparent;transition:color .2s;white-space:nowrap}
@@ -5032,7 +5032,7 @@ function reportsHTML() {
   if (!list.length) {
     return '<div class="rp-wrap">' +
       '<div class="rp-hero">' +
-        '<img class="rp-hero-img" src="assets/tori-bull.png" alt="토리 애널리스트">' +
+        '<img class="rp-hero-img" src="assets/tori-bull-cut.png" alt="토리 애널리스트">' +
         '<div class="rp-hero-body">' +
           '<div class="rp-hero-title">📊 시장분석 리포트</div>' +
           '<div class="rp-hero-sub">평일 오후 8시 10분마다 당일 장마감·넥장(20:00 마감) 특이종목·내일 매매 추천주 TOP 5 리포트가 여기에 자동으로 쌓입니다.</div>' +
@@ -5042,7 +5042,7 @@ function reportsHTML() {
   }
   const curDate = state.ui.reportDate || list[0].date;
   const rep = list.find(function (x) { return x.date === curDate; }) || list[0];
-  const moodImg = rep.mood === 'bear' ? 'assets/tori-bear.png' : (rep.mood === 'flat' ? 'assets/tori-flat.png' : 'assets/tori-bull.png');
+  const moodImg = rep.mood === 'bear' ? 'assets/tori-bear-cut.png' : (rep.mood === 'flat' ? 'assets/tori-flat-cut.png' : 'assets/tori-bull-cut.png');
   const chips = list.map(function (r) {
     const on = r.date === rep.date ? ' is-on' : '';
     return '<button type="button" class="rp-chip' + on + '" data-act="report-date" data-date="' + esc(r.date) + '">' + esc(r.date) + '</button>';
