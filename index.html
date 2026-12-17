@@ -585,11 +585,11 @@ html[data-theme="light"] .btn-pick.worst b{color:#a41330}
 html[data-theme="light"] .btn-pick.lu{color:#b8340f}
 html[data-theme="light"] .btn-pick.lu b{color:#b8340f}
 
-/* ============================================================ KPI */
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+/* ============================================================ KPI (5열: 월별매매일지 · 당월매매일지 · 기록일수 · 승률 · 토리의 시장분석) */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
 .kpi{position:relative;padding:10px 14px 10px;border-radius:var(--r-xl);overflow:hidden;isolation:isolate;
   background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.008) 52%), var(--panel);
-  border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .18s, border-color .18s}
+  border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .18s, border-color .18s, box-shadow .18s}
 .kpi::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:1.5px;border-radius:2px;
   background:linear-gradient(90deg, transparent, var(--card-accent, rgba(255,255,255,.35)), transparent);opacity:.9}
 .kpi::after{content:"";position:absolute;width:150px;height:150px;right:-70px;top:-90px;border-radius:50%;
@@ -597,8 +597,12 @@ html[data-theme="light"] .btn-pick.lu b{color:#b8340f}
 .kpi.kpi-month{--card-accent:var(--gain);--card-glow:rgba(62,224,161,.14)}
 .kpi.kpi-rate{--card-accent:var(--gold);--card-glow:rgba(255,198,92,.12)}
 .kpi.kpi-days{--card-accent:#8ea3ff;--card-glow:rgba(142,163,255,.12)}
+.kpi.kpi-monthly-nav{--card-accent:#60a5fa;--card-glow:rgba(96,165,250,.14)}
+.kpi.kpi-reports-nav{--card-accent:#f87171;--card-glow:rgba(248,113,113,.16)}
 .kpi.kpi-btn{cursor:pointer}
-.kpi.kpi-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
+.kpi.kpi-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18)}
+.kpi.kpi-btn.is-active{border-color:rgba(255,140,100,.55);box-shadow:0 12px 26px -14px rgba(255,90,60,.55), var(--shadow)}
+html[data-theme="light"] .kpi.kpi-btn.is-active{border-color:rgba(220,38,38,.45)}
 .kpi.kpi-btn:hover .kpi-more{color:var(--gold);opacity:1}
 .kpi-more{display:inline-block;margin-left:6px;font-size:9px;font-weight:800;letter-spacing:0;color:var(--muted);opacity:.8;
   text-transform:none;transition:color .16s,opacity .16s}
@@ -710,16 +714,16 @@ html[data-theme="light"] .mc-input.down{color:#0468d6;text-shadow:none}
 .us-form .row{display:flex;gap:6px;justify-content:flex-end}
 
 /* ============================================================ 탭 */
-.tabs{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:5px;border-radius:16px;
+.tabs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:5px;border-radius:16px;
   background:rgba(255,255,255,.028);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 html[data-theme="light"] .tabs{background:rgba(15,23,42,.028)}
-.tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:12px;z-index:0;
+.tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/2);border-radius:12px;z-index:0;
   background:linear-gradient(180deg, rgba(255,120,90,.20), rgba(255,90,120,.06));
   border:1px solid rgba(255,140,100,.30);box-shadow:0 10px 24px -18px rgba(255,90,60,.9), inset 0 1px 0 rgba(255,255,255,.10);
-  transition:transform .3s cubic-bezier(.4,0,.2,1)}
-.tabs[data-active="scenario"]::before{transform:translateX(100%)}
-.tabs[data-active="journal"]::before{transform:translateX(200%)}
-.tabs[data-active="reports"]::before{transform:translateX(300%)}
+  transition:transform .3s cubic-bezier(.4,0,.2,1), opacity .2s}
+.tabs[data-active="scenario"]::before{transform:translateX(0);opacity:1}
+.tabs[data-active="journal"]::before{transform:translateX(100%);opacity:1}
+.tabs[data-active="monthly"]::before,.tabs[data-active="reports"]::before{opacity:0}
 
 /* 리포트 아카이브 탭 */
 .rp-wrap{padding:18px 18px 22px;display:flex;flex-direction:column;gap:16px}
@@ -1358,8 +1362,7 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
 @media (max-width:1080px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .col-side{order:2}
-  /* 1080px 이하: 기록 일수 · 매매일지 · 승률 3장을 한 줄 3열로 그대로 유지 */
-  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
   .kpi-month .kpi-more{display:none}
   .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-days .kpi-foot{font-size:9px;gap:5px}
 }
@@ -1401,13 +1404,9 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .btn-pick{min-width:0;justify-content:center;height:32px;padding:0 6px;gap:5px;font-size:11px;
     white-space:nowrap;letter-spacing:-0.03em}
   .btn-pick b{font-size:9.5px;padding:1px 4px;border-radius:6px}
-  .kpis{gap:8px;margin-top:11px}
-  .kpi{padding:13px 13px 12px;border-radius:18px}
-  .kpi-value{font-size:26px}
-  .kpi-value.small{font-size:21px}
-  .kpi-label{font-size:9.5px}
-  /* 3열에 들어가는 세 카드는 숫자·라벨이 잘리거나 두 줄로 깨지지 않게 더 좁힌다 */
-  .kpi-month,.kpi-rate,.kpi-days{padding:9px 9px 8px;border-radius:14px}
+  .kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:11px}
+  .kpi-monthly-nav,.kpi-reports-nav{grid-column:span 3;padding:10px 12px;border-radius:14px}
+  .kpi-month,.kpi-rate,.kpi-days{grid-column:span 2;padding:9px 9px 8px;border-radius:14px}
   .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-days .kpi-label{font-size:9px;letter-spacing:0}
   .kpi-month .kpi-value,.kpi-rate .kpi-value,.kpi-days .kpi-value{font-size:21px;margin-top:5px}
   .kpi-month .kpi-foot,.kpi-rate .kpi-foot,.kpi-days .kpi-foot{font-size:8.5px;gap:4px;margin-top:5px}
@@ -1982,10 +1981,8 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
 
         <!-- 탭 -->
         <div class="tabs" role="tablist">
-          <button type="button" class="tab" role="tab" aria-selected="false" id="tab-monthly" data-act="tab" data-tab="monthly"><span class="tl-full">📅 월별 매매일지</span><span class="tl-short">📅 월별</span><span class="tab-count" id="cnt-monthly">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-scenario" data-act="tab" data-tab="scenario"><span class="tl-full">🌅 장 시작 전 시나리오</span><span class="tl-short">🌅 시나리오</span><span class="tab-count" id="cnt-scenario">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-journal" data-act="tab" data-tab="journal"><span class="tl-full">🌆 장 마감 후 복기</span><span class="tl-short">🌆 복기</span><span class="tab-count" id="cnt-journal">0</span></button>
-          <button type="button" class="tab" role="tab" aria-selected="false" id="tab-reports" data-act="tab" data-tab="reports"><span class="tl-full">📊 토리의 시장분석</span><span class="tl-short">📊 리포트</span><span class="tab-count" id="cnt-reports">0</span></button>
         </div>
 
         <section class="panel" id="panel" role="tabpanel" aria-labelledby="tab-scenario"></section>
@@ -4449,8 +4446,17 @@ function renderKPIs() {
   const totalPct = g.total ? Math.max(2, (g.good / g.total) * 100) : 0;
   const totalPctB = g.total ? (100 - totalPct) : 0;
 
-  /* KPI는 3장 — 매매일지 · 기록 일수 · 승률. (Best·Worst·상한가는 날짜 바 3버튼으로 옮겼다) */
+  /* KPI 5칸: 월별 매매일지 · 당월 매매일지 · 기록 일수 · 승률 · 토리의 시장분석 */
+  const mCnt = monthlyMonths().length;
+  const rCnt = (state.ui.reports || []).length;
   const html = [
+    '<article class="kpi kpi-btn kpi-monthly-nav' + (state.ui.tab === 'monthly' ? ' is-active' : '') + '" id="kpi-tab-monthly" data-act="tab" data-tab="monthly" title="월별 매매일지 전체 보기">',
+    '  <div class="kpi-top"><span class="kpi-label">📅 월별 매매일지</span><span class="kpi-tag">아카이브</span></div>',
+    '  <div class="kpi-value num"><span id="cnt-monthly">' + mCnt + '</span><span class="unit">개월</span></div>',
+    '  <div class="kpi-foot"><span>달별 기록 모아보기</span></div>',
+    '  <div class="kpi-bar up"><span style="width:100%"></span></div>',
+    '</article>',
+
     '<article class="kpi kpi-btn kpi-month" data-act="open-monthlog" title="' + monthNum + '월 매매일지 전체 모아보기">',
     '  <div class="kpi-top"><span class="kpi-label">' + monthNum + '월 매매일지<span class="kpi-more">전체 보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : '기록') + '</span></div>',
     '  <div class="kpi-value num">' + g.total + '<span class="unit">장</span></div>',
@@ -4469,11 +4475,18 @@ function renderKPIs() {
     '</article>',
 
     '<article class="kpi kpi-rate">',
-    '  <div class="kpi-top"><span class="kpi-label">승률</span><span class="kpi-tag">' + (g.total ? 'Good-T ÷ (Good-T + Bad-T)' : '기록 없음') + '</span></div>',
+    '  <div class="kpi-top"><span class="kpi-label">승률</span><span class="kpi-tag">' + (g.total ? 'Good-T ÷ 전체' : '기록 없음') + '</span></div>',
     '  <div class="kpi-value num ' + (g.total ? (g.rate >= 50 ? 'gain' : 'loss') : 'flat') + '">' + rateTxt + '<span class="unit">%</span></div>',
     '  <div class="kpi-foot"><span class="kf-total">총 <b>' + g.total + '</b>매매</span><span class="sep">|</span><span>익절 <b class="gain">' + g.good + '</b> · 손절 <b class="loss">' + g.bad + '</b></span></div>',
     '  <div class="kpi-bar' + (g.total ? (g.rate >= 50 ? ' up' : ' down') : '') + (g.rate == null ? '' : ' with-donut') + '"><span style="width:' + clamp(g.rate == null ? 0 : g.rate, 0, 100).toFixed(1) + '%"></span></div>',
     (g.rate == null ? '' : '<span class="kpi-donut' + (g.rate < 50 ? ' low' : '') + '" style="--v:' + clamp(g.rate, 0, 100).toFixed(1) + '" aria-hidden="true"></span>'),
+    '</article>',
+
+    '<article class="kpi kpi-btn kpi-reports-nav' + (state.ui.tab === 'reports' ? ' is-active' : '') + '" id="kpi-tab-reports" data-act="tab" data-tab="reports" title="토리의 시장분석 리포트 보기">',
+    '  <div class="kpi-top"><span class="kpi-label">📊 토리의 시장분석</span><span class="kpi-tag">리포트</span></div>',
+    '  <div class="kpi-value num"><span id="cnt-reports">' + rCnt + '</span><span class="unit">건</span></div>',
+    '  <div class="kpi-foot"><span>장마감 · 넥장 · TOP5</span></div>',
+    '  <div class="kpi-bar down"><span style="width:100%"></span></div>',
     '</article>'
   ].join('\n');
   $('#kpis').innerHTML = html;
@@ -5044,14 +5057,18 @@ function paintTabs() {
   const tab = state.ui.tab === 'journal' ? 'journal' : (state.ui.tab === 'monthly' ? 'monthly' : (state.ui.tab === 'reports' ? 'reports' : 'scenario'));
   const tabsEl = $('.tabs');
   if (tabsEl) tabsEl.setAttribute('data-active', tab);
-  ['scenario', 'journal', 'monthly', 'reports'].forEach(function (t) {
+  ['scenario', 'journal'].forEach(function (t) {
     const btn = $('#tab-' + t);
     if (!btn) return;
     const on = tab === t;
     btn.classList.toggle('is-active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  $('#panel').setAttribute('aria-labelledby', 'tab-' + tab);
+  const km = $('#kpi-tab-monthly');
+  if (km) km.classList.toggle('is-active', tab === 'monthly');
+  const kr = $('#kpi-tab-reports');
+  if (kr) kr.classList.toggle('is-active', tab === 'reports');
+  $('#panel').setAttribute('aria-labelledby', 'tab-' + (tab === 'journal' ? 'journal' : 'scenario'));
 }
 function renderPanel() {
   ensureReportsLoaded();
