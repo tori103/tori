@@ -516,9 +516,11 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
   background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.008) 46%), var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow)}
 .db-left{display:flex;align-items:center;gap:10px;min-width:0}
-.nav-btn{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid var(--line);
-  background:rgba(255,255,255,.03);color:var(--muted);font-size:17px;line-height:1;transition:all .15s}
-.nav-btn:hover{color:var(--text);background:var(--panel-3);border-color:rgba(255,255,255,.18)}
+.nav-btn{width:28px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;border:none;
+  background:transparent;color:#ffffff;font-size:24px;font-weight:900;line-height:1;transition:all .15s}
+.nav-btn:hover{color:#ffffff;background:rgba(255,255,255,.08)}
+html[data-theme="light"] .nav-btn{color:#0f172a}
+html[data-theme="light"] .nav-btn:hover{color:#0f172a;background:rgba(15,23,42,.08)}
 .db-date{min-width:0;display:flex;flex-direction:column;gap:2px}
 .db-line{display:flex;align-items:center;gap:10px}
 .db-day{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;font-size:21px;font-weight:850;letter-spacing:-0.05em;
@@ -527,32 +529,33 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 .db-day.is-today{border-color:rgba(255,154,77,.55);color:#ffcf9e;
   box-shadow:0 14px 28px -20px rgba(255,120,60,.95), inset 0 1px 0 rgba(255,255,255,.10)}
 html[data-theme="light"] .db-day.is-today{color:#9a3412}
-.db-meta{display:flex;align-items:center;gap:7px;min-width:0}
-.db-meta b{font-size:14.5px;font-weight:850;letter-spacing:-0.035em;white-space:nowrap}
-.dow{display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;line-height:1.35;color:#ffffff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:2px 8px;letter-spacing:.02em}
-.dow.sun{color:#ff9fb0;background:rgba(255,122,138,.16);border-color:rgba(255,122,138,.40)}
-.dow.sat{color:#9ecbff;background:rgba(89,165,255,.16);border-color:rgba(89,165,255,.40)}
-html[data-theme="light"] .dow{color:var(--text);background:rgba(15,23,42,.07);border-color:rgba(15,23,42,.18)}
-html[data-theme="light"] .dow.sun{color:#be123c;background:rgba(225,29,72,.10);border-color:rgba(225,29,72,.28)}
-html[data-theme="light"] .dow.sat{color:#1d4ed8;background:rgba(37,99,235,.10);border-color:rgba(37,99,235,.28)}
+.db-meta{display:flex;align-items:center;gap:8px;min-width:0}
+.db-meta b{font-size:12px;font-weight:750;color:var(--muted);letter-spacing:-0.02em;white-space:nowrap}
+.dow{display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;line-height:1.15;color:#ffffff;background:none;border:none;padding:0;letter-spacing:-0.03em}
+.dow.sun{color:#ff7a8a;background:none;border:none}
+.dow.sat{color:#7cb8ff;background:none;border:none}
+html[data-theme="light"] .dow{color:#0f172a;background:none;border:none}
+html[data-theme="light"] .dow.sun{color:#be123c;background:none;border:none}
+html[data-theme="light"] .dow.sat{color:#1d4ed8;background:none;border:none}
+.date-sub-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
 .date-sub{font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
 /* 날짜 선택 — 애플 이모지 📅 는 글리프에 JUL 17 이 박혀 있어 날짜가 틀린 것처럼 보인다.
    대신 실제 선택 날짜(한국시간 오늘/고른 날)를 그리는 작은 미니 달력 배지. */
-.date-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
-  padding:0;border-radius:10px;border:1px solid rgba(255,255,255,.20);cursor:pointer;overflow:hidden;
+.date-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;flex:none;
+  padding:0;border-radius:13px;border:1px solid rgba(255,255,255,.22);cursor:pointer;overflow:hidden;
   background:linear-gradient(180deg,#fffdfa,#ece5db);transition:transform .15s, filter .15s;
-  box-shadow:0 3px 9px -4px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.9)}
+  box-shadow:0 4px 12px -4px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.9)}
 .date-pick:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .date-pick:active{transform:translateY(0) scale(.97)}
 .date-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.date-pick::before{content:attr(data-mon);position:absolute;left:0;right:0;top:0;height:11px;
+.date-pick::before{content:attr(data-mon);position:absolute;left:0;right:0;top:0;height:14px;
   display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none;
-  font-size:6.5px;font-weight:900;letter-spacing:.03em;color:#fff;text-shadow:0 1px 1px rgba(120,10,10,.45);
+  font-size:8.5px;font-weight:900;letter-spacing:.03em;color:#fff;text-shadow:0 1px 1px rgba(120,10,10,.45);
   background:linear-gradient(180deg,#ff8072,#de3f39);
   box-shadow:inset 0 -1px 0 rgba(90,10,10,.35)}
-.date-pick::after{content:attr(data-day);position:absolute;left:0;right:0;top:11px;bottom:0;
+.date-pick::after{content:attr(data-day);position:absolute;left:0;right:0;top:14px;bottom:0;
   display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none;
-  font-size:13.5px;font-weight:900;letter-spacing:-.05em;color:#221814;
+  font-size:19px;font-weight:900;letter-spacing:-.05em;color:#221814;
   font-variant-numeric:tabular-nums}
 html[data-theme="light"] .date-pick{border-color:rgba(20,25,40,.18);
   box-shadow:0 3px 8px -4px rgba(20,30,50,.38), inset 0 1px 0 #fff}
@@ -1950,15 +1953,15 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
     <div class="datebar">
       <div class="db-left">
         <button type="button" class="nav-btn" data-act="prev-day" aria-label="이전 개장일" title="이전 개장일 (휴장일 건너뜀)">‹</button>
+        <label class="date-pick" title="날짜 직접 선택"><input type="date" id="date-input" aria-label="날짜 직접 선택"></label>
         <div class="db-date">
-          <div class="db-line"><span class="db-day num" id="date-day">--</span>
-            <span class="db-meta"><b id="date-label">날짜</b><span class="dow" id="date-dow">월</span></span>
+          <div class="db-line">
+            <span class="db-meta"><span class="dow" id="date-dow">월요일</span></span>
           </div>
-          <div class="date-sub" id="date-sub">기록을 불러오는 중…</div>
+          <div class="date-sub-row"><b id="date-label" style="font-weight:750;color:var(--muted)">날짜</b><span>·</span><span class="date-sub" id="date-sub">기록을 불러오는 중…</span></div>
         </div>
         <button type="button" class="nav-btn" data-act="next-day" aria-label="다음 개장일" title="다음 개장일 (휴장일 건너뜀)">›</button>
         <button type="button" class="btn btn-sm" data-act="today" title="오늘(휴장일이면 가장 최근 개장일)로 이동">오늘</button>
-        <label class="date-pick" title="날짜 직접 선택"><input type="date" id="date-input" aria-label="날짜 직접 선택"></label>
       </div>
       <div class="db-right">
         <span class="date-status" id="date-status"></span>
@@ -4389,7 +4392,7 @@ function renderDateBar() {
     dayEl.classList.toggle('is-today', ds === todayStr);
   }
   const dow = $('#date-dow');
-  dow.textContent = DAYS[d.getDay()];
+  dow.textContent = DAYS[d.getDay()] + '요일';
   dow.className = 'dow' + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '');
   const e = state.entries[ds];
   const sc = hasScenario(e && e.scenario);
