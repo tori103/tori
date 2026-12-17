@@ -475,21 +475,22 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 @keyframes auroraDrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes emberBreath{0%,100%{opacity:.42;filter:blur(28px) saturate(1)}50%{opacity:.60;filter:blur(30px) saturate(1.35) brightness(1.10)}}
 @media (prefers-reduced-motion:reduce){.topbar::before,.lock-logo{animation:none}}
-.topbar-inner{position:relative;max-width:1240px;margin:0 auto;padding:18px 20px 12px;display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;row-gap:7px}
-/* 왼쪽 — 커진 토리 사진 + 입에서 나오는 말꼬리 풍선 */
-.brand-left{position:relative;display:flex;align-items:center;flex:none}
+.topbar-inner{position:relative;max-width:1240px;margin:0 auto;padding:16px 20px 14px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:10px}
+/* 왼쪽 — 세로 가운데 배치 + 2배 커진 토리 사진 + 입에서 나오는 말꼬리 풍선 */
+.brand-left{position:relative;grid-column:1;grid-row:1 / span 2;align-self:center;display:flex;align-items:center;flex:none}
 .brand{position:relative;display:flex;align-items:center;text-align:left;flex:none}
-.brand-ring{position:relative;width:62px;height:62px;flex:none;border-radius:21px;padding:2px;
+.brand-ring{position:relative;width:112px;height:112px;flex:none;border-radius:30px;padding:3px;
   background:conic-gradient(from 200deg,#ff4d4d,#ff6ea9,#ff9a4d,#ff4d4d);
-  box-shadow:0 0 0 4px rgba(255,90,90,.10), 0 14px 28px -18px rgba(255,77,77,.9);
+  box-shadow:0 0 0 4px rgba(255,90,90,.12), 0 16px 32px -18px rgba(255,77,77,.9);
   transform-origin:50% 86%;animation:toriFloat 3.8s ease-in-out infinite}
-.tori-bubble.is-header{left:calc(100% + 11px);top:50%;margin-top:3px}
+.brand-ring .tori-talk{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:27px}
+.tori-bubble.is-header{left:calc(100% + 12px);top:50%;margin-top:0}
 .tori-bubble.is-header::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #fff4ea}
-.brand-ring img{width:100%;height:100%;object-fit:cover;border-radius:19px}
+.brand-ring img{width:100%;height:100%;object-fit:cover;border-radius:27px}
 /* 오른쪽 끝 — 제목·부제는 헤더 맨 우측에 우측 정렬 (누르면 메인 첫 화면으로) */
-.brand-text{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0;line-height:1.18;
-  margin-left:auto;padding:0 0 0 16px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;
+.brand-text{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:0;line-height:1.18;
+  padding:0 0 0 16px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;
   -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
   transition:opacity .16s}
 .brand-text:hover{opacity:.84}
@@ -498,7 +499,7 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 .brand-text small{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:10.5px;color:var(--muted);letter-spacing:.03em;white-space:nowrap;margin-top:3px}
 .brand-text small::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gain);box-shadow:0 0 0 3px rgba(62,224,161,.15)}
 /* 액션 버튼은 다음 줄 우측 정렬 */
-.top-actions{margin-left:auto;flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap}
+.top-actions{grid-column:2;grid-row:2;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap}
 .sync-badge{display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 12px;border-radius:999px;
   border:1px solid var(--line);font-size:11.5px;font-weight:750;background:rgba(255,255,255,.03);color:var(--muted);white-space:nowrap;transition:all .16s}
 .sync-badge:hover{border-color:rgba(255,255,255,.18)}
@@ -1369,12 +1370,12 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .viewer-card{gap:8px;width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
   .gallery-card,.sheet{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
   .shell{padding:13px 13px 78px}
-  .topbar-inner{padding:17px 13px 9px;column-gap:10px;row-gap:9px;flex-wrap:wrap}
-  .brand-ring{width:52px;height:52px;border-radius:18px}
-  .brand-ring img{border-radius:16px}
-  .brand-ring .tori-talk{border-radius:16px}
+  .topbar-inner{padding:15px 13px 11px;column-gap:11px;row-gap:8px}
+  .brand-ring{width:84px;height:84px;border-radius:24px}
+  .brand-ring img{border-radius:21px}
+  .brand-ring .tori-talk{border-radius:21px}
   .tori-bubble{font-size:9.5px;padding:3px 8px 4px;border-radius:10px}
-  .tori-bubble.is-header{left:calc(100% + 9px);margin-top:-8px}
+  .tori-bubble.is-header{left:calc(100% + 9px);top:50%;margin-top:0}
   .tori-bubble.is-lock{left:calc(50% + 46px);top:30px;max-width:min(320px, calc(50% - 46px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
