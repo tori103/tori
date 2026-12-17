@@ -760,14 +760,15 @@ html[data-theme="light"] .rp-pick{background:#fff}
 .rp-pick-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:850;margin-bottom:4px}
 .rp-pick-prices{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700}
 .rp-pick-why{font-size:12.5px;line-height:1.5;color:var(--text)}
-.rp-viewer{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-html[data-theme="light"] .rp-viewer{background:#fff}
-.rp-vbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.rp-vpages{display:flex;gap:6px;flex-wrap:wrap}
-.rp-vbtn{padding:6px 11px;border-radius:9px;font-size:12px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);cursor:pointer}
+.rp-viewer{position:fixed;inset:0;z-index:95;background:rgba(6,8,13,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column}
+html[data-theme="light"] .rp-viewer{background:rgba(15,23,42,.95)}
+.rp-vbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:rgba(15,18,26,.96);border-bottom:1px solid rgba(255,255,255,.12)}
+.rp-vpages{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rp-vbtn{padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:850;color:#cbd5e1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);cursor:pointer}
 .rp-vbtn.is-on{color:#fff;background:linear-gradient(180deg,#ff7043,#e64a19);border-color:transparent}
-html[data-theme="light"] .rp-vbtn{background:rgba(15,23,42,.05)}
-.rp-vimg{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);cursor:pointer;display:block;background:#0b1736}
+.rp-vbtn.close{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26)}
+.rp-vstage{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;padding:4px 0 max(16px,env(safe-area-inset-bottom))}
+.rp-vimg{width:100%;max-width:860px;height:auto;cursor:pointer;display:block;background:#0b1736}
 @media(max-width:720px){
   .rp-grid{grid-template-columns:1fr}
   .rp-hero{padding:14px;gap:12px}
@@ -5055,17 +5056,19 @@ function reportsHTML() {
       '</div>'
     : '';
   const viewerHtml = vOpen
-    ? '<div class="rp-viewer">' +
+    ? '<div class="rp-viewer" role="dialog" aria-modal="true" aria-label="리포트 전체화면 보기">' +
         '<div class="rp-vbar">' +
           '<div class="rp-vpages">' + pages.map(function (p, i) {
             return '<button type="button" class="rp-vbtn' + (i === vIdx ? ' is-on' : '') + '" data-act="report-page" data-idx="' + i + '">' + (i + 1) + 'p</button>';
           }).join('') + '</div>' +
           '<div class="rp-vpages">' +
-            (pages.length > 1 ? '<button type="button" class="rp-vbtn" data-act="report-next">다음 페이지 ›</button>' : '') +
-            '<button type="button" class="rp-vbtn" data-act="report-toggle">닫기</button>' +
+            (pages.length > 1 ? '<button type="button" class="rp-vbtn" data-act="report-next">다음 ›</button>' : '') +
+            '<button type="button" class="rp-vbtn close" data-act="report-toggle">✕ 닫기</button>' +
           '</div>' +
         '</div>' +
-        '<img class="rp-vimg" src="' + esc(pages[vIdx]) + '" alt="리포트 ' + (vIdx + 1) + '페이지" data-act="report-next" title="클릭하면 다음 페이지로 넘어갑니다">' +
+        '<div class="rp-vstage">' +
+          '<img class="rp-vimg" src="' + esc(pages[vIdx]) + '" alt="리포트 ' + (vIdx + 1) + '페이지" data-act="report-next" title="터치하면 다음 페이지로 넘어갑니다">' +
+        '</div>' +
       '</div>'
     : '';
   return '<div class="rp-wrap">' +
