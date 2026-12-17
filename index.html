@@ -716,8 +716,8 @@ html[data-theme="light"] .tabs{background:rgba(15,23,42,.028)}
   background:linear-gradient(180deg, rgba(255,120,90,.20), rgba(255,90,120,.06));
   border:1px solid rgba(255,140,100,.30);box-shadow:0 10px 24px -18px rgba(255,90,60,.9), inset 0 1px 0 rgba(255,255,255,.10);
   transition:transform .3s cubic-bezier(.4,0,.2,1)}
-.tabs[data-active="journal"]::before{transform:translateX(100%)}
-.tabs[data-active="monthly"]::before{transform:translateX(200%)}
+.tabs[data-active="scenario"]::before{transform:translateX(100%)}
+.tabs[data-active="journal"]::before{transform:translateX(200%)}
 .tabs[data-active="reports"]::before{transform:translateX(300%)}
 
 /* 리포트 아카이브 탭 */
@@ -1981,9 +1981,9 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
 
         <!-- 탭 -->
         <div class="tabs" role="tablist">
+          <button type="button" class="tab" role="tab" aria-selected="false" id="tab-monthly" data-act="tab" data-tab="monthly"><span class="tl-full">📅 월별 매매일지</span><span class="tl-short">📅 월별</span><span class="tab-count" id="cnt-monthly">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-scenario" data-act="tab" data-tab="scenario"><span class="tl-full">🌅 장 시작 전 시나리오</span><span class="tl-short">🌅 시나리오</span><span class="tab-count" id="cnt-scenario">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-journal" data-act="tab" data-tab="journal"><span class="tl-full">🌆 장 마감 후 복기</span><span class="tl-short">🌆 복기</span><span class="tab-count" id="cnt-journal">0</span></button>
-          <button type="button" class="tab" role="tab" aria-selected="false" id="tab-monthly" data-act="tab" data-tab="monthly"><span class="tl-full">📅 월별 매매일지</span><span class="tl-short">📅 월별</span><span class="tab-count" id="cnt-monthly">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" id="tab-reports" data-act="tab" data-tab="reports"><span class="tl-full">📊 토리의 시장분석</span><span class="tl-short">📊 리포트</span><span class="tab-count" id="cnt-reports">0</span></button>
         </div>
 
@@ -4448,8 +4448,15 @@ function renderKPIs() {
   const totalPct = g.total ? Math.max(2, (g.good / g.total) * 100) : 0;
   const totalPctB = g.total ? (100 - totalPct) : 0;
 
-  /* KPI는 3장 — 기록 일수 · 매매일지 · 승률. (Best·Worst·상한가는 날짜 바 3버튼으로 옮겼다) */
+  /* KPI는 3장 — 매매일지 · 기록 일수 · 승률. (Best·Worst·상한가는 날짜 바 3버튼으로 옮겼다) */
   const html = [
+    '<article class="kpi kpi-btn kpi-month" data-act="open-monthlog" title="' + monthNum + '월 매매일지 전체 모아보기">',
+    '  <div class="kpi-top"><span class="kpi-label">' + monthNum + '월 매매일지<span class="kpi-more">전체 보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : '기록') + '</span></div>',
+    '  <div class="kpi-value num">' + g.total + '<span class="unit">장</span></div>',
+    '  <div class="kpi-foot"><span>Good-T <b class="gain">' + g.good + '</b></span><span class="sep">|</span><span>Bad-T <b class="loss">' + g.bad + '</b></span></div>',
+    '  <div class="kpi-bar split"><span style="width:' + totalPct.toFixed(1) + '%"></span><span class="b" style="width:' + totalPctB.toFixed(1) + '%"></span></div>',
+    '</article>',
+
     '<article class="kpi kpi-days">',
     '  <div class="kpi-top"><span class="kpi-label">기록 일수</span><span class="kpi-tag">' + monthNum + '월</span></div>',
     '  <div class="kpi-value num">' + st.days + '<span class="unit">일</span></div>',
@@ -4458,13 +4465,6 @@ function renderKPIs() {
       '<button type="button" class="kf-chip" data-act="open-journal-reader" title="' + monthNum + '월 매매일지를 날짜별로 모아보기" aria-label="' + monthNum + '월 일지 날짜별로 모아보기">🌆 <span class="kf-word">일지</span> <b>' + st.jDays + '</b></button>' +
     '  </div>',
     '  <div class="kpi-bar' + (st.days ? ' up' : '') + '"><span style="width:' + clamp(st.days / 22 * 100, 2, 100).toFixed(1) + '%"></span></div>',
-    '</article>',
-
-    '<article class="kpi kpi-btn kpi-month" data-act="open-monthlog" title="' + monthNum + '월 매매일지 전체 모아보기">',
-    '  <div class="kpi-top"><span class="kpi-label">' + monthNum + '월 매매일지<span class="kpi-more">전체 보기 ›</span></span><span class="kpi-tag">' + (isCur ? '이번 달' : '기록') + '</span></div>',
-    '  <div class="kpi-value num">' + g.total + '<span class="unit">장</span></div>',
-    '  <div class="kpi-foot"><span>Good-T <b class="gain">' + g.good + '</b></span><span class="sep">|</span><span>Bad-T <b class="loss">' + g.bad + '</b></span></div>',
-    '  <div class="kpi-bar split"><span style="width:' + totalPct.toFixed(1) + '%"></span><span class="b" style="width:' + totalPctB.toFixed(1) + '%"></span></div>',
     '</article>',
 
     '<article class="kpi kpi-rate">',
