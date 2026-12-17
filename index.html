@@ -775,10 +775,20 @@ html[data-theme="light"] .rp-viewer{background:rgba(15,23,42,.95)}
   .rp-hero-img{width:72px;height:72px}
 }
 .tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:42px;padding:0 6px;border-radius:12px;
-  font-size:13px;font-weight:800;letter-spacing:-0.02em;color:var(--muted);transition:color .2s;white-space:nowrap}
+  font-size:13px;font-weight:800;letter-spacing:-0.02em;color:var(--muted);border:1px solid transparent;transition:color .2s;white-space:nowrap}
+@keyframes tabHintPulse{
+  0%,100%{color:rgba(255,255,255,.56);border-color:rgba(255,255,255,.06);box-shadow:none}
+  50%{color:#ffe2cf;border-color:rgba(255,140,100,.38);box-shadow:0 0 12px -4px rgba(255,120,80,.38)}
+}
+@keyframes tabHintPulseLight{
+  0%,100%{color:#64748b;border-color:rgba(15,23,42,.06)}
+  50%{color:#9a3412;border-color:rgba(234,88,12,.32)}
+}
+.tab:not(.is-active){animation:tabHintPulse 2.4s ease-in-out infinite}
+html[data-theme="light"] .tab:not(.is-active){animation:tabHintPulseLight 2.4s ease-in-out infinite}
 .tab .tl-short{display:none}
 .tab:hover{color:var(--text)}
-.tab.is-active{color:#fff}
+.tab.is-active{color:#fff;border-color:transparent}
 html[data-theme="light"] .tab.is-active{color:#7c2d12}
 .tab-count{font-size:9.5px;font-weight:850;color:var(--faint);background:rgba(255,255,255,.06);border-radius:6px;padding:2px 6px;min-width:20px;text-align:center;letter-spacing:.02em}
 .tab.is-active .tab-count{color:#ffd7c2;background:rgba(255,150,110,.18)}
