@@ -153,12 +153,12 @@ html:not([data-locked]) .lock-screen{display:none}
   -webkit-backdrop-filter:blur(1px) saturate(150%);
   backdrop-filter:blur(1px) saturate(150%);
   box-shadow:0 40px 90px -46px #000, inset 0 1px 0 rgba(255,255,255,.13);overflow:hidden}
-.lock-card::after{content:"";position:absolute;inset:-40%;pointer-events:none;z-index:2;
-  background:linear-gradient(115deg,transparent 36%,rgba(255,220,205,.05) 46%,rgba(255,255,255,.14) 50%,rgba(255,220,205,.04) 54%,transparent 64%);
-  transform:translateX(-110%);animation:glassSheenFast 3s ease-in-out infinite}
-@keyframes glassSheenFast{0%,20%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+.lock-card::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:55%;pointer-events:none;z-index:5;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,215,195,.08) 30%,rgba(255,255,255,.28) 50%,rgba(255,215,195,.08) 70%,transparent 100%);
+  transform:translateX(-180%) skewX(-22deg);animation:glassSheenFast 3s ease-in-out infinite}
+@keyframes glassSheenFast{0%,15%{transform:translateX(-180%) skewX(-22deg)}100%{transform:translateX(260%) skewX(-22deg)}}
 html[data-theme="light"] .lock-card::after{
-  background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.14) 47%,rgba(255,255,255,.36) 50%,rgba(255,255,255,.12) 53%,transparent 64%)}
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.20) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.20) 70%,transparent 100%)}
 html[data-theme="light"] .lock-card{
   background:
     linear-gradient(158deg, rgba(255,255,255,.72), rgba(255,255,255,.48) 44%, rgba(255,255,255,.38) 80%),
@@ -750,10 +750,10 @@ html[data-theme="light"] .rp-chip.is-on{color:#7c2d12;background:rgba(255,120,90
   backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
   border:1px solid rgba(255,150,130,.24);color:#ffffff;
   box-shadow:0 16px 36px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14)}
-.rp-hero::after{content:"";position:absolute;inset:-40%;pointer-events:none;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,215,195,.07) 46%,rgba(255,255,255,.16) 50%,rgba(255,215,195,.06) 54%,transparent 65%);
-  transform:translateX(-100%);animation:glassSheen 7.5s ease-in-out infinite}
-@keyframes glassSheen{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+.rp-hero::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:45%;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,215,195,.08) 30%,rgba(255,255,255,.24) 50%,rgba(255,215,195,.08) 70%,transparent 100%);
+  transform:translateX(-180%) skewX(-22deg);animation:glassSheen 5s ease-in-out infinite}
+@keyframes glassSheen{0%,30%{transform:translateX(-180%) skewX(-22deg)}100%{transform:translateX(300%) skewX(-22deg)}}
 .rp-hero>*{position:relative;z-index:1}
 html[data-theme="light"] .rp-hero{background:linear-gradient(145deg,rgba(153,27,27,.86),rgba(124,45,65,.84));border-color:rgba(255,255,255,.35)}
 .rp-hero-img{width:96px;height:96px;border-radius:0;object-fit:contain;flex:0 0 auto;border:0;background:transparent;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
