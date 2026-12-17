@@ -8711,7 +8711,13 @@ function bindLock() {
 /* ============================================================
    18. 시작
    ============================================================ */
-function defaultTab(hour) { return (hour >= 19 && hour < 22) ? 'journal' : 'scenario'; }
+function defaultTab(hour, min) {
+  const m = (typeof min === 'number') ? min : (new Date()).getMinutes();
+  const hm = hour * 100 + m;
+  if (hm >= 100 && hm <= 730) return 'scenario';   // 오전 01:00 ~ 07:30: 장 시작 전 시나리오
+  if (hm >= 1900 && hm < 2200) return 'journal';   // 오후 19:00 ~ 22:00: 장 마감 후 복기
+  return 'monthly';                                // 기본 메인: 매매일지
+}
 
 function wireButtons() {
   const on = function (sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); };
