@@ -8711,7 +8711,7 @@ function bindLock() {
 /* ============================================================
    18. 시작
    ============================================================ */
-function defaultTab(hour) { return (hour >= 7 && hour < 12) ? 'scenario' : 'journal'; }
+function defaultTab(hour) { return (hour >= 19 && hour < 22) ? 'journal' : 'scenario'; }
 
 function wireButtons() {
   const on = function (sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); };
