@@ -737,11 +737,16 @@ html[data-theme="light"] .sub-tab.is-on{color:#7c2d12;background:rgba(255,120,90
 .rp-chip.is-on{color:#fff;background:linear-gradient(180deg, rgba(255,120,90,.25), rgba(255,90,120,.10));border-color:rgba(255,140,100,.45)}
 html[data-theme="light"] .rp-chip{background:rgba(15,23,42,.04)}
 html[data-theme="light"] .rp-chip.is-on{color:#7c2d12;background:rgba(255,120,90,.16)}
-.rp-hero{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;
+.rp-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;
   background:radial-gradient(480px 180px at 14% 0%,rgba(220,60,90,.28),transparent 70%),radial-gradient(360px 180px at 88% 100%,rgba(140,60,130,.22),transparent 72%),linear-gradient(145deg,rgba(28,20,26,.78),rgba(18,16,24,.72));
   backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
   border:1px solid rgba(255,150,130,.24);color:#ffffff;
   box-shadow:0 16px 36px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.14)}
+.rp-hero::after{content:"";position:absolute;inset:-40%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,215,195,.07) 46%,rgba(255,255,255,.16) 50%,rgba(255,215,195,.06) 54%,transparent 65%);
+  transform:translateX(-100%);animation:glassSheen 7.5s ease-in-out infinite}
+@keyframes glassSheen{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+.rp-hero>*{position:relative;z-index:1}
 html[data-theme="light"] .rp-hero{background:linear-gradient(145deg,rgba(153,27,27,.86),rgba(124,45,65,.84));border-color:rgba(255,255,255,.35)}
 .rp-hero-img{width:96px;height:96px;border-radius:0;object-fit:contain;flex:0 0 auto;border:0;background:transparent;filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
 .rp-hero-body{flex:1;min-width:0}
