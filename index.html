@@ -153,6 +153,11 @@ html:not([data-locked]) .lock-screen{display:none}
   -webkit-backdrop-filter:blur(1px) saturate(150%);
   backdrop-filter:blur(1px) saturate(150%);
   box-shadow:0 40px 90px -46px #000, inset 0 1px 0 rgba(255,255,255,.13);overflow:hidden}
+.lock-card::after{content:"";position:absolute;inset:-40%;pointer-events:none;z-index:2;
+  background:linear-gradient(115deg,transparent 36%,rgba(255,220,205,.05) 46%,rgba(255,255,255,.14) 50%,rgba(255,220,205,.04) 54%,transparent 64%);
+  transform:translateX(-110%);animation:glassSheen 8.5s ease-in-out infinite}
+html[data-theme="light"] .lock-card::after{
+  background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.14) 47%,rgba(255,255,255,.36) 50%,rgba(255,255,255,.12) 53%,transparent 64%)}
 html[data-theme="light"] .lock-card{
   background:
     linear-gradient(158deg, rgba(255,255,255,.72), rgba(255,255,255,.48) 44%, rgba(255,255,255,.38) 80%),
@@ -267,29 +272,31 @@ html[data-theme="light"] .tori-bubble{background:linear-gradient(180deg,#fffdfb,
   box-shadow:0 8px 18px -10px rgba(226,60,60,.55), 0 0 0 1px rgba(230,86,86,.32)}
 html[data-theme="light"] .tori-bubble.is-header::after{border-right-color:#fff2e7}
 html[data-theme="light"] .tori-bubble.is-lock::after{border-right-color:#ffe8da}
-/* 토리 입 뻐끔 — 말풍선이 떠 있는 동안(한 주기 중 7.5~64%) 기본 사진 위에 말하는 프레임을 겹친다.
-   주기는 말풍선과 같다 — 헤더 8초, 잠금 화면 2.8초 */
+/* 토리 입 웅얼웅얼 — 말풍선이 펼쳐지는 순간(5% 이후)부터 사라지기 직전(60%)까지
+   실제 말소리 음절 리듬처럼 빠른 뻐끔+짧은 쉼표를 섞어 자연스럽게 움직인다 */
 .tori-talk{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
   border-radius:28px;opacity:0;pointer-events:none;
-  animation:toriTalk 8s steps(1,end) infinite}
+  animation:toriTalk 8s linear infinite}
 .lock-logo .tori-talk{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);animation-duration:2.8s}   /* 테두리 링(패딩 3px)은 가리지 않고 사진 위에만 · 입도 잠금 인사 주기에 맞춘다 */
 .brand-ring .tori-talk{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:19px}
 @keyframes toriTalk{
-  0%,7%{opacity:0}
-  7.5%,11%{opacity:1}
-  11.5%,15%{opacity:0}
-  15.5%,19%{opacity:1}
-  19.5%,23%{opacity:0}
-  23.5%,27.5%{opacity:1}
-  28%,32%{opacity:0}
-  32.5%,36.5%{opacity:1}
-  37%,41%{opacity:0}
-  41.5%,45.5%{opacity:1}
-  46%,50%{opacity:0}
-  50.5%,54.5%{opacity:1}
-  55%,59%{opacity:0}
-  59.5%,63.5%{opacity:1}
-  64%,100%{opacity:0}
+  0%,4.5%{opacity:0}
+  5.5%,8.5%{opacity:1}
+  9.5%,11%{opacity:.12}
+  12%,15.5%{opacity:1}
+  16.5%,18%{opacity:0}
+  19%,21.5%{opacity:.95}
+  22.5%,24%{opacity:.1}
+  25%,29%{opacity:1}
+  30%,35%{opacity:0}
+  36%,39.5%{opacity:1}
+  40.5%,42%{opacity:.15}
+  43%,46.5%{opacity:1}
+  47.5%,49.5%{opacity:0}
+  50.5%,54%{opacity:.92}
+  55%,57.5%{opacity:.1}
+  58.5%,60.5%{opacity:.85}
+  62%,100%{opacity:0}
 }
 /* 직접 올린 내 사진을 쓰는 동안에는 말하는 프레임을 보여 주지 않는다 */
 html.has-custom-avatar .tori-talk{display:none}
