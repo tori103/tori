@@ -2160,6 +2160,19 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
       </div>
 
       <div class="sec">
+        <div class="sec-head"><h4>🎞 자동 슬라이드</h4><span class="cloud-state" id="slide-state">꺼짐</span></div>
+        <div class="sec-body">
+          <div class="field-row" style="align-items:center">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:750;cursor:pointer">
+              <input id="set-slide-on" type="checkbox" style="width:16px;height:16px;accent-color:#ff7043"> 자동 슬라이드 켜기
+            </label>
+            <div class="field" style="max-width:140px;margin:0"><label for="set-slide-sec">전환 간격(초)</label><input id="set-slide-sec" type="number" min="3" max="300" step="1" value="10"></div>
+          </div>
+          <p class="sec-note">켜 두면 설정한 초마다 <b>매매일지 → 시나리오 → 복기 → 시장분석</b> 화면이 자동으로 넘어갑니다. 입력 중이거나 확대 보기 중에는 잠시 멈춥니다.</p>
+        </div>
+      </div>
+
+      <div class="sec">
         <div class="sec-head"><h4>🧹 데이터</h4></div>
         <div class="sec-body">
           <div class="sec-actions">
@@ -8719,6 +8732,51 @@ function defaultTab(hour, min) {
   return 'monthly';                                // 기본 메인: 매매일지
 }
 
+const SLIDE_KEY = 'tori.autoslide.v1';
+let slideTimer = null;
+function loadSlideCfg() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SLIDE_KEY) || '{}');
+    return { on: !!raw.on, sec: Math.max(3, Math.min(300, Number(raw.sec) || 10)) };
+  } catch (e) { return { on: false, sec: 10 }; }
+}
+function saveSlideCfg(cfg) {
+  try { localStorage.setItem(SLIDE_KEY, JSON.stringify(cfg)); } catch (e) {}
+}
+function applyAutoSlide(cfg) {
+  if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+  const st = $('#slide-state');
+  if (st) { st.textContent = cfg.on ? (cfg.sec + '초마다') : '꺼짐'; st.className = 'cloud-state' + (cfg.on ? ' ok' : ''); }
+  if (!cfg.on) return;
+  const order = ['monthly', 'scenario', 'journal', 'reports'];
+  slideTimer = setInterval(function () {
+    if (isLocked()) return;
+    if (state.ui.viewer || state.ui.gal || state.ui.reader) return;
+    const setEl = $('#settings'), pubEl = $('#publish');
+    if ((setEl && setEl.classList.contains('open')) || (pubEl && pubEl.classList.contains('open'))) return;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    const cur = state.ui.tab === 'journal' ? 'journal' : (state.ui.tab === 'monthly' ? 'monthly' : (state.ui.tab === 'reports' ? 'reports' : 'scenario'));
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    setTab(next);
+  }, cfg.sec * 1000);
+}
+function initAutoSlide() {
+  const cfg = loadSlideCfg();
+  const chk = $('#set-slide-on'), sec = $('#set-slide-sec');
+  if (chk) chk.checked = cfg.on;
+  if (sec) sec.value = String(cfg.sec);
+  const update = function () {
+    const next = { on: !!(chk && chk.checked), sec: Math.max(3, Math.min(300, Number(sec && sec.value) || 10)) };
+    if (sec) sec.value = String(next.sec);
+    saveSlideCfg(next);
+    applyAutoSlide(next);
+  };
+  if (chk) chk.addEventListener('change', update);
+  if (sec) sec.addEventListener('change', update);
+  applyAutoSlide(cfg);
+}
+
 function wireButtons() {
   const on = function (sel, ev, fn) { const el = $(sel); if (el) el.addEventListener(ev, fn); };
   on('#btn-settings', 'click', openSettings);
@@ -8796,6 +8854,7 @@ function init() {
   bindReaderSwipe();
   bindLock();
   wireButtons();
+  initAutoSlide();
   try { new Image().src = './tori-avatar-talk.jpg'; } catch (e) {}   /* 말하는 프레임 미리 받기 */
   imgHydrating = true;   // 첫 렌더 때 IndexedDB를 먼저 보고, 없는 것만 GitHub에 요청한다
   renderAll();          // localStorage에 캐시된 내 기록을 첫 프레임에 바로 그린다
