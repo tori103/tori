@@ -5073,6 +5073,13 @@ function reportsHTML() {
       '<div class="rp-pick-why">' + esc(it.reason || '') + '</div>' +
     '</div>';
   }).join('');
+  const pick3 = (rep.tobyPick3 || []).map(function (it, idx) {
+    return '<div class="rp-pick">' +
+      '<div class="rp-pick-head"><span>' + (idx + 1) + '픽 · ' + esc(it.name) + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.close || '') + '</span></div>' +
+      '<div class="rp-pick-prices">매수 ' + esc(it.buy || '-') + ' · 목표 ' + esc(it.target || '-') + ' · 손절 ' + esc(it.stop || '-') + '</div>' +
+      '<div class="rp-pick-why">' + esc(it.reason || it.opinion || '') + '</div>' +
+    '</div>';
+  }).join('');
   const pages = Array.isArray(rep.pages) ? rep.pages : [];
   const hasPages = pages.length > 0;
   const vOpen = !!state.ui.reportViewOpen && hasPages;
@@ -5115,6 +5122,7 @@ function reportsHTML() {
       '<div class="rp-card"><h4>🔵 애프터마켓 하락 특이종목</h4><div class="rp-list">' + nxtDn + '</div></div>' +
     '</div>' +
     (top5 ? '<div class="rp-card"><h4>🏆 내일 매매 추천주 TOP 5</h4><div class="rp-top5">' + top5 + '</div></div>' : '') +
+    (pick3 ? '<div class="rp-card"><h4>🌟 토비 PICK 3 · 월·주·일봉 정배열 추천주</h4><div class="rp-top5">' + pick3 + '</div></div>' : '') +
   '</div>';
 }
 
