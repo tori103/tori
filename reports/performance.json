@@ -1,0 +1,92 @@
+{
+  "updatedAt": "2026-12-19T12:30:00+09:00",
+  "summary": {
+    "totalCount": 8,
+    "winCount": 7,
+    "winRate": 87.5,
+    "avgReturn": 4.86,
+    "avgHighPct": 7.75
+  },
+  "records": [
+    {
+      "date": "2026-12-18",
+      "name": "프로티나",
+      "group": "리포트 TOP 5",
+      "recDate": "2026-12-17",
+      "recPrice": 78100,
+      "nextClose": 82900,
+      "pct": 6.15,
+      "highPct": 7.43
+    },
+    {
+      "date": "2026-12-18",
+      "name": "루닛",
+      "group": "리포트 TOP 5",
+      "recDate": "2026-12-17",
+      "recPrice": 18950,
+      "nextClose": 19720,
+      "pct": 4.06,
+      "highPct": 7.92
+    },
+    {
+      "date": "2026-12-18",
+      "name": "테스",
+      "group": "리포트 TOP 5",
+      "recDate": "2026-12-17",
+      "recPrice": 100200,
+      "nextClose": 101600,
+      "pct": 1.4,
+      "highPct": 4.79
+    },
+    {
+      "date": "2026-12-18",
+      "name": "한화손해보험",
+      "group": "리포트 TOP 5",
+      "recDate": "2026-12-17",
+      "recPrice": 7270,
+      "nextClose": 7350,
+      "pct": 1.1,
+      "highPct": 3.71
+    },
+    {
+      "date": "2026-12-18",
+      "name": "원익IPS",
+      "group": "리포트 TOP 5",
+      "recDate": "2026-12-17",
+      "recPrice": 77400,
+      "nextClose": 75600,
+      "pct": -2.33,
+      "highPct": 1.29
+    },
+    {
+      "date": "2026-12-18",
+      "name": "지투지바이오",
+      "group": "개별 분석",
+      "recDate": "2026-12-18 새벽",
+      "recPrice": 52700,
+      "nextClose": 59700,
+      "pct": 13.28,
+      "highPct": 18.98
+    },
+    {
+      "date": "2026-12-18",
+      "name": "알지노믹스",
+      "group": "개별 분석",
+      "recDate": "2026-12-18 새벽",
+      "recPrice": 33050,
+      "nextClose": 36050,
+      "pct": 9.08,
+      "highPct": 10.74
+    },
+    {
+      "date": "2026-12-18",
+      "name": "프로티나",
+      "group": "개별 분석",
+      "recDate": "2026-12-18 새벽",
+      "recPrice": 78100,
+      "nextClose": 82900,
+      "pct": 6.15,
+      "highPct": 7.43
+    }
+  ]
+}
