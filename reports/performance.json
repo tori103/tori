@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-19T12:30:00+09:00",
+  "updatedAt": "2026-12-20T11:58:00+09:00",
   "summary": {
-    "totalCount": 8,
-    "winCount": 7,
-    "winRate": 87.5,
-    "avgReturn": 4.86,
-    "avgHighPct": 7.75
+    "totalCount": 5,
+    "winCount": 4,
+    "winRate": 80.0,
+    "avgReturn": 2.08,
+    "avgHighPct": 5.03
   },
   "records": [
     {
@@ -57,36 +57,6 @@
       "nextClose": 75600,
       "pct": -2.33,
       "highPct": 1.29
-    },
-    {
-      "date": "2026-12-18",
-      "name": "지투지바이오",
-      "group": "개별 분석",
-      "recDate": "2026-12-18 새벽",
-      "recPrice": 52700,
-      "nextClose": 59700,
-      "pct": 13.28,
-      "highPct": 18.98
-    },
-    {
-      "date": "2026-12-18",
-      "name": "알지노믹스",
-      "group": "개별 분석",
-      "recDate": "2026-12-18 새벽",
-      "recPrice": 33050,
-      "nextClose": 36050,
-      "pct": 9.08,
-      "highPct": 10.74
-    },
-    {
-      "date": "2026-12-18",
-      "name": "프로티나",
-      "group": "개별 분석",
-      "recDate": "2026-12-18 새벽",
-      "recPrice": 78100,
-      "nextClose": 82900,
-      "pct": 6.15,
-      "highPct": 7.43
     }
   ]
 }

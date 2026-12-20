@@ -847,34 +847,39 @@ html[data-theme="light"] .pf-kpi-sub{color:#ffe7dc}
 .pf-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pf-chips .rp-chip{font-size:13px;padding:8px 13px;display:inline-flex;align-items:center;gap:6px}
 .pf-chips .rp-chip b{font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.9}
-.pf-list{display:flex;flex-direction:column;gap:8px}
-.pf-thead{display:grid;grid-template-columns:104px minmax(130px,1.1fr) minmax(130px,.9fr) minmax(190px,1.15fr) 100px;gap:10px;align-items:center;padding:2px 14px 0;font-size:12.5px;font-weight:850;color:var(--muted);letter-spacing:-0.01em}
-.pf-row{display:grid;grid-template-columns:104px minmax(130px,1.1fr) minmax(130px,.9fr) minmax(190px,1.15fr) 100px;gap:10px;align-items:center;
-  padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-left:4px solid var(--pf-flat)}
+.pf-list{display:flex;flex-direction:column;gap:12px}
+.pf-group{display:flex;flex-direction:column;gap:5px}
+.pf-ghead{display:flex;align-items:center;gap:7px;padding:0 4px}
+.pf-gdate{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;letter-spacing:-0.02em;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-gcal{font-size:12px;line-height:1}
+.pf-gcnt{font-size:10px;font-weight:800;color:var(--muted);padding:1px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap;line-height:1.5}
+.pf-gline{flex:1;height:1px;border-radius:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.pf-grows{display:flex;flex-direction:column;gap:6px}
+.pf-thead{display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(135px,.85fr) minmax(185px,1.05fr) minmax(105px,.62fr);gap:10px;align-items:center;padding:0 13px 0 17px;font-size:11px;font-weight:850;color:var(--muted);letter-spacing:-0.01em}
+.pf-row{display:grid;grid-template-columns:minmax(150px,1.15fr) minmax(135px,.85fr) minmax(185px,1.05fr) minmax(105px,.62fr);gap:10px;align-items:center;
+  padding:7px 12px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-left:4px solid var(--pf-flat)}
 html[data-theme="light"] .pf-row{background:rgba(15,23,42,.03)}
 .pf-row.up{border-left-color:var(--pf-up)}
 .pf-row.dn{border-left-color:var(--pf-dn)}
 .pf-c{min-width:0}
 .pf-lbl{display:none}
-.pf-date b{font-size:13.5px;font-weight:750;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;white-space:nowrap}
-.pf-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pf-nm{font-size:16.5px;font-weight:900;letter-spacing:-0.03em;color:var(--text);white-space:nowrap}
-.pf-grp{display:inline-flex;align-items:center;padding:3px 8px;border-radius:8px;font-size:11.5px;font-weight:850;white-space:nowrap;border:1px solid var(--line);letter-spacing:-0.01em}
+.pf-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pf-nm{font-size:14.5px;font-weight:900;letter-spacing:-0.03em;color:var(--text);white-space:nowrap}
+.pf-grp{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:850;white-space:nowrap;border:1px solid var(--line);letter-spacing:-0.01em;line-height:1.5}
 .pf-grp.g-top5{color:#ffb48f;background:rgba(255,120,70,.16);border-color:rgba(255,140,90,.42)}
 .pf-grp.g-pick3{color:#ffd86b;background:rgba(255,196,60,.15);border-color:rgba(255,196,60,.42)}
-.pf-grp.g-solo{color:#8fd0ff;background:rgba(80,170,255,.15);border-color:rgba(80,170,255,.42)}
 html[data-theme="light"] .pf-grp.g-top5{color:#a83a0a;background:rgba(255,120,70,.14)}
 html[data-theme="light"] .pf-grp.g-pick3{color:#8a5a00;background:rgba(255,196,60,.2)}
-html[data-theme="light"] .pf-grp.g-solo{color:#0b4a9c;background:rgba(80,170,255,.16)}
-.pf-rec{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.pf-rec b{font-size:13.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pf-price{font-size:15.5px;font-weight:850;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;white-space:nowrap}
-.pf-next{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.pf-pct{display:inline-flex;align-items:center;padding:3px 9px;border-radius:9px;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;white-space:nowrap;border:1px solid transparent}
+.pf-rec{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.pf-rec b{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-price{font-size:13.5px;font-weight:850;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;white-space:nowrap}
+.pf-next{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pf-pct{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;white-space:nowrap;border:1px solid transparent}
 .pf-pct.up{color:var(--pf-up);background:var(--pf-up-bg);border-color:var(--pf-up-line)}
 .pf-pct.dn{color:var(--pf-dn);background:var(--pf-dn-bg);border-color:var(--pf-dn-line)}
 .pf-pct.flat{color:var(--pf-flat);background:rgba(255,255,255,.06);border-color:var(--line)}
-.pf-hi{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;white-space:nowrap;text-align:right;display:block}
+.pf-high{display:flex;align-items:baseline;justify-content:flex-end;gap:4px}
+.pf-hi{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.03em;white-space:nowrap;text-align:right;display:inline-block}
 .pf-hi.up{color:var(--pf-up)}
 .pf-hi.dn{color:var(--pf-dn)}
 .pf-hi.flat{color:var(--pf-flat)}
@@ -882,7 +887,7 @@ html[data-theme="light"] .pf-grp.g-solo{color:#0b4a9c;background:rgba(80,170,255
 .pf-foot{font-size:12.5px;font-weight:650;color:var(--muted);line-height:1.6;padding:0 2px}
 .pf-foot b{color:var(--text);font-weight:800}
 @media(max-width:720px){
-  .pf-wrap{padding:13px 13px 18px;gap:12px}
+  .pf-wrap{padding:11px 11px 16px;gap:10px}
   .pf-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .pf-kpi{padding:11px 12px 10px;border-radius:14px}
   .pf-kpi-lbl{font-size:11.5px}
@@ -890,24 +895,29 @@ html[data-theme="light"] .pf-grp.g-solo{color:#0b4a9c;background:rgba(80,170,255
   .pf-kpi-val small{font-size:14px}
   .pf-kpi-sub{font-size:11px;margin-top:4px}
   .pf-chips{gap:6px}
-  .pf-chips .rp-chip{font-size:12px;padding:7px 10px;gap:4px}
+  .pf-chips .rp-chip{font-size:11.5px;padding:6px 9px;gap:4px}
   .pf-thead{display:none}
-  .pf-row{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) auto;
-    grid-template-areas:"name name date" "rec next high";gap:9px 10px;padding:12px 12px 13px;align-items:start}
-  .pf-lbl{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:2px;letter-spacing:-0.01em;line-height:1.2}
-  .pf-name{grid-area:name;align-self:center}
-  .pf-nm{font-size:17.5px}
-  .pf-date{grid-area:date;justify-self:end;text-align:right}
-  .pf-date .pf-lbl{margin-bottom:1px}
-  .pf-rec{grid-area:rec;display:block}
-  .pf-rec b{display:block;font-size:13.5px}
-  .pf-rec .pf-price{display:block;font-size:15px;margin-top:1px}
-  .pf-next{grid-area:next;display:block}
-  .pf-next .pf-price{display:block;font-size:15px}
-  .pf-pct{margin-top:4px;font-size:13.5px;padding:2px 7px}
-  .pf-high{grid-area:high;text-align:right}
-  .pf-hi{font-size:16.5px}
-  .pf-foot{font-size:12px}
+  .pf-list{gap:11px}
+  .pf-group{gap:4px}
+  .pf-ghead{padding:1px 2px 0;gap:6px}
+  .pf-gdate{font-size:12.5px}
+  .pf-gcnt{font-size:9.5px;padding:1px 5px}
+  .pf-grows{gap:5px}
+  .pf-row{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+    grid-template-areas:"name rec" "next high";gap:4px 8px;padding:7px 9px 8px;align-items:center}
+  .pf-lbl{display:inline;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:-0.01em;line-height:1.2}
+  .pf-name{grid-area:name;gap:5px;flex-wrap:wrap;row-gap:2px}
+  .pf-nm{font-size:14.5px}
+  .pf-grp{font-size:9.5px;padding:1px 4px}
+  .pf-rec{grid-area:rec;justify-self:end;justify-content:flex-end;gap:4px;flex-wrap:nowrap}
+  .pf-rec b{font-size:10px}
+  .pf-rec .pf-price{font-size:11px;font-weight:800;color:var(--muted)}
+  .pf-next{grid-area:next;gap:4px;flex-wrap:nowrap}
+  .pf-next .pf-price{font-size:14px}
+  .pf-pct{font-size:11.5px;padding:1px 5px;border-radius:6px}
+  .pf-high{grid-area:high;gap:4px;flex-wrap:nowrap}
+  .pf-hi{font-size:14px}
+  .pf-foot{font-size:11.5px}
 }
 .tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:42px;padding:0 6px;border-radius:12px;
   font-size:13px;font-weight:800;letter-spacing:-0.02em;color:var(--muted);border:1px solid transparent;transition:color .2s;white-space:nowrap}
@@ -1597,6 +1607,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .brand-text b{font-size:clamp(12.5px,3.72vw,14.5px)}
   .brand-text small{font-size:9.5px;margin-top:2px}
   .top-actions{gap:4px;width:100%;flex:1 0 100%;justify-content:space-between}
+  /* 게스트는 배지·자물쇠 두 개뿐 — 오른쪽 끝에 붙여 게스트 배지를 자물쇠 바로 왼쪽에 둔다(말풍선과 겹침 방지) */
+  html[data-mode="guest"] .top-actions{justify-content:flex-end;gap:8px}
   .top-actions .lbl{display:none}
   .sync-badge .sy-txt{display:none}
   .sync-badge{padding:0 8px}
@@ -5341,8 +5353,8 @@ function reportsHTML() {
 }
 
 /* ---------- 📈 추천주결과 (reports/performance.json 누적 성적표) ---------- */
-const PERF_GROUPS = ['전체', '리포트 TOP 5', '토비 PICK 3', '개별 분석'];
-const PERF_GROUP_CLASS = { '리포트 TOP 5': 'g-top5', '토비 PICK 3': 'g-pick3', '개별 분석': 'g-solo' };
+const PERF_GROUPS = ['전체', '리포트 TOP 5', '토비 PICK 3'];
+const PERF_GROUP_CLASS = { '리포트 TOP 5': 'g-top5', '토비 PICK 3': 'g-pick3' };
 function ensurePerfLoaded() {
   if (state.ui.perfLoading || state.ui.perfLoaded) return;
   state.ui.perfLoading = true;
@@ -5429,27 +5441,44 @@ function resultsHTML() {
     return '<button type="button" class="rp-chip' + (g === curGroup ? ' is-on' : '') + '" data-act="perf-group" data-group="' + esc(g) + '">' + esc(g) + ' <b>' + countOf(g) + '</b></button>';
   }).join('');
   const rows = curGroup === '전체' ? recsAll : recsAll.filter(function (r) { return r.group === curGroup; });
-  const rowsHtml = rows.map(function (r) {
+  /* 같은 결과 날짜(date)끼리 묶어 그룹 상단 맨 왼쪽에 날짜 헤더를 한 번만 둔다 */
+  const groups = [];
+  const groupAt = {};
+  rows.forEach(function (r) {
+    const dkey = String(r.date || '-');
+    if (!(dkey in groupAt)) { groupAt[dkey] = groups.length; groups.push({ date: dkey, items: [] }); }
+    groups[groupAt[dkey]].items.push(r);
+  });
+  const rowHtml = function (r) {
     const pct = pfNum(r.pct);
     const high = pfNum(r.highPct);
     const d = pfDir(pct);
     const hd = pfDir(high);
     const arrow = d === 'up' ? '▲' : (d === 'dn' ? '▼' : '');
     const harrow = hd === 'up' ? '▲' : (hd === 'dn' ? '▼' : '');
-    const gcl = PERF_GROUP_CLASS[r.group] || 'g-solo';
+    const gcl = PERF_GROUP_CLASS[r.group] || 'g-top5';
     return '<div class="pf-row ' + d + '" role="row">' +
-      '<div class="pf-c pf-date" role="cell"><span class="pf-lbl">날짜</span><b>' + esc(r.date || '-') + '</b></div>' +
-      '<div class="pf-c pf-name" role="cell"><span class="pf-lbl">종목명</span><b class="pf-nm">' + esc(r.name || '-') + '</b><span class="pf-grp ' + gcl + '">' + esc(r.group || '') + '</span></div>' +
-      '<div class="pf-c pf-rec" role="cell"><span class="pf-lbl">추천일자 · 추천가</span><b>' + esc(pfShortDate(r.recDate) || '-') + '</b><span class="pf-price">' + pfPrice(r.recPrice) + '</span></div>' +
-      '<div class="pf-c pf-next" role="cell"><span class="pf-lbl">다음날 종가 · 등락률</span><span class="pf-price">' + pfPrice(r.nextClose) + '</span><span class="pf-pct ' + d + '">' + arrow + ' ' + pfSigned(pct) + '</span></div>' +
+      '<div class="pf-c pf-name" role="cell"><b class="pf-nm">' + esc(r.name || '-') + '</b><span class="pf-grp ' + gcl + '">' + esc(r.group || '') + '</span></div>' +
+      '<div class="pf-c pf-rec" role="cell"><span class="pf-lbl">추천</span><b>' + esc(pfShortDate(r.recDate) || '-') + '</b><span class="pf-price">' + pfPrice(r.recPrice) + '</span></div>' +
+      '<div class="pf-c pf-next" role="cell"><span class="pf-lbl">종가</span><span class="pf-price">' + pfPrice(r.nextClose) + '</span><span class="pf-pct ' + d + '">' + arrow + ' ' + pfSigned(pct) + '</span></div>' +
       '<div class="pf-c pf-high" role="cell"><span class="pf-lbl">장중고가</span><b class="pf-hi ' + hd + '">' + harrow + ' ' + pfSigned(high) + '</b></div>' +
+    '</div>';
+  };
+  const rowsHtml = groups.map(function (g) {
+    return '<div class="pf-group" role="rowgroup">' +
+      '<div class="pf-ghead" role="row">' +
+        '<span class="pf-gdate" role="columnheader"><span class="pf-gcal" aria-hidden="true">📅</span>' + esc(g.date) + '</span>' +
+        '<span class="pf-gcnt">' + g.items.length + '종목</span>' +
+        '<span class="pf-gline" aria-hidden="true"></span>' +
+      '</div>' +
+      '<div class="pf-grows">' + g.items.map(rowHtml).join('') + '</div>' +
     '</div>';
   }).join('');
   const listHtml = rowsHtml
     ? '<div class="pf-table" role="table" aria-label="추천주 결과 목록">' +
         '<div class="pf-thead" role="row">' +
-          '<span role="columnheader">날짜</span><span role="columnheader">종목명</span>' +
-          '<span role="columnheader">추천일자 (추천가)</span><span role="columnheader">다음날 (종가 · %)</span>' +
+          '<span role="columnheader">종목명</span><span role="columnheader">추천일자 (추천가)</span>' +
+          '<span role="columnheader">다음날 (종가 · %)</span>' +
           '<span role="columnheader" style="text-align:right">장중고가 (%)</span>' +
         '</div>' +
         '<div class="pf-list">' + rowsHtml + '</div>' +
@@ -7433,9 +7462,15 @@ function layoutHeaderBubble() {
   if (window.innerWidth > 760) { bub.style.maxWidth = ''; return; }
   const av = left.getBoundingClientRect(), ti = brand.getBoundingClientRect();
   if (!av.width) return;                        // 아직 잠금 화면(헤더가 숨음)
-  const avail = (ti.top >= av.bottom - 1)
+  let avail = (ti.top >= av.bottom - 1)
     ? window.innerWidth - av.right - 26          // 제목이 다음 줄로 내려간 경우
     : ti.left - av.right - 13;                   // 같은 줄: 제목 왼쪽까지(4px 여유)
+  /* 게스트 배지는 둘째 줄 오른쪽 자물쇠 옆에 있으므로 말풍선이 배지 왼쪽에 닿지 않게 폭을 줄인다 */
+  const badge = $('#mode-badge');
+  if (badge && !badge.hidden) {
+    const bd = badge.getBoundingClientRect();
+    if (bd.width && bd.left > av.right) avail = Math.min(avail, bd.left - av.right - 15);
+  }
   bub.style.maxWidth = Math.round(Math.max(80, Math.min(220, avail))) + 'px';
 }
 function goHome() {
