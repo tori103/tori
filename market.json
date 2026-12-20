@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-18T15:39:22+09:00",
-  "generated_at_kst": "2026-12-18 15:39",
-  "stamp": "12/18 15:39",
+  "generated_at": "2026-12-21T08:49:20+09:00",
+  "generated_at_kst": "2026-12-21 08:49",
+  "stamp": "12/21 08:49",
   "kospi": {
     "name": "코스피",
     "value": "5,150.48",
-    "change_pct": -0.06,
-    "trend": "down",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/18 장 마감",
-    "traded_at": "2026-12-18T15:38:00+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/21",
+    "traded_at": "2026-12-21T08:49:21+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
     "value": "746.92",
-    "change_pct": 0.47,
-    "trend": "up",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/18 장 마감",
-    "traded_at": "2026-12-18T15:39:00+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/21",
+    "traded_at": "2026-12-21T08:49:21+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "780.75",
-    "change_pct": -0.51,
-    "trend": "down",
-    "status": "OPEN",
-    "status_label": "장중",
-    "as_of": "12/18 15:18 장중",
-    "traded_at": "2026-12-18T15:18:59+09:00",
+    "value": "782.55",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/21",
+    "traded_at": "2026-12-21T08:29:22+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -46,8 +46,8 @@
     "status": "CLOSE",
     "status_label": "마감",
     "as_of": "12/18 마감(미국)",
-    "traded_at": "2026-12-18T16:30:00-05:00",
-    "source": "cnbc"
+    "traded_at": "2026-12-18T17:15:59-05:00",
+    "source": "yahoo"
   },
   "us_summary": {
     "as_of": "12/18 마감(미국)",
@@ -78,55 +78,54 @@
     ],
     "sectors_down": [
       "마이크론(-6.22%) · 샌디스크(-4.4%) · 나이키(-6.65%) · TSMC(-0.56%)"
-    ]
+    ],
+    "note": ""
   },
   "watchlist_quotes": {
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
       "value": "182,400",
-      "change_pct": 2.59,
-      "trend": "up",
-      "as_of": "12/18 15:39 장중"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/21"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
       "value": "99,200",
-      "change_pct": 0.2,
-      "trend": "up",
-      "as_of": "12/18 15:30 장중"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/21"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
       "value": "178,100",
-      "change_pct": -0.5,
-      "trend": "down",
-      "as_of": "12/18 15:30 장중"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/21"
     },
     "에이비엘바이오": {
       "name": "에이비엘바이오",
       "code": "298380",
-      "value": "53,000",
-      "change_pct": 9.5,
-      "trend": "up",
-      "as_of": "12/18 장 마감"
+      "value": "52,600",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/21"
     },
     "알지노믹스": {
       "name": "알지노믹스",
       "code": "476830",
-      "value": "36,050",
-      "change_pct": 9.08,
-      "trend": "up",
-      "as_of": "12/18 장 마감"
+      "value": "35,850",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/21"
     }
   },
   "weather": "오늘 광교 구름조금 · 2°C",
   "weather_date": "2026-12-18",
   "weather_place": "광교",
   "weather_source": "open-meteo",
-  "weather_code": 1,
-  "weather_temp": 1.7,
   "missing": []
 }
