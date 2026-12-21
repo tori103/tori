@@ -848,6 +848,11 @@ html[data-theme="light"] .pf-kpi-sub{color:#ffe7dc}
 .pf-chips .rp-chip{font-size:13px;padding:8px 13px;display:inline-flex;align-items:center;gap:6px}
 .pf-chips .rp-chip b{font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#ff6b93;opacity:1}
 html[data-theme="light"] .pf-chips .rp-chip b{color:#e11d48}
+@keyframes pfGoldPulse{0%,100%{border-color:rgba(255,215,102,.24);box-shadow:0 0 0 0 rgba(255,215,102,0)}50%{border-color:rgba(255,224,130,.78);box-shadow:0 0 12px -2px rgba(255,215,102,.52),inset 0 0 8px -4px rgba(255,215,102,.25)}}
+.pf-chips .rp-chip:not(.is-on){animation:pfGoldPulse 2.4s ease-in-out infinite}
+@keyframes pfGoldPulseLight{0%,100%{border-color:rgba(217,119,6,.25);box-shadow:none}50%{border-color:rgba(217,119,6,.78);box-shadow:0 0 10px -2px rgba(245,158,11,.42)}}
+html[data-theme="light"] .pf-chips .rp-chip:not(.is-on){animation:pfGoldPulseLight 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.pf-chips .rp-chip:not(.is-on){animation:none;border-color:rgba(255,215,102,.5)}html[data-theme="light"] .pf-chips .rp-chip:not(.is-on){animation:none;border-color:rgba(217,119,6,.5)}}
 .pf-list{display:flex;flex-direction:column;gap:12px}
 .pf-group{display:flex;flex-direction:column;gap:5px}
 .pf-ghead{display:flex;align-items:center;gap:7px;padding:0 4px}
@@ -5375,11 +5380,11 @@ function reportsHTML() {
 }
 
 /* ---------- 📈 추천주결과 (reports/performance.json 누적 성적표) ---------- */
-const PERF_GROUPS = ['전체', '추천 TOP3', '토비 PICK 3', '시초가 3', '종가배팅'];
+const PERF_GROUPS = ['전체', '추천 TOP3', '토비 PICK 3', '시초가 3', '종가배팅 2'];
 const PERF_GROUP_CLASS = {
   '리포트 TOP 5': 'g-top5', '리포트 TOP 3': 'g-top3',
   '토비 PICK 3': 'g-pick3',
-  '시초가 3': 'g-open3', '종가배팅': 'g-close2'
+  '시초가 3': 'g-open3', '종가배팅 2': 'g-close2'
 };
 function perfGroupMatches(group, filter) {
   const g = String(group == null ? '' : group).trim();
@@ -5387,7 +5392,7 @@ function perfGroupMatches(group, filter) {
   if (filter === '추천 TOP3') return g.indexOf('리포트') === 0 || g.indexOf('추천') === 0;
   if (filter === '토비 PICK 3') return g.indexOf('토비 PICK') === 0;
   if (filter === '시초가 3') return g.indexOf('시초가') === 0;
-  if (filter === '종가배팅') return g.indexOf('종배') === 0 || g.indexOf('종가배팅') === 0;
+  if (filter === '종가배팅 2') return g.indexOf('종배') === 0 || g.indexOf('종가배팅') === 0;
   return g === filter;
 }
 function perfGroupClass(group) {
