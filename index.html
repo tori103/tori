@@ -846,11 +846,13 @@ html[data-theme="light"] .pf-kpi-val.up,html[data-theme="light"] .pf-kpi-val.dn{
 html[data-theme="light"] .pf-kpi-sub{color:#ffe7dc}
 .pf-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pf-chips .rp-chip{font-size:13px;padding:8px 13px;display:inline-flex;align-items:center;gap:6px}
-.pf-chips .rp-chip b{font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;opacity:.9}
+.pf-chips .rp-chip b{font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#ff6b93;opacity:1}
+html[data-theme="light"] .pf-chips .rp-chip b{color:#e11d48}
 .pf-list{display:flex;flex-direction:column;gap:12px}
 .pf-group{display:flex;flex-direction:column;gap:5px}
 .pf-ghead{display:flex;align-items:center;gap:7px;padding:0 4px}
-.pf-gdate{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;letter-spacing:-0.02em;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-gdate{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:900;letter-spacing:-0.02em;color:#ffd166;font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-theme="light"] .pf-gdate{color:#b45309}
 .pf-gcal{font-size:12px;line-height:1}
 .pf-gcnt{font-size:10px;font-weight:800;color:var(--muted);padding:1px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap;line-height:1.5}
 .pf-gline{flex:1;height:1px;border-radius:1px;background:linear-gradient(90deg,var(--line),transparent)}
@@ -5373,19 +5375,19 @@ function reportsHTML() {
 }
 
 /* ---------- 📈 추천주결과 (reports/performance.json 누적 성적표) ---------- */
-const PERF_GROUPS = ['전체', '리포트 추천', '토비 PICK 3', '시초가 3', '종배 2'];
+const PERF_GROUPS = ['전체', '추천 TOP3', '토비 PICK 3', '시초가 3', '종가배팅'];
 const PERF_GROUP_CLASS = {
   '리포트 TOP 5': 'g-top5', '리포트 TOP 3': 'g-top3',
   '토비 PICK 3': 'g-pick3',
-  '시초가 3': 'g-open3', '종배 2': 'g-close2'
+  '시초가 3': 'g-open3', '종가배팅': 'g-close2'
 };
 function perfGroupMatches(group, filter) {
   const g = String(group == null ? '' : group).trim();
   if (filter === '전체') return true;
-  if (filter === '리포트 추천') return g.indexOf('리포트') === 0;
+  if (filter === '추천 TOP3') return g.indexOf('리포트') === 0 || g.indexOf('추천') === 0;
   if (filter === '토비 PICK 3') return g.indexOf('토비 PICK') === 0;
   if (filter === '시초가 3') return g.indexOf('시초가') === 0;
-  if (filter === '종배 2') return g.indexOf('종배') === 0 || g.indexOf('종가배팅') === 0;
+  if (filter === '종가배팅') return g.indexOf('종배') === 0 || g.indexOf('종가배팅') === 0;
   return g === filter;
 }
 function perfGroupClass(group) {
