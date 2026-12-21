@@ -866,10 +866,14 @@ html[data-theme="light"] .pf-row{background:rgba(15,23,42,.03)}
 .pf-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pf-nm{font-size:14.5px;font-weight:900;letter-spacing:-0.03em;color:var(--text);white-space:nowrap}
 .pf-grp{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;font-size:10px;font-weight:850;white-space:nowrap;border:1px solid var(--line);letter-spacing:-0.01em;line-height:1.5}
-.pf-grp.g-top5{color:#ffb48f;background:rgba(255,120,70,.16);border-color:rgba(255,140,90,.42)}
+.pf-grp.g-top5,.pf-grp.g-top3{color:#ffb48f;background:rgba(255,120,70,.16);border-color:rgba(255,140,90,.42)}
 .pf-grp.g-pick3{color:#ffd86b;background:rgba(255,196,60,.15);border-color:rgba(255,196,60,.42)}
-html[data-theme="light"] .pf-grp.g-top5{color:#a83a0a;background:rgba(255,120,70,.14)}
+.pf-grp.g-open3{color:#7df0bd;background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.48)}
+.pf-grp.g-close2{color:#d4c2ff;background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.5)}
+html[data-theme="light"] .pf-grp.g-top5,html[data-theme="light"] .pf-grp.g-top3{color:#a83a0a;background:rgba(255,120,70,.14)}
 html[data-theme="light"] .pf-grp.g-pick3{color:#8a5a00;background:rgba(255,196,60,.2)}
+html[data-theme="light"] .pf-grp.g-open3{color:#065f46;background:rgba(16,185,129,.18);border-color:rgba(5,150,105,.45)}
+html[data-theme="light"] .pf-grp.g-close2{color:#4c1d95;background:rgba(139,92,246,.16);border-color:rgba(124,58,237,.45)}
 .pf-rec{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
 .pf-rec b{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pf-price{font-size:13.5px;font-weight:850;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;white-space:nowrap}
@@ -5270,7 +5274,7 @@ function reportsHTML() {
           '<img class="rp-hero-img" src="assets/tori-bull-cut.png" alt="토리 애널리스트">' +
           '<div class="rp-hero-body">' +
             '<div class="rp-hero-title">📊 시장분석 리포트</div>' +
-            '<div class="rp-hero-sub">평일 오후 8시 10분마다 당일 장마감·넥장(20:00 마감) 특이종목·내일 매매 추천주 TOP 5 리포트가 여기에 자동으로 쌓입니다.</div>' +
+            '<div class="rp-hero-sub">평일 오후 8시 10분마다 당일 장마감·넥장(20:00 마감) 특이종목·내일 매매 추천주 TOP 3·시초가 3·토비 PICK 3·종배 2 리포트가 여기에 자동으로 쌓입니다.</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -5301,6 +5305,20 @@ function reportsHTML() {
       '<div class="rp-pick-head"><span>' + (idx + 1) + '픽 · ' + esc(it.name) + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.close || '') + '</span></div>' +
       '<div class="rp-pick-prices">매수 ' + esc(it.buy || '-') + ' · 목표 ' + esc(it.target || '-') + ' · 손절 ' + esc(it.stop || '-') + '</div>' +
       '<div class="rp-pick-why">' + esc(it.reason || it.opinion || '') + '</div>' +
+    '</div>';
+  }).join('');
+  const opening3 = (rep.opening3 || []).map(function (it, idx) {
+    return '<div class="rp-pick">' +
+      '<div class="rp-pick-head"><span>' + (idx + 1) + '번 · ' + esc(it.name || '') + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.close || '') + '</span></div>' +
+      '<div class="rp-pick-prices">매수 ' + esc(it.buy || it.entry || '-') + ' · 목표 ' + esc(it.target || '-') + ' · 손절 ' + esc(it.stop || '-') + '</div>' +
+      '<div class="rp-pick-why">' + esc(it.reason || it.opinion || it.note || '') + '</div>' +
+    '</div>';
+  }).join('');
+  const closing2 = (rep.closing2 || []).map(function (it, idx) {
+    return '<div class="rp-pick">' +
+      '<div class="rp-pick-head"><span>' + (idx + 1) + '번 · ' + esc(it.name || '') + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.close || '') + '</span></div>' +
+      '<div class="rp-pick-prices">진입 ' + esc(it.buy || it.entry || '-') + ' · 목표 ' + esc(it.target || '-') + ' · 손절 ' + esc(it.stop || '-') + '</div>' +
+      '<div class="rp-pick-why">' + esc(it.reason || it.opinion || it.note || '') + '</div>' +
     '</div>';
   }).join('');
   const pages = Array.isArray(rep.pages) ? rep.pages : [];
@@ -5347,14 +5365,38 @@ function reportsHTML() {
       '<div class="rp-card"><h4>🔴 애프터마켓 상승 특이종목</h4><div class="rp-list">' + nxtUp + '</div></div>' +
       '<div class="rp-card"><h4>🔵 애프터마켓 하락 특이종목</h4><div class="rp-list">' + nxtDn + '</div></div>' +
     '</div>' +
-    (top5 ? '<div class="rp-card"><h4>🏆 내일 매매 추천주 TOP 5</h4><div class="rp-top5">' + top5 + '</div></div>' : '') +
-    (pick3 ? '<div class="rp-card"><h4>🌟 토비 PICK 3 · 월·주·일봉 정배열 추천주</h4><div class="rp-top5">' + pick3 + '</div></div>' : '') +
+    (top5 ? '<div class="rp-card"><h4>🏆 내일 매매 추천주 TOP ' + ((rep.top5 || []).length || 5) + '</h4><div class="rp-top5">' + top5 + '</div></div>' : '') +
+    (opening3 ? '<div class="rp-card"><h4>⚡ 시초가 매매대상 ' + ((rep.opening3 || []).length || 3) + '</h4><div class="rp-top5">' + opening3 + '</div></div>' : '') +
+    (pick3 ? '<div class="rp-card"><h4>🌟 토비 PICK 3 · 자유 픽 추천주</h4><div class="rp-top5">' + pick3 + '</div></div>' : '') +
+    (closing2 ? '<div class="rp-card"><h4>🎯 종가배팅 ' + ((rep.closing2 || []).length || 2) + ' · 매집 돌파 후보</h4><div class="rp-top5">' + closing2 + '</div></div>' : '') +
   '</div>';
 }
 
 /* ---------- 📈 추천주결과 (reports/performance.json 누적 성적표) ---------- */
-const PERF_GROUPS = ['전체', '리포트 TOP 5', '토비 PICK 3'];
-const PERF_GROUP_CLASS = { '리포트 TOP 5': 'g-top5', '토비 PICK 3': 'g-pick3' };
+const PERF_GROUPS = ['전체', '리포트 추천', '토비 PICK 3', '시초가 3', '종배 2'];
+const PERF_GROUP_CLASS = {
+  '리포트 TOP 5': 'g-top5', '리포트 TOP 3': 'g-top3',
+  '토비 PICK 3': 'g-pick3',
+  '시초가 3': 'g-open3', '종배 2': 'g-close2'
+};
+function perfGroupMatches(group, filter) {
+  const g = String(group == null ? '' : group).trim();
+  if (filter === '전체') return true;
+  if (filter === '리포트 추천') return g.indexOf('리포트') === 0;
+  if (filter === '토비 PICK 3') return g.indexOf('토비 PICK') === 0;
+  if (filter === '시초가 3') return g.indexOf('시초가') === 0;
+  if (filter === '종배 2') return g.indexOf('종배') === 0 || g.indexOf('종가배팅') === 0;
+  return g === filter;
+}
+function perfGroupClass(group) {
+  const g = String(group == null ? '' : group).trim();
+  if (PERF_GROUP_CLASS[g]) return PERF_GROUP_CLASS[g];
+  if (g.indexOf('리포트') === 0) return 'g-top5';
+  if (g.indexOf('토비 PICK') === 0) return 'g-pick3';
+  if (g.indexOf('시초가') === 0) return 'g-open3';
+  if (g.indexOf('종배') === 0 || g.indexOf('종가배팅') === 0) return 'g-close2';
+  return 'g-top5';
+}
 function ensurePerfLoaded() {
   if (state.ui.perfLoading || state.ui.perfLoaded) return;
   state.ui.perfLoading = true;
@@ -5436,11 +5478,11 @@ function resultsHTML() {
   recsAll.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
   const sm = pfSummary(recsAll, perf.summary);
   const curGroup = PERF_GROUPS.indexOf(state.ui.perfGroup) >= 0 ? state.ui.perfGroup : '전체';
-  const countOf = function (g) { return g === '전체' ? recsAll.length : recsAll.filter(function (r) { return r.group === g; }).length; };
+  const countOf = function (g) { return recsAll.filter(function (r) { return perfGroupMatches(r.group, g); }).length; };
   const chips = PERF_GROUPS.map(function (g) {
     return '<button type="button" class="rp-chip' + (g === curGroup ? ' is-on' : '') + '" data-act="perf-group" data-group="' + esc(g) + '">' + esc(g) + ' <b>' + countOf(g) + '</b></button>';
   }).join('');
-  const rows = curGroup === '전체' ? recsAll : recsAll.filter(function (r) { return r.group === curGroup; });
+  const rows = recsAll.filter(function (r) { return perfGroupMatches(r.group, curGroup); });
   /* 같은 결과 날짜(date)끼리 묶어 그룹 상단 맨 왼쪽에 날짜 헤더를 한 번만 둔다 */
   const groups = [];
   const groupAt = {};
@@ -5456,7 +5498,7 @@ function resultsHTML() {
     const hd = pfDir(high);
     const arrow = d === 'up' ? '▲' : (d === 'dn' ? '▼' : '');
     const harrow = hd === 'up' ? '▲' : (hd === 'dn' ? '▼' : '');
-    const gcl = PERF_GROUP_CLASS[r.group] || 'g-top5';
+    const gcl = perfGroupClass(r.group);
     return '<div class="pf-row ' + d + '" role="row">' +
       '<div class="pf-c pf-name" role="cell"><b class="pf-nm">' + esc(r.name || '-') + '</b><span class="pf-grp ' + gcl + '">' + esc(r.group || '') + '</span></div>' +
       '<div class="pf-c pf-rec" role="cell"><span class="pf-lbl">추천</span><b>' + esc(pfShortDate(r.recDate) || '-') + '</b><span class="pf-price">' + pfPrice(r.recPrice) + '</span></div>' +
