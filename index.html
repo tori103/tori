@@ -260,7 +260,7 @@ html[data-theme="light"] .lock-fx .fx-blue.turned::after{top:92%;bottom:auto;bac
 /* 꼬리는 말풍선 밖으로 나가야 해서 overflow 는 열어 두고, 긴 대사는 좁은 화면에서 두 줄로 접는다 */
 .tori-bubble .tb-txt{display:block;word-break:keep-all;overflow-wrap:break-word;line-height:1.32}
 /* 잠금 화면 인사 — 로그인 전 네 문구가 2.8~3.0초 간격으로 빠르게 이어진다(헤더 말풍선은 8초 그대로) */
-.tori-bubble.is-lock{left:calc(50% + 46px);top:34px;max-width:min(320px, calc(50% - 46px));animation-duration:2.8s}
+.tori-bubble.is-lock{left:calc(50% + 46px);top:20px;max-width:min(320px, calc(50% - 46px));animation-duration:2.8s}
 .tori-bubble.is-lock::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #ffe9dc}
 /* 짧은 인사는 한 줄 — 줄바꿈을 막고 여백·자간을 좁힌 뒤, 글자 크기는 카드 안에 들어오도록 lockGreetFit 이 맞춘다 */
@@ -492,7 +492,7 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
   box-shadow:0 0 0 4px rgba(255,90,90,.12), 0 16px 32px -18px rgba(255,77,77,.9);
   transform-origin:50% 86%;animation:toriFloat 3.8s ease-in-out infinite}
 .brand-ring .tori-talk{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:27px}
-.tori-bubble.is-header{left:calc(100% + 12px);top:50%;margin-top:0}
+.tori-bubble.is-header{left:calc(100% + 12px);top:18%;margin-top:0}
 .tori-bubble.is-header::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;width:0;height:0;
   border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #fff4ea}
 .brand-ring img{width:100%;height:100%;object-fit:cover;border-radius:27px}
@@ -517,6 +517,23 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 .sync-badge.is-off{color:var(--muted);border-style:dashed}
 .mode-badge{display:inline-flex;align-items:center;gap:7px;height:29px;padding:0 12px;border-radius:999px;
   border:1px solid var(--gold-line);background:var(--gold-soft);color:var(--gold);font-size:11.5px;font-weight:800;white-space:nowrap}
+/* 게스트 배지 눈 아이콘 — 👀처럼 흰 타원 눈 두 개가 나란히, 검은 눈동자가 좌→상→우→하→중앙으로 부드럽게 두리번거린다 */
+.mode-eyes{display:inline-flex;align-items:center;gap:2px;height:14px;flex:none}
+.mode-eyes .g-eye{position:relative;display:block;width:10px;height:14px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#ffffff 68%,#d8d0c2 100%);
+  box-shadow:inset 0 0 0 1px rgba(40,28,8,.32), 0 1px 2px rgba(0,0,0,.28)}
+.mode-eyes .g-pupil{position:absolute;left:50%;top:50%;width:5.5px;height:5.5px;margin:-2.75px 0 0 -2.75px;border-radius:50%;
+  background:#14100c;box-shadow:0 0 0 .5px rgba(20,16,12,.55);
+  animation:gEyeLook 4.8s ease-in-out infinite}
+@keyframes gEyeLook{
+  0%,7%{transform:translate(0,0)}
+  15%,23%{transform:translate(-1.8px,-.2px)}
+  31%,39%{transform:translate(0,-2.7px)}
+  47%,55%{transform:translate(1.8px,-.2px)}
+  63%,71%{transform:translate(0,2.7px)}
+  81%,100%{transform:translate(0,0)}
+}
+@media (prefers-reduced-motion:reduce){.mode-eyes .g-pupil{animation:none}}
 
 /* ============================================================ 셸 · 날짜 바 */
 .app{position:relative;z-index:1}
@@ -1610,8 +1627,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .brand-ring img{border-radius:16px}
   .brand-ring .tori-talk{border-radius:16px}
   .tori-bubble{font-size:9.5px;padding:3px 8px 4px;border-radius:10px}
-  .tori-bubble.is-header{left:calc(100% + 9px);top:50%;margin-top:0}
-  .tori-bubble.is-lock{left:calc(50% + 46px);top:30px;max-width:min(320px, calc(50% - 46px))}
+  .tori-bubble.is-header{left:calc(100% + 9px);top:15%;margin-top:0}
+  .tori-bubble.is-lock{left:calc(50% + 46px);top:18px;max-width:min(320px, calc(50% - 46px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
   .brand-text{flex:0 1 auto;padding-left:8px;margin-top:0}
@@ -2167,7 +2184,7 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
       </div>
       <button type="button" class="brand-text" id="brand-text" data-act="go-home" title="메인 첫 화면으로" aria-label="메인 첫 화면으로"><b>Tori Trade Setup &amp; Log</b><small>장전 시나리오 &amp; 매매일지</small></button>
       <div class="top-actions">
-        <span class="mode-badge" id="mode-badge" hidden>👁️ 게스트 보기 모드</span>
+        <span class="mode-badge" id="mode-badge" hidden><span class="mode-eyes" aria-hidden="true"><span class="g-eye"><span class="g-pupil"></span></span><span class="g-eye"><span class="g-pupil"></span></span></span>게스트 보기 모드</span>
         <button type="button" class="sync-badge is-off" id="sync-badge" title="GitHub 동기화 상태 · 누르면 지금 동기화">
           <span class="sy" aria-hidden="true">💾</span><span class="sy-txt">로컬 전용</span>
         </button>
@@ -5217,6 +5234,7 @@ function ensureReportsLoaded() {
     .then(function (r) { return r.ok ? r.json() : { reports: [] }; })
     .then(function (data) {
       state.ui.reports = Array.isArray(data && data.reports) ? data.reports : [];
+      state.ui.reportsUpdatedAt = (data && data.updatedAt) ? String(data.updatedAt) : '';
       state.ui.reportsLoaded = true;
       state.ui.reportsLoading = false;
       if (!state.ui.reportDate && state.ui.reports.length) state.ui.reportDate = state.ui.reports[0].date;
@@ -5225,6 +5243,7 @@ function ensureReportsLoaded() {
     })
     .catch(function () {
       state.ui.reports = [];
+      state.ui.reportsUpdatedAt = '';
       state.ui.reportsLoaded = true;
       state.ui.reportsLoading = false;
     });
@@ -5266,6 +5285,26 @@ function prevResultsHTML(pr) {
       (pr.asOf ? '<span class="rp-prev-asof">' + esc(pr.asOf) + '</span>' : '') +
     '</div>' + gHtml +
   '</div>';
+}
+
+/* 리포트 이미지·PDF 는 파일 이름이 날짜로 고정이라 수정 재발행 뒤에도 모바일 브라우저 캐시가 옛 그림을 보여 준다.
+   reports/index.json 의 updatedAt(리포트별 updatedAt 이 있으면 우선)을 ?v= 로 붙여 재발행마다 새 주소가 되게 한다. */
+function reportAssetUrl(url, rep) {
+  const raw = String(url || '');
+  if (!raw) return '';
+  const ver = (rep && rep.updatedAt) || state.ui.reportsUpdatedAt || '';
+  /* 타임존(+09:00·Z)은 떼고 숫자만 남겨 ?v=20261221222200 처럼 짧고 깔끔하게 */
+  const tag = String(ver).split(/[+Z]/)[0].replace(/[^0-9]/g, '');
+  if (!tag) return raw;
+  const hi = raw.indexOf('#');
+  const hash = hi >= 0 ? raw.slice(hi) : '';
+  const noHash = hi >= 0 ? raw.slice(0, hi) : raw;
+  const qi = noHash.indexOf('?');
+  const pathPart = qi >= 0 ? noHash.slice(0, qi) : noHash;
+  const query = qi >= 0 ? noHash.slice(qi + 1) : '';
+  const kept = query ? query.split('&').filter(function (kv) { return kv && kv.split('=')[0] !== 'v'; }) : [];
+  kept.push('v=' + tag);
+  return pathPart + '?' + kept.join('&') + hash;
 }
 
 function reportsHTML() {
@@ -5328,14 +5367,15 @@ function reportsHTML() {
       '<div class="rp-pick-why">' + esc(it.reason || it.opinion || it.note || '') + '</div>' +
     '</div>';
   }).join('');
-  const pages = Array.isArray(rep.pages) ? rep.pages : [];
+  const pages = Array.isArray(rep.pages) ? rep.pages.map(function (p) { return reportAssetUrl(p, rep); }) : [];
+  const pdfUrl = reportAssetUrl(rep.pdf, rep);
   const hasPages = pages.length > 0;
   const vOpen = !!state.ui.reportViewOpen && hasPages;
   const vIdx = Math.max(0, Math.min(Number(state.ui.reportPageIdx) || 0, Math.max(0, pages.length - 1)));
   const actionsHtml = (hasPages || rep.pdf)
     ? '<div class="rp-hero-actions">' +
         (hasPages ? '<button type="button" class="rp-btn" data-act="report-toggle">' + (vOpen ? '✕ 이미지 닫기' : '🖼️ 리포트 이미지 보기 (' + pages.length + 'p)') + '</button>' : '') +
-        (rep.pdf ? '<a class="rp-btn' + (hasPages ? ' sub' : '') + '" href="' + esc(rep.pdf) + '" target="_blank" rel="noopener">📄 PDF ' + (hasPages ? '원본' : '열기') + '</a><a class="rp-btn sub" href="' + esc(rep.pdf) + '" download>⬇️ 저장</a>' : '') +
+        (pdfUrl ? '<a class="rp-btn' + (hasPages ? ' sub' : '') + '" href="' + esc(pdfUrl) + '" target="_blank" rel="noopener">📄 PDF ' + (hasPages ? '원본' : '열기') + '</a><a class="rp-btn sub" href="' + esc(pdfUrl) + '" download>⬇️ 저장</a>' : '') +
       '</div>'
     : '';
   const viewerHtml = vOpen
@@ -7516,7 +7556,7 @@ function layoutHeaderBubble() {
     const bd = badge.getBoundingClientRect();
     if (bd.width && bd.left > av.right) avail = Math.min(avail, bd.left - av.right - 15);
   }
-  bub.style.maxWidth = Math.round(Math.max(80, Math.min(220, avail))) + 'px';
+  bub.style.maxWidth = Math.round(Math.max(72, Math.min(220, avail))) + 'px';
 }
 function goHome() {
   openModals().forEach(function (id) {
