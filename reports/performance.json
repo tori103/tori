@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-21T15:37:49+09:00",
+  "updatedAt": "2026-12-22T12:03:27+09:00",
   "summary": {
-    "totalCount": 13,
-    "winCount": 10,
-    "winRate": 76.9,
-    "avgReturn": 4.01,
-    "avgHighPct": 8.32
+    "totalCount": 16,
+    "winCount": 11,
+    "winRate": 68.8,
+    "avgReturn": 3.19,
+    "avgHighPct": 7.13
   },
   "records": [
     {
@@ -137,6 +137,51 @@
       "nextClose": 15320,
       "pct": 10.3,
       "highPct": 27.93
+    },
+    {
+      "date": "2026-12-22",
+      "name": "LG전자",
+      "group": "시초가 3",
+      "code": "066570",
+      "recDate": "2026-12-21",
+      "recPrice": 168600,
+      "openPrice": 169300,
+      "highPrice": 171000,
+      "lowPrice": 166500,
+      "nextClose": 168300,
+      "pct": -0.18,
+      "highPct": 1.42,
+      "lowPct": -1.25
+    },
+    {
+      "date": "2026-12-22",
+      "name": "현대글로비스",
+      "group": "시초가 3",
+      "code": "086280",
+      "recDate": "2026-12-21",
+      "recPrice": 225000,
+      "openPrice": 220500,
+      "highPrice": 232000,
+      "lowPrice": 220500,
+      "nextClose": 228000,
+      "pct": 1.33,
+      "highPct": 3.11,
+      "lowPct": -2.0
+    },
+    {
+      "date": "2026-12-22",
+      "name": "우리로",
+      "group": "시초가 3",
+      "code": "046970",
+      "recDate": "2026-12-21",
+      "recPrice": 7670,
+      "openPrice": 7580,
+      "highPrice": 7770,
+      "lowPrice": 7410,
+      "nextClose": 7490,
+      "pct": -2.35,
+      "highPct": 1.3,
+      "lowPct": -3.39
     }
   ]
 }
