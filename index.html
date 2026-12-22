@@ -2113,6 +2113,66 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
 }
 
+/* ============================================================
+   관심종목 테이블 (2026-12-23) — 📈 추천주결과 탭과 같은 고대비 카드형 표
+   · 한 행 = 둥근 다크 카드 + 왼쪽 등락 색 막대(상승 빨강 · 하락 파랑)
+   · 종목명 옆 그룹 배지(종배 · 시초가 · TOP3 · 토비PICK) · 현재가(종가) · 등락률 pill
+   · 메모(이유 | 가격대)는 행 아래 보조 줄 · 관리자는 [✎ 편집]으로 기존 입력 폼
+   ============================================================ */
+.wl-table{display:flex;flex-direction:column;gap:6px}
+.wl-thead,.wl-item{display:grid;grid-template-columns:minmax(0,1fr) 132px 110px;column-gap:10px;align-items:center}
+.wl-thead{padding:2px 12px 0 18px;font-size:12px;font-weight:850;color:var(--muted);letter-spacing:-.01em}
+.wl-thead span:nth-child(2),.wl-thead span:nth-child(3){text-align:right}
+.wl-rows{display:flex;flex-direction:column;gap:6px}
+.wl-item{padding:9px 12px 9px 13px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-left:4px solid var(--pf-flat);box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+html[data-theme="light"] .wl-item{background:rgba(15,23,42,.035);box-shadow:none}
+.wl-item.up{border-left-color:var(--pf-up)}
+.wl-item.dn{border-left-color:var(--pf-dn)}
+.wl-item.flat{border-left-color:var(--pf-flat)}
+.wl-name{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;min-width:0}
+.wl-nm{font-size:17px;font-weight:900;letter-spacing:-.035em;line-height:1.25;color:var(--text);word-break:keep-all}
+.wl-badge{display:inline-flex;align-items:center;flex:none;padding:2px 7px;border-radius:7px;font-size:11.5px;font-weight:850;
+  line-height:1.4;letter-spacing:-.01em;white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.05)}
+.wl-badge.g-close{color:#d4c2ff;background:rgba(167,139,250,.20);border-color:rgba(167,139,250,.58)}
+.wl-badge.g-open{color:#7df0bd;background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.55)}
+.wl-badge.g-top{color:#ffb48f;background:rgba(251,146,60,.18);border-color:rgba(251,146,60,.58)}
+.wl-badge.g-pick{color:#ffd86b;background:rgba(251,191,36,.17);border-color:rgba(251,191,36,.58)}
+html[data-theme="light"] .wl-badge.g-close{color:#5b21b6;background:rgba(139,92,246,.14);border-color:rgba(124,58,237,.42)}
+html[data-theme="light"] .wl-badge.g-open{color:#065f46;background:rgba(16,185,129,.16);border-color:rgba(5,150,105,.45)}
+html[data-theme="light"] .wl-badge.g-top{color:#9a3412;background:rgba(234,88,12,.14);border-color:rgba(234,88,12,.42)}
+html[data-theme="light"] .wl-badge.g-pick{color:#854d0e;background:rgba(217,119,6,.16);border-color:rgba(217,119,6,.45)}
+.wl-price{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;min-width:0;white-space:nowrap}
+.wl-px{font-size:19px;font-weight:900;letter-spacing:-.035em;color:var(--text);font-variant-numeric:tabular-nums}
+.wl-px.none{color:var(--faint);font-weight:800}
+.wl-won{font-size:12px;font-weight:800;color:var(--muted)}
+.wl-chg{display:flex;justify-content:flex-end;min-width:0}
+.wl-pct{display:inline-flex;align-items:center;justify-content:center;min-width:96px;padding:4px 6px;border-radius:8px;
+  font-size:14px;font-weight:900;line-height:1.3;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid transparent}
+.wl-pct.up{color:var(--pf-up);background:var(--pf-up-bg);border-color:var(--pf-up-line)}
+.wl-pct.dn{color:var(--pf-dn);background:var(--pf-dn-bg);border-color:var(--pf-dn-line)}
+.wl-pct.flat{color:var(--pf-flat);background:rgba(255,255,255,.06);border-color:var(--line)}
+html[data-theme="light"] .wl-pct.flat{background:rgba(15,23,42,.05)}
+.wl-note{grid-column:1 / -1;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line-2);
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 0;font-size:13px;line-height:1.55;letter-spacing:-.01em;
+  color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.wl-note .wl-why{flex:0 1 auto;margin-right:12px}
+.wl-note .wl-lv{flex:0 1 auto;font-weight:750;color:#c9d4e3}
+html[data-theme="light"] .wl-note .wl-lv{color:#1e293b}
+@media (max-width:760px){
+  .wl-thead,.wl-item{grid-template-columns:minmax(0,1fr) 94px 82px;column-gap:6px}
+  .wl-thead{padding:1px 8px 0 12px;font-size:10.5px}
+  .wl-item{padding:8px 8px 8px 9px;border-radius:11px}
+  .wl-rows,.wl-table{gap:5px}
+  .wl-nm{font-size:15px}
+  .wl-badge{font-size:10px;padding:1px 6px;border-radius:6px}
+  .wl-px{font-size:16px}
+  .wl-won{font-size:10.5px}
+  .wl-pct{font-size:12.5px;min-width:0;padding:3px 4px;border-radius:7px}
+  .wl-note{font-size:12px;line-height:1.5;margin-top:5px;padding-top:5px}
+  .wl-note .wl-why{flex-basis:100%;margin-right:0}
+}
+
 </style>
 </head>
 <body>
@@ -2771,6 +2831,7 @@ const state = {
   gallery: {},   // 'YYYY-MM' → { best:[item], worst:[item] }
   galTomb: {},   // 'YYYY-MM' → { '이미지@날짜': 삭제시각 } — 기기 사이에서 지운 항목이 되살아나지 않게
   ui: { date: '', month: '', monthlyMonth: '', tab: 'scenario', viewer: null, gal: null, usEdit: false, studyQuery: '', pendingKind: null, reader: null,
+        watchEdit: false, watchSig: '',
         perf: null, perfLoaded: false, perfLoading: false, perfGroup: '전체', monthlyFilter: '' },
   v2Checked: false,
   pub: { publishedAt: '', count: 0 }
@@ -4341,6 +4402,7 @@ async function loadMarketDoc(quiet) {
     const data = await res.json();
     if (!data || typeof data !== 'object') throw new Error('bad-json');
     marketDoc = data;
+    syncWatchQuotes();
     return marketDoc;
   } catch (err) {
     if (!quiet) toast('지수를 불러오지 못했어요 · market.json 응답을 확인해 주세요');
@@ -4450,20 +4512,76 @@ function startMarketPoll() {
 
 function quoteOf(name) {
   const q = marketDoc && marketDoc.watchlist_quotes;
-  const key = String(name || '').replace(/\s+/g, '').toUpperCase();
-  if (!q || !key) return null;
+  const raw = String(name || '').trim();
+  const cm = raw.match(/\((\d{6})\)/);
+  const code = cm ? cm[1] : (/^\d{6}$/.test(raw.replace(/\s+/g, '')) ? raw.replace(/\s+/g, '') : '');
+  const key = raw.replace(/\(\d{6}\)$/, '').replace(/\s+/g, '').toUpperCase();
+  if (!q || (!key && !code)) return null;
   const list = Array.isArray(q) ? q : Object.keys(q).map(function (k) { return Object.assign({ name: k }, q[k] || {}); });
   for (let i = 0; i < list.length; i++) {
     const it = list[i] || {};
     const n = String(it.name || it.stockName || '').replace(/\s+/g, '').toUpperCase();
-    if (n !== key) continue;
+    const hitByCode = !!(code && String(it.code || '').trim() === code);
+    if (n !== key && !hitByCode) continue;
     const val = it.value != null ? it.value : (it.price != null ? it.price : it.closePrice);
     const pctRaw = it.pct != null ? it.pct : (it.change_pct != null ? it.change_pct : it.fluctuationsRatio);
     const pct = (pctRaw == null || pctRaw === '' || !isFinite(Number(pctRaw))) ? null : Number(pctRaw);
     if (val == null || String(val).trim() === '') return null;
-    return { value: String(val).trim(), pct: pct };
+    return { value: String(val).trim(), pct: pct, asOf: String(it.as_of || it.asOf || '').trim() };
   }
   return null;
+}
+
+/* 관심종목 메모 앞머리의 그룹 태그([종배]·[시초가]·[TOP3]·[토비PICK])를 배지로 나눈다.
+   태그가 없으면(일반 개인 종목) 배지를 달지 않고 메모 전체를 보조 줄로 보여 준다. */
+function watchMemoParts(memo) {
+  const raw = String(memo == null ? '' : memo).trim();
+  let label = '', rest = raw;
+  if (raw) {
+    const m = raw.match(/^\[([^\]\n]{1,18})\]\s*/);
+    const m2 = m ? null : raw.match(/^(종배|종가배팅|시초가|TOP\s*3|토비\s*PICK\d*)(?=\s|[|·:\-])/i);
+    if (m) { label = m[1].replace(/\s+/g, ' ').trim(); rest = raw.slice(m[0].length).trim(); }
+    else if (m2) { label = m2[1].replace(/\s+/g, ' ').trim(); rest = raw.slice(m2[0].length).replace(/^[\s|·:\-]+/, '').trim(); }
+  }
+  const key = label.toUpperCase().replace(/\s+/g, '');
+  let kind = '';
+  if (label) {
+    if (/^(종배|종가배팅)\d*$/.test(key)) kind = 'close';
+    else if (/^시초가/.test(key)) kind = 'open';
+    else if (/^(TOP|리포트TOP)\d*$/.test(key)) kind = 'top';
+    else if (/^(토비PICK|토비픽|PICK)\d*$/.test(key)) kind = 'pick';
+    else kind = 'neutral';
+  }
+  let why = rest, levels = '';
+  if (rest) {
+    const bar = rest.search(/\s*[|｜]\s*/);
+    if (bar >= 0) {
+      why = rest.slice(0, bar).trim();
+      levels = rest.slice(bar).replace(/^\s*[|｜]\s*/, '').trim();
+    }
+  }
+  return { tag: label, kind: kind, note: rest, why: why, levels: levels };
+}
+
+function watchQuoteSig(wl) {
+  return (wl || []).map(function (w) {
+    const q = quoteOf(w && w.name);
+    return q ? (q.value + '|' + (q.pct == null ? '' : q.pct)) : '-';
+  }).join(',');
+}
+
+/* market.json을 새로 읽었을 때, 관심종목 표의 현재가·등락률만 바뀌었으면 표를 다시 그린다.
+   입력 중이거나(포커스) 표가 그대로면 건드리지 않는다. */
+function syncWatchQuotes() {
+  if (!state.ready || isLocked()) return;
+  if (state.ui.tab !== 'scenario' || state.ui.watchEdit) return;
+  const e = entryOf(state.ui.date);
+  const wl = e && e.scenario ? e.scenario.watchlist : null;
+  if (!wl || !wl.length) return;
+  if (watchQuoteSig(wl) === state.ui.watchSig) return;
+  const act = document.activeElement;
+  if (act && act.closest && act.closest('#panel') && /^(INPUT|TEXTAREA|SELECT)$/.test(act.tagName)) return;
+  renderPanel();
 }
 
 function usView() {
@@ -5005,14 +5123,58 @@ function scenarioHTML(e, ds) {
   const s = e.scenario;
   const wl = s.watchlist;
   const checked = s.rules.filter(function (r) { return r.done; }).length;
+  const quotes = wl.map(function (w) { return quoteOf(w.name); });
+  state.ui.watchSig = watchQuoteSig(wl);
+
+  /* 뷰 — 📈 추천주결과 탭과 같은 고대비 카드형 테이블 (게스트는 언제나 이 화면) */
+  const viewRows = wl.map(function (w, i) {
+    const name = String(w.name || '').trim();
+    const parts = watchMemoParts(w.memo);
+    const q = quotes[i];
+    const pct = (q && q.pct != null && isFinite(Number(q.pct))) ? Number(q.pct) : null;
+    const dir = pct == null ? 'flat' : (pct > 0 ? 'up' : (pct < 0 ? 'dn' : 'flat'));
+    const badge = parts.tag ? '<span class="wl-badge g-' + parts.kind + '">' + esc(parts.tag) + '</span>' : '';
+    const price = q
+      ? '<span class="wl-px num">' + esc(q.value) + '</span><span class="wl-won">원</span>'
+      : '<span class="wl-px none">—</span>';
+    const pctHtml = pct == null
+      ? '<span class="wl-pct flat">—</span>'
+      : (pct > 0 ? '<span class="wl-pct up">▲ ' + pfSigned(pct) + '</span>'
+        : (pct < 0 ? '<span class="wl-pct dn">▼ ' + pfSigned(pct) + '</span>'
+          : '<span class="wl-pct flat">0.00%</span>'));
+    const note = parts.note
+      ? '<div class="wl-note" role="cell">' +
+          (parts.why ? '<span class="wl-why">' + esc(parts.why) + '</span>' : '') +
+          (parts.levels ? '<span class="wl-lv">' + esc(parts.levels) + '</span>' : '') +
+        '</div>'
+      : '';
+    return '<div class="wl-item ' + dir + '" role="row" data-wq-row="' + i + '">' +
+      '<div class="wl-name" role="cell"><b class="wl-nm">' + (name ? esc(name) : '<span style="color:var(--faint)">(종목명 없음)</span>') + '</b>' + badge + '</div>' +
+      '<div class="wl-price" role="cell">' + price + '</div>' +
+      '<div class="wl-chg" role="cell">' + pctHtml + '</div>' +
+      note +
+      '</div>';
+  }).join('');
+  const viewTable = wl.length
+    ? '<div class="wl-table" role="table" aria-label="오늘의 관심종목">' +
+        '<div class="wl-thead" role="row">' +
+          '<span role="columnheader">종목명</span>' +
+          '<span role="columnheader">현재가 (종가)</span>' +
+          '<span role="columnheader">등락률</span>' +
+        '</div>' +
+        '<div class="wl-rows" role="rowgroup">' + viewRows + '</div>' +
+      '</div>'
+    : '<div class="empty">아직 관심종목이 없습니다 · <b style="color:var(--muted)">+ 종목 추가</b>로 최대 ' + WATCH_MAX + '종목까지 적어 두세요</div>';
+
+  /* 편집 — 관리자 [✎ 편집] 토글에서만 여는 기존 인라인 입력 폼 */
   const rows = wl.map(function (w, i) {
-    const q = quoteOf(w.name);
+    const q = quotes[i];
     const quote = q
       ? '<div class="wl-quote"><b class="num">' + esc(q.value) + '</b><span class="' + tone(q.pct) + '">' + (q.pct == null ? '' : fmtPct(q.pct)) + '</span></div>'
       : '<div class="wl-quote"><span class="none">' + (String(w.name || '').trim() ? '—' : '시세 없음') + '</span></div>';
     return '<div class="wl-row' + (String(w.memo || '').trim() ? ' has-memo' : '') + '">' +
       '<input class="name" data-model="scenario.watchlist.' + i + '.name" value="' + esc(w.name) + '" placeholder="종목명" aria-label="관심종목 이름">' +
-      '<input class="memo" data-model="scenario.watchlist.' + i + '.memo" value="' + esc(w.memo) + '" placeholder="메모 · 타점 (예: 09:20 눌림 318,500)" aria-label="관심종목 메모">' +
+      '<input class="memo" data-model="scenario.watchlist.' + i + '.memo" value="' + esc(w.memo) + '" placeholder="메모 · 타점 (예: [시초가] 시초 10,080 위 유지 | 목표 11,500 · 손절 9,500)" aria-label="관심종목 메모">' +
       quote +
       '<button type="button" class="icon-btn" data-act="del-watch" data-i="' + i + '" aria-label="관심종목 삭제">' + icoTrash + '</button>' +
       '</div>';
@@ -5027,6 +5189,13 @@ function scenarioHTML(e, ds) {
   }).join('');
 
   const hasQuotes = !!(marketDoc && marketDoc.watchlist_quotes);
+  const quoted = quotes.filter(Boolean).length;
+  const asOf = ((quotes.filter(function (q) { return q && q.asOf; })[0]) || {}).asOf || '';
+  const quoteSub = wl.length
+    ? (quoted
+      ? '시세 반영 <b>' + quoted + '</b> / ' + wl.length + '종목' + (asOf ? ' · 기준 ' + esc(asOf) : '') + ' · 시세가 아직 없으면 — 로 표시'
+      : '아직 이 종목들의 시세가 없습니다 — market.json의 watchlist_quotes에 들어오면 현재가·등락률이 자동으로 붙습니다(수치를 지어내지 않습니다)')
+    : '';
   const watch = s.watchImages || [];
 
   return '' +
@@ -5040,14 +5209,15 @@ function scenarioHTML(e, ds) {
     '<div class="block" id="block-watch">' +
     '  <div class="block-head"><h3>📌 오늘의 관심종목</h3>' +
     '    <div class="head-tools">' +
-    '      <span class="hint"><b>' + wl.length + '</b> / ' + WATCH_MAX + '종목 · 종목명과 메모·타점</span>' +
+    '      <span class="hint"><b>' + wl.length + '</b> / ' + WATCH_MAX + '종목</span>' +
+    '      <button type="button" class="btn btn-sm admin-only ' + (state.ui.watchEdit ? 'btn-primary' : 'btn-ghost') + '" data-act="watch-edit" aria-pressed="' + (state.ui.watchEdit ? 'true' : 'false') + '">' + (state.ui.watchEdit ? '✓ 편집 완료' : '✎ 편집') + '</button>' +
     '      <button type="button" class="btn btn-sm admin-only" data-act="add-watch"' + (wl.length >= WATCH_MAX ? ' disabled' : '') + '>+ 종목 추가</button>' +
     '    </div>' +
     '  </div>' +
-    '  <div class="wl">' +
-    (wl.length ? rows : '<div class="empty">아직 관심종목이 없습니다 · <b style="color:var(--muted)">+ 종목 추가</b>로 최대 ' + WATCH_MAX + '종목까지 적어 두세요</div>') +
-    '  </div>' +
-    (hasQuotes ? '<div class="block-sub" style="margin:8px 0 0"><span>현재가·등락률은 market.json의 watchlist_quotes에서 이름이 같은 종목에 자동으로 붙습니다</span></div>' : '<div class="block-sub" style="margin:8px 0 0"><span>시세 파일에 관심종목 시세가 없으면 현재가는 비어 있습니다(수치를 지어내지 않습니다)</span></div>') +
+    (state.ui.watchEdit
+      ? '  <div class="wl">' + (wl.length ? rows : '<div class="empty">아직 관심종목이 없습니다 · <b style="color:var(--muted)">+ 종목 추가</b>로 최대 ' + WATCH_MAX + '종목까지 적어 두세요</div>') + '</div>'
+      : '  ' + viewTable) +
+    (quoteSub ? '  <div class="block-sub" style="margin:8px 0 0"><span>' + quoteSub + '</span></div>' : '') +
     '  <details class="kiwoom">' +
     '    <summary>🧾 키움 관심종목 목록 캡처 ' + (watch.length ? '(' + watch.length + '장)' : '(선택)') + '</summary>' +
     '    <div class="body">' + dropzoneHTML('watch', '관심종목 목록 스크린샷 추가', '키움 MTS 관심종목 화면 캡처') + thumbsHTML('watch', watch, null) + '</div>' +
@@ -7828,9 +7998,15 @@ function handleClick(el, ev) {
     case 'us-cancel': state.ui.usEdit = false; renderMarketFixed(); break;
     case 'us-save': if (!guest) saveUsForm(); break;
 
+    case 'watch-edit':
+      if (guest) break;
+      state.ui.watchEdit = !state.ui.watchEdit;
+      renderPanel();
+      break;
     case 'add-watch':
       if (guest) break;
       if (e.scenario.watchlist.length >= WATCH_MAX) { toast('관심종목은 최대 ' + WATCH_MAX + '종목까지예요'); break; }
+      state.ui.watchEdit = true;
       e.scenario.watchlist.push({ name: '', memo: '' });
       claimEntry(e);
       renderPanel(); refreshDerived(); saveSoon();
