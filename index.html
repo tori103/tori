@@ -1369,6 +1369,7 @@ html[data-theme="light"] .ml-date .dow{color:var(--text)}
 .ml-thumb{position:relative;aspect-ratio:4/3;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#070a0f;cursor:zoom-in}
 .ml-thumb:hover{border-color:rgba(255,198,92,.45)}
 .ml-thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+img[data-img-state="missing"]{cursor:pointer}
 .ml-thumb .ml-badge{position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:6px;font-size:8.5px;font-weight:850;letter-spacing:.02em;
   color:#04140d;background:rgba(62,224,161,.92);box-shadow:0 6px 14px -8px #000}
 .ml-thumb.bad .ml-badge{color:#24040a;background:rgba(255,122,148,.94)}
@@ -2525,6 +2526,12 @@ const IMG_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent
   '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
   '<rect width="320" height="200" fill="#0b1220"/>' +
   '<text x="160" y="100" fill="#5b6b80" font-family="sans-serif" font-size="13" text-anchor="middle">☁️ 이미지 불러오는 중…</text></svg>');
+/* 관리자 모드에서 비공개 저장소에도, 발행된 guest/images에도 없는 이미지 자리 */
+const IMG_MISSING = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
+  '<rect width="320" height="200" fill="#0b1220"/>' +
+  '<text x="160" y="94" fill="#93a1b5" font-family="sans-serif" font-size="13" text-anchor="middle">이미지 없음</text>' +
+  '<text x="160" y="116" fill="#5b6b80" font-family="sans-serif" font-size="11" text-anchor="middle">눌러서 다시 불러오기</text></svg>');
 
 const $  = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
@@ -3115,27 +3122,36 @@ function idbImgDel(key) {
    ① 캐시에 남아 있던 base64(src)를 IndexedDB로 옮기고 캐시는 가볍게 다시 쓴다(이전 버전 마이그레이션)
    ② src 없이 저장된 이미지는 IndexedDB에서 즉시 채워 GitHub에 다시 묻지 않고 바로 그린다. */
 let imgHydrating = false;
+let imgHydratingN = 0;
+function imgHydratingBegin() { imgHydratingN++; imgHydrating = true; }
+function imgHydratingEnd() { imgHydratingN = Math.max(0, imgHydratingN - 1); imgHydrating = imgHydratingN > 0; }
 async function initImageCache() {
-  if (state.mode === 'guest') { imgHydrating = false; return; }
+  if (state.mode === 'guest') { imgHydratingN = 0; imgHydrating = false; return; }
   const imgs = [];
-  eachImage(function (im) { imgs.push(im); });
   let moved = 0, filled = 0;
-  imgHydrating = true;
-  for (let i = 0; i < imgs.length; i++) {
-    const im = imgs[i];
-    const key = imgKey(im);
-    if (!key) continue;
-    if (im.src) {
-      if (await idbImgPut(im)) moved++;
-    } else {
-      const v = await idbImgGet(key);
-      if (v && v.src) { im.src = v.src; imgSaved.add(key); filled++; }
+  imgHydratingBegin();
+  try {
+    eachImage(function (im) { imgs.push(im); });
+    for (let i = 0; i < imgs.length; i++) {
+      const im = imgs[i];
+      const key = imgKey(im);
+      if (!key) continue;
+      if (im.src) {
+        if (await idbImgPut(im)) moved++;
+      } else {
+        const v = await idbImgGet(key);
+        if (v && v.src) { im.src = v.src; imgSaved.add(key); filled++; }
+      }
     }
+    if (moved) save({ skipCloud: true });          // base64를 캐시에서 덜어 낸다
+    if (filled) paintImageSrcs();                  // IndexedDB에서 채운 이미지로 다시 그린다
+  } catch (err) {
+    console.warn('[ttsl] 이미지 캐시 준비 실패', err);
+  } finally {
+    /* 어떤 예외가 나도 imgHydrating이 true로 남아 이미지 요청이 영영 막히지 않게 한다 */
+    imgHydratingEnd();
+    hydrateImages();                               // 캐시에 없는 이미지만 GitHub에 요청한다
   }
-  imgHydrating = false;
-  if (moved) save({ skipCloud: true });          // base64를 캐시에서 덜어 낸다
-  if (filled) paintImageSrcs();                  // IndexedDB에서 채운 이미지로 다시 그린다
-  hydrateImages();                               // 캐시에 없는 이미지만 GitHub에 요청한다
   return { moved: moved, filled: filled };
 }
 
@@ -3438,24 +3454,69 @@ function ghErrText(err) {
    ============================================================ */
 const imageUrlCache = new Map();
 const imageLoading = new Set();
+const imgMissing = new Set();        // 비공개 저장소에도, 발행된 guest/images에도 없는 이미지(원격 경로)
+const imgRetryAfter = new Map();     // 실패한 이미지는 잠시 뒤 다시 시도한다 (원격 경로 → 시각)
+const IMG_RETRY_MS = 20000;
+let imgGhPauseUntil = 0;             // GitHub 이미지 요청이 403·네트워크 오류로 실패하면 잠시 쉬고 폴백한다
+const IMG_NET_MAX = 6;               // GitHub REST API 동시 요청 최대 6개
+let imgNetActive = 0;
+const imgNetQueue = [];
+function imgNetRun(task) {
+  return new Promise(function (resolve, reject) {
+    imgNetQueue.push({ task: task, resolve: resolve, reject: reject });
+    imgNetPump();
+  });
+}
+function imgNetPump() {
+  while (imgNetActive < IMG_NET_MAX && imgNetQueue.length) {
+    (function (job) {
+      imgNetActive++;
+      let p;
+      try { p = Promise.resolve(job.task()); } catch (err) { p = Promise.reject(err); }
+      p.then(function (v) { job.resolve(v); }, function (err) { job.reject(err); })
+        .then(function () { imgNetActive--; imgNetPump(); });
+    })(imgNetQueue.shift());
+  }
+}
+/* 발행된 게스트 이미지(./guest/images/…)가 실제로 있는지 확인한다. 있으면 주소를 imageUrlCache에 넣는다. */
+function probeGuestImage(path, url) {
+  return new Promise(function (resolve) {
+    let settled = false;
+    const done = function (ok) { if (settled) return; settled = true; resolve(ok); };
+    const finishOk = function () {
+      imageUrlCache.set(path, url);
+      imgMissing.delete(path);
+      imgRetryAfter.delete(path);
+      paintImageSrcs();
+      done(true);
+    };
+    const probe = new Image();
+    probe.onload = function () { if (probe.naturalWidth > 0) finishOk(); else done(false); };
+    probe.onerror = function () { done(false); };
+    probe.src = url;
+    setTimeout(function () { done(false); }, 20000);
+  });
+}
 
 function imgSrc(im) {
   if (!im) return IMG_PLACEHOLDER;
   if (state.mode === 'guest' && im.remote) return './guest/' + im.remote;
   if (im.src) return im.src;
   if (im.remote && imageUrlCache.has(im.remote)) return imageUrlCache.get(im.remote);
+  if (im.remote && imgMissing.has(im.remote)) return IMG_MISSING;
   return IMG_PLACEHOLDER;
 }
 function eachImage(fn) {
   Object.keys(state.entries).forEach(function (d) {
     const e = state.entries[d];
     if (!e) return;
-    [['watch', e.scenario.watchImages], ['good', e.journal.good], ['bad', e.journal.bad], ['legacy', e.journal.legacy]]
+    [['watch', e.scenario && e.scenario.watchImages], ['good', e.journal && e.journal.good], ['bad', e.journal && e.journal.bad], ['legacy', e.journal && e.journal.legacy]]
       .forEach(function (p) { (p[1] || []).forEach(function (im) { fn(im, d, p[0]); }); });
   });
   Object.keys(state.gallery).forEach(function (m) {
+    const gm = state.gallery[m] || {};
     GAL_KEYS.forEach(function (k) {
-      (state.gallery[m][k] || []).forEach(function (im) { fn(im, '', 'gallery'); });
+      (gm[k] || []).forEach(function (im) { fn(im, '', 'gallery'); });
     });
   });
 }
@@ -3473,30 +3534,64 @@ async function ensureRemoteImage(im) {
   if (state.mode === 'guest') return;
   if (!im || im.src || !im.remote) return;
   if (imgHydrating) return;                       // IndexedDB에서 먼저 찾아보는 중
-  if (imageUrlCache.has(im.remote) || imageLoading.has(im.remote) || !ghReady()) return;
-  imageLoading.add(im.remote);
+  const p = im.remote;
+  if (imageUrlCache.has(p) || imageLoading.has(p)) return;
+  if ((imgRetryAfter.get(p) || 0) > Date.now()) return;
+  imageLoading.add(p);
   try {
     /* 이 기기에 이미 받아 둔 원본(IndexedDB)이 있으면 GitHub에 묻지 않는다 */
-    const cached = await idbImgGet(im.remote);
+    const cached = await idbImgGet(p);
     if (cached && cached.src) {
       im.src = cached.src;
-      imgSaved.add(im.remote);
+      imgSaved.add(p);
+      imgMissing.delete(p);
       return;
     }
-    const f = await ghGetFileIn(im.remote);
-    if (f) {
-      const b64 = (f.content && f.encoding === 'base64') ? f.content : await ghBlobIn(f.sha);
-      if (b64) {
-        imageUrlCache.set(im.remote, URL.createObjectURL(new Blob([b64ToBytes(b64)], { type: imageMime(im.remote) })));
-        /* 받은 원본은 IndexedDB에 모아 둔다 — 다음에 열 때 GitHub에 다시 묻지 않고 바로 그린다 */
-        idbImgPut({ id: im.id, remote: im.remote, w: im.w, h: im.h, ts: im.ts,
-                    src: 'data:' + imageMime(im.remote) + ';base64,' + b64 });
+    let got = false;
+    if (ghReady() && Date.now() >= imgGhPauseUntil) {
+      try {
+        /* 비공개 저장소에서 먼저 받는다 — 동시 요청은 큐로 6개까지만 보낸다 */
+        const b64 = await imgNetRun(async function () {
+          if (Date.now() < imgGhPauseUntil) return '';
+          try {
+            const f = await ghGetFileIn(p);
+            if (!f) return '';
+            return (f.content && f.encoding === 'base64') ? f.content : await ghBlobIn(f.sha);
+          } catch (err) {
+            if (err && (err.status === 401 || err.status === 403 || err.kind === 'network')) {
+              imgGhPauseUntil = Date.now() + 60000;   // 403(속도 제한)·네트워크 오류면 잠시 쉬고 게스트 발행본으로 넘어간다
+            }
+            throw err;
+          }
+        });
+        if (b64) {
+          imageUrlCache.set(p, URL.createObjectURL(new Blob([b64ToBytes(b64)], { type: imageMime(p) })));
+          /* 받은 원본은 IndexedDB에 모아 둔다 — 다음에 열 때 GitHub에 다시 묻지 않고 바로 그린다 */
+          idbImgPut({ id: im.id, remote: p, w: im.w, h: im.h, ts: im.ts,
+                      src: 'data:' + imageMime(p) + ';base64,' + b64 });
+          imgMissing.delete(p);
+          imgRetryAfter.delete(p);
+          got = true;
+        }
+      } catch (err) {
+        console.warn('[ttsl] 클라우드 이미지 불러오기 실패', p, err);
+      }
+    }
+    if (!got) {
+      /* 토큰이 없거나 GitHub 요청이 실패하면 발행된 guest/images 경로로 폴백한다.
+         거기에도 없으면(미발행 이미지) ‘이미지 없음’으로 표시하고 잠시 뒤 다시 시도할 수 있게 둔다. */
+      const ok = await probeGuestImage(p, './guest/' + p);
+      if (!ok) {
+        imgMissing.add(p);
+        imgRetryAfter.set(p, Date.now() + IMG_RETRY_MS);
       }
     }
   } catch (err) {
-    console.warn('[ttsl] 클라우드 이미지 불러오기 실패', im.remote, err);
+    console.warn('[ttsl] 이미지 불러오기 실패', p, err);
+    imgMissing.add(p);
+    imgRetryAfter.set(p, Date.now() + IMG_RETRY_MS);
   } finally {
-    imageLoading.delete(im.remote);
+    imageLoading.delete(p);
     paintImageSrcs();
   }
 }
@@ -3512,17 +3607,32 @@ function hydrateImages(root) {
 function paintImageSrcs() {
   $$('img[data-remote]').forEach(function (el) {
     const p = el.getAttribute('data-remote');
-    if (p && imageUrlCache.has(p)) {
-      const u = imageUrlCache.get(p);
-      if (el.getAttribute('src') !== u) el.setAttribute('src', u);
+    if (!p) return;
+    let u = '';
+    if (imageUrlCache.has(p)) u = imageUrlCache.get(p);   // GitHub에서 받은 원본 · 발행분(./guest/…) 폴백
+    else if (imgMissing.has(p)) u = IMG_MISSING;          // 비공개 저장소에도 발행분에도 없음
+    else {
+      const im = findImageByRemote(p);
+      if (im && im.src) u = imgSrc(im);                   // IndexedDB에서 채운 원본
     }
+    if (!u) return;                                       // 아직 불러오는 중 — 자리표시자를 그대로 둔다
+    if (u === IMG_MISSING) {
+      if (el.getAttribute('data-img-state') !== 'missing') el.setAttribute('data-img-state', 'missing');
+    } else if (el.getAttribute('data-img-state')) {
+      el.removeAttribute('data-img-state');
+    }
+    if (el.getAttribute('src') !== u) el.setAttribute('src', u);
   });
   /* IndexedDB에서 늦게 채운 base64도 자리표시자 없이 바로 보이게 한다 */
   $$('img[data-img]').forEach(function (el) {
     const im = findImageById(el.getAttribute('data-img'));
     if (!im) return;
     const u = imgSrc(im);
-    if (u && el.getAttribute('src') !== u) el.setAttribute('src', u);
+    if (u && el.getAttribute('src') !== u) {
+      el.setAttribute('src', u);
+      if (u === IMG_MISSING) el.setAttribute('data-img-state', 'missing');
+      else if (el.getAttribute('data-img-state')) el.removeAttribute('data-img-state');
+    }
   });
   if (state.ui.viewer) renderViewer();
   if (state.ui.gal) renderGallery();
@@ -6982,7 +7092,7 @@ function monthLogThumbs(row) {
       out.push('<div class="ml-item">' +
         '<button type="button" class="ml-thumb ' + p[0] + '" data-act="ml-open" data-kind="' + p[0] +
         '" data-date="' + row.date + '" data-id="' + esc(im.id) + '" aria-label="' + dateLong(row.date) + ' ' + p[1] + ' 차트 크게 보기">' +
-        '<img src="' + esc(imgSrc(im)) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
+        '<img src="' + esc(imgSrc(im)) + '" data-img="' + esc(im.id) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
         '<span class="ml-badge">' + p[1] + '</span></button>' +
         ((im.tags && im.tags.length) ? '<div class="ml-tags">' + im.tags.map(function (t) {
           return '<span class="tag-chip on' + (BAD_TAGS.indexOf(t) >= 0 ? ' bad' : '') + '">' + esc(t) + '</span>';
@@ -7079,7 +7189,7 @@ function monthlyThumbsHTML(row, luSet) {
       const fire = luSet && luSet[im.id] ? '<span class="mly-fire" aria-label="상한가">상한가</span>' : '';
       out.push('<button type="button" class="ml-thumb ' + p[0] + '" data-act="ml-open" data-kind="' + p[0] +
         '" data-date="' + row.date + '" data-id="' + esc(im.id) + '" aria-label="' + dateLong(row.date) + ' ' + p[1] + ' 차트 크게 보기">' +
-        '<img src="' + esc(imgSrc(im)) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
+        '<img src="' + esc(imgSrc(im)) + '" data-img="' + esc(im.id) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
         '<span class="ml-badge">' + p[1] + '</span>' + fire + '</button>');
     });
   });
@@ -7150,7 +7260,7 @@ function monthlyFilterThumb(kind, ds, im, luSet) {
   const rm = (im.remote && state.mode !== 'guest') ? ' data-remote="' + esc(im.remote) + '"' : '';
   return '<button type="button" class="ml-thumb ' + kind + '" data-act="ml-open" data-kind="' + kind + '" data-date="' + ds + '" data-id="' + esc(im.id) +
     '" data-mlyf="' + (state.ui.monthlyFilter || '') + '" aria-label="' + dateLong(ds) + ' ' + label + ' 차트 크게 보기">' +
-    '<img src="' + esc(imgSrc(im)) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
+    '<img src="' + esc(imgSrc(im)) + '" data-img="' + esc(im.id) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
     '<span class="ml-badge">' + (kind === 'good' ? 'Good-T' : (kind === 'bad' ? 'Bad-T' : '🔥 상한가')) + '</span>' + fire + '</button>';
 }
 function monthlyFilteredHTML(month, filter) {
@@ -7179,7 +7289,7 @@ function monthlyFilteredHTML(month, filter) {
                           : { id: x.id, remote: galRemote(x) || x.remote, src: x.src, name: (x.name || '차트') };
         const rm = (im.remote && state.mode !== 'guest') ? ' data-remote="' + esc(im.remote) + '"' : '';
         return '<button type="button" class="ml-thumb limitUp" data-act="lf-open" data-id="' + esc(x.id) + '" data-date="' + ds + '" data-month="' + esc(month) + '" aria-label="' + dateLong(ds) + ' 🔥 상한가 차트 크게 보기">' +
-          '<img src="' + esc(galSrc(x)) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
+          '<img src="' + esc(galSrc(x)) + '" data-img="' + esc(im.id) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
           '<span class="ml-badge">🔥 상한가</span></button>';
       }).join('');
     } else {
@@ -7341,7 +7451,7 @@ function rdThumbs(items, kind, ds) {
     return '<button type="button" class="ml-thumb ' + kind + '" data-act="ml-open" data-kind="' + kind +
       '" data-date="' + ds + '" data-id="' + esc(im.id) + '" aria-label="' + dateLong(ds) + ' ' +
       (kind === 'good' ? 'Good-T' : 'Bad-T') + ' 차트 크게 보기">' +
-      '<img src="' + esc(imgSrc(im)) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
+      '<img src="' + esc(imgSrc(im)) + '" data-img="' + esc(im.id) + '"' + rm + ' alt="' + esc(im.name || '차트') + '">' +
       '<span class="ml-badge">' + (kind === 'good' ? 'Good-T' : 'Bad-T') + '</span></button>';
   }).join('');
 }
@@ -7862,6 +7972,23 @@ function bindEvents() {
     if (!el) return;
     handleClick(el, ev);
   });
+
+  /* ‘이미지 없음’ 자리를 누르면 그 이미지만 다시 불러와 본다 */
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if (!t || t.tagName !== 'IMG' || t.getAttribute('data-img-state') !== 'missing') return;
+    if (state.mode === 'guest') return;
+    const p = t.getAttribute('data-remote');
+    if (!p) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    imgRetryAfter.delete(p);
+    imgMissing.delete(p);
+    imgGhPauseUntil = 0;
+    const im = findImageByRemote(p);
+    if (im) ensureRemoteImage(im);
+    hydrateImages();
+  }, true);
 
   document.addEventListener('input', function (ev) {
     const el = ev.target;
