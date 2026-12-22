@@ -508,6 +508,8 @@ html[data-theme="light"] .topbar::after{background:linear-gradient(180deg, rgba(
 .brand-text small::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gain);box-shadow:0 0 0 3px rgba(62,224,161,.15)}
 /* 액션 버튼은 다음 줄 우측 정렬 */
 .top-actions{grid-column:2;grid-row:2;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:nowrap}
+/* 날짜 바에서 옮겨 온 ★ Best 10 · ⚠ Worst 5 · 🔥 상한가 — 토리 사진 바로 옆 둘째 줄 왼쪽에 한 줄로 */
+.hdr-picks{grid-column:2;grid-row:2;justify-self:start;display:flex;align-items:center;gap:9px;flex-wrap:nowrap;min-width:0}
 .sync-badge{display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 12px;border-radius:999px;
   border:1px solid var(--line);font-size:11.5px;font-weight:750;background:rgba(255,255,255,.03);color:var(--muted);white-space:nowrap;transition:all .16s}
 .sync-badge:hover{border-color:rgba(255,255,255,.18)}
@@ -1609,6 +1611,13 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
  */
 
 /* ============================================================ 반응형 */
+/* 좁은 데스크톱·태블릿(1120px 이하): 왼쪽 3버튼과 오른쪽 액션 버튼이 한 줄에서 겹치지 않게 액션 버튼을 다음 줄 전체 폭으로 내린다 */
+@media (max-width:1120px){
+  .topbar-inner{grid-template-rows:auto auto auto;row-gap:8px}
+  .brand-left{grid-row:1 / span 2}
+  .hdr-picks{grid-column:2;grid-row:2}
+  .top-actions{grid-column:1 / -1;grid-row:3}
+}
 @media (max-width:1080px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .col-side{order:2}
@@ -1632,12 +1641,18 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .tori-bubble.is-lock{left:calc(50% + 46px);top:18px;max-width:min(320px, calc(50% - 46px))}
   .ml-thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
   .monthlog-body{padding:11px 11px 14px}
-  .brand-text{flex:0 1 auto;padding-left:8px;margin-top:0}
+  .topbar-inner{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto}
+  .brand-left{grid-column:1;grid-row:1 / span 2}
+  .brand-text{grid-column:2;grid-row:1;flex:0 1 auto;padding-left:8px;margin-top:0}
   .brand-text b{font-size:clamp(12.5px,3.72vw,14.5px)}
   .brand-text small{font-size:9.5px;margin-top:2px}
-  .top-actions{gap:4px;width:100%;flex:1 0 100%;justify-content:space-between}
+  .top-actions{grid-column:2;grid-row:2;gap:4px;width:100%;justify-content:space-between}
   /* 게스트는 배지·자물쇠 두 개뿐 — 오른쪽 끝에 붙여 게스트 배지를 자물쇠 바로 왼쪽에 둔다(말풍선과 겹침 방지) */
   html[data-mode="guest"] .top-actions{justify-content:flex-end;gap:8px}
+  /* Best 10 · Worst 5 · 🔥 상한가 — 모바일에서는 헤더 맨 아래 한 줄 3열로 고르게 */
+  .hdr-picks{grid-column:1 / -1;grid-row:3;justify-self:stretch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+  .hdr-picks .btn-pick{min-width:0;justify-content:center;height:32px;padding:0 6px;gap:5px;font-size:11px;white-space:nowrap;letter-spacing:-0.03em}
+  .hdr-picks .btn-pick b{font-size:9.5px;padding:1px 4px;border-radius:6px}
   .top-actions .lbl{display:none}
   .sync-badge .sy-txt{display:none}
   .sync-badge{padding:0 8px}
@@ -1650,12 +1665,8 @@ html[data-mode="guest"] .brand-text small::before{background:var(--gold);box-sha
   .date-status{order:2}
   .db-meta b{font-size:12.5px}
   .db-day{width:40px;height:40px;font-size:18px;border-radius:11px}
-  /* 날짜 바 — Best 10 · Worst 5 · 🔥 상한가 세 버튼을 한 줄 3열로 고르게 */
-  .db-right{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  .db-right .date-status{grid-column:1/-1;order:2}
-  .btn-pick{min-width:0;justify-content:center;height:32px;padding:0 6px;gap:5px;font-size:11px;
-    white-space:nowrap;letter-spacing:-0.03em}
-  .btn-pick b{font-size:9.5px;padding:1px 4px;border-radius:6px}
+  /* 날짜 바 — 3버튼이 헤더로 올라가 오른쪽에는 상태 pill 만 남는다 */
+  .db-right{width:100%;margin-left:0;justify-content:flex-start;gap:7px}
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:0;margin-bottom:10px}
   .kpi-month,.kpi-rate,.kpi-days{padding:9px 9px 8px;border-radius:14px}
   .kpi-month .kpi-label,.kpi-rate .kpi-label,.kpi-days .kpi-label{font-size:9px;letter-spacing:0}
@@ -1962,8 +1973,9 @@ html[data-locked] #bg-fx{display:none}
   .kpi-rate .kf-total{display:none}
   .kpi-month .kpi-bar,.kpi-rate .kpi-bar,.kpi-days .kpi-bar{margin-top:7px;height:3.5px}
   .db-right{gap:6px}
-  .btn-pick{height:30px;padding:0 4px;gap:4px;font-size:10.5px;letter-spacing:-0.04em}
-  .btn-pick b{font-size:9px;padding:1px 3px}
+  .hdr-picks{gap:6px}
+  .hdr-picks .btn-pick{height:30px;padding:0 4px;gap:4px;font-size:10.5px;letter-spacing:-0.04em}
+  .hdr-picks .btn-pick b{font-size:9px;padding:1px 3px}
   .mf-grid{gap:6px;padding:9px 10px 0}
   .mcard{padding:8px 6px 7px}
   .mc-top{gap:3px}
@@ -2184,6 +2196,11 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
         <span class="tori-bubble is-header" aria-hidden="true"><span class="tb-txt">Hi, 난 토리야</span></span>
       </div>
       <button type="button" class="brand-text" id="brand-text" data-act="go-home" title="메인 첫 화면으로" aria-label="메인 첫 화면으로"><b>Tori Trade Setup &amp; Log</b><small>장전 시나리오 &amp; 매매일지</small></button>
+      <div class="hdr-picks" role="group" aria-label="이 달 모아보기">
+        <button type="button" class="btn-pick" data-act="open-best" title="이 달의 Best 10 갤러리">★ Best 10 <b id="cnt-best">0</b></button>
+        <button type="button" class="btn-pick worst" data-act="open-worst" title="이 달의 Worst 5 갤러리">⚠ Worst 5 <b id="cnt-worst">0</b></button>
+        <button type="button" class="btn-pick lu" data-act="open-limitup" title="이 달의 🔥 상한가 모아보기">🔥 상한가 <b id="cnt-limitu">0</b></button>
+      </div>
       <div class="top-actions">
         <span class="mode-badge" id="mode-badge" hidden><span class="mode-eyes" aria-hidden="true"><span class="g-eye"><span class="g-pupil"></span></span><span class="g-eye"><span class="g-pupil"></span></span></span>게스트 보기 모드</span>
         <button type="button" class="sync-badge is-off" id="sync-badge" title="GitHub 동기화 상태 · 누르면 지금 동기화">
@@ -2216,9 +2233,6 @@ html[data-theme="light"] .rd-pill.no{color:#2a0309}
       </div>
       <div class="db-right">
         <span class="date-status" id="date-status"></span>
-        <button type="button" class="btn-pick" data-act="open-best" title="이 달의 Best 10 갤러리">★ Best 10 <b id="cnt-best">0</b></button>
-        <button type="button" class="btn-pick worst" data-act="open-worst" title="이 달의 Worst 5 갤러리">⚠ Worst 5 <b id="cnt-worst">0</b></button>
-        <button type="button" class="btn-pick lu" data-act="open-limitup" title="이 달의 🔥 상한가 모아보기">🔥 상한가 <b id="cnt-limitu">0</b></button>
       </div>
     </div>
 
