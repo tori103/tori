@@ -4,7 +4,7 @@
 대시보드(`index.html`)의 `📡 현재 지수 불러오기`가 이 파일을 읽습니다.
   · 코스피 · 코스닥 · 코스피200 선물 : 네이버 금융 모바일 API (m.stock.naver.com)
   · 나스닥 · 다우 · S&P 500         : 야후 파이낸스 차트 API
-  · 관심종목 현재가                  : watchlist.txt 의 이름 → 네이버 자동완성/시세
+  · 관심종목 현재가                  : watchlist.txt + stock-journal--data 최신 날짜 watchlist 의 이름 → 네이버 자동완성/시세
   · 오늘 날씨 한 줄(광교)            : Open-Meteo 현재 날씨 (API 키 없음)
 
 원칙
@@ -14,6 +14,10 @@
     같은 미국장(as_of) 안에서는 기존 market.json 값을 그대로 보존하고(10분 자동 갱신이 문장을 덮어쓰지 않게),
     새 미국장이 시작됐거나 비어 있을 때만 새로 읽은 값으로 채웁니다.
   · 관심종목 시세(watchlist_quotes)도 기존 값을 보존하고, 새로 읽은 것만 덮어씁니다.
+  · 관심종목 이름은 watchlist.txt(이 기기 개인 목록, gitignore)와 함께
+    stock-journal--data 의 가장 최근 날짜 엔트리에 적힌 scenario.watchlist 를 동적으로 읽습니다.
+    (2026-12-23: 12/23 관심종목 11종목이 watchlist.txt 에 없어 시세가 비어 있던 것을 보완)
+    기본 실행(이름 목록 인자 없음)에서는 현재 목록에 없는 지난 시세는 정리해 파일이 커지지 않게 합니다.
   · 날씨는 지수를 모두 읽은 뒤에 5초 타임아웃으로 조회합니다 — 날씨가 늦거나 실패해도
     지수 수집을 막지 않고, 실패하면 기존 weather 값을 그대로 둡니다.
   · 표준 라이브러리만 사용합니다(워크플로에서 pip 설치 불필요).
@@ -23,6 +27,7 @@
   python3 scripts/fetch_market.py --dry-run      # 파일을 쓰지 않고 결과만 출력
   python3 scripts/fetch_market.py --out a.json   # 다른 경로에 저장
   python3 scripts/fetch_market.py --watchlist "삼성전자,SK하이닉스"
+  python3 scripts/fetch_market.py --no-journal   # 매매일지 최신 관심종목 이름 조회는 건너뛴다
   python3 scripts/fetch_market.py --no-weather   # 날씨 조회는 건너뛴다
 """
 import argparse
@@ -43,6 +48,10 @@ NAVER_STOCK = 'https://m.stock.naver.com/api/stock/{code}/basic'
 NAVER_AC = 'https://ac.stock.naver.com/ac?q={q}&target=stock'
 YAHOO_CHART = 'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=1d'
 UA = 'Mozilla/5.0 (compatible; ToriTradeSetupLog/1.0; +https://tori103.github.io/tori/)'
+
+# 매매일지 데이터 저장소(비공개) — 최신 날짜의 관심종목 목록을 여기서 읽는다.
+JOURNAL_REPO = 'tori103/stock-journal--data'
+JOURNAL_DIR = 'journal/v3'
 
 US_INDICES = [
     ('^DJI', '다우'),
@@ -390,6 +399,74 @@ def read_watchlist(path):
     return out
 
 
+def _journal_via_gh(path):
+    """비공개 데이터 저장소(stock-journal--data)의 JSON을 gh CLI로 읽는다. 실패하면 None."""
+    try:
+        import subprocess
+        out = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw',
+                              'repos/%s/contents/%s' % (JOURNAL_REPO, path)],
+                             capture_output=True, timeout=20)
+        if out.returncode != 0 or not out.stdout.strip():
+            return None
+        return json.loads(out.stdout.decode('utf-8'))
+    except Exception:                                 # noqa: BLE001 — gh가 없거나 오프라인
+        return None
+
+
+def _journal_local(root, path):
+    """로컬 clone(work/data-pub 등)에서 같은 파일을 읽는다. 없으면 None."""
+    for cand in (os.environ.get('TORI_JOURNAL_DATA'),
+                 os.path.join(root, '..', 'data-pub'),
+                 os.path.join(root, '..', 'data-recovery')):
+        if not cand:
+            continue
+        p = os.path.join(cand, *path.split('/'))
+        if os.path.exists(p):
+            try:
+                with open(p, encoding='utf-8') as fh:
+                    return json.load(fh)
+            except Exception:                         # noqa: BLE001
+                return None
+    return None
+
+
+def _journal_entries(doc):
+    es = doc.get('entries') if isinstance(doc, dict) else None
+    if isinstance(es, dict):
+        return list(es.items())
+    if isinstance(es, list):
+        return [(str(e.get('date') or ''), e) for e in es if isinstance(e, dict)]
+    return []
+
+
+def read_journal_watchlist(root):
+    """stock-journal--data 의 가장 최근 날짜 엔트리에 적힌 관심종목(scenario.watchlist) 이름.
+    gh CLI로 최신 원본을 먼저 읽고, 안 되면 로컬 clone을 본다."""
+    idx = _journal_via_gh(JOURNAL_DIR + '/index.json')
+    use_gh = isinstance(idx, dict)
+    if not use_gh:
+        idx = _journal_local(root, JOURNAL_DIR + '/index.json')
+    months = list(idx.get('months') or []) if isinstance(idx, dict) else []
+
+    def get(path):
+        doc = _journal_via_gh(path) if use_gh else None
+        return doc if isinstance(doc, dict) else _journal_local(root, path)
+
+    best_date, best_names = '', []
+    for m in sorted(months)[-3:]:
+        doc = get(JOURNAL_DIR + '/%s.json' % m)
+        for ds, ent in _journal_entries(doc):
+            wl = ((ent or {}).get('scenario') or {}).get('watchlist') or []
+            names = []
+            for w in wl:
+                nm = str((w or {}).get('name') or '').strip()
+                if nm and nm not in names:
+                    names.append(nm)
+            if names and ds > best_date:
+                best_date, best_names = str(ds), names
+    return best_names
+
+
 def stock_quote(name):
     """이름 → 현재가·등락률 (네이버 자동완성으로 코드를 찾는다)."""
     data = http_json(NAVER_AC.format(q=urllib.parse.quote(name)))
@@ -418,8 +495,9 @@ def stock_quote(name):
     }
 
 
-def watchlist_quotes(names, existing):
-    out = dict(existing) if isinstance(existing, dict) else {}
+def watchlist_quotes(names, existing, prune=False):
+    prev = existing if isinstance(existing, dict) else {}
+    out = {} if prune else dict(prev)
     got = 0
     for name in names:
         try:
@@ -429,7 +507,16 @@ def watchlist_quotes(names, existing):
             print('  ✓ %-12s %s (%s)' % (key, quote['value'],
                   '—' if quote.get('change_pct') is None else '%+.2f%%' % quote['change_pct']))
         except Exception as exc:                      # noqa: BLE001
+            # 읽지 못하면 같은 이름의 지난 시세가 있으면 그대로 둔다
+            if name in prev:
+                out[name] = prev[name]
+            else:
+                for k, v in prev.items():
+                    if isinstance(v, dict) and str(v.get('name') or k).strip() == name:
+                        out[k] = v
             print('  ✗ %-12s 시세 조회 실패 — %s: %s' % (name, type(exc).__name__, exc), file=sys.stderr)
+    if prune and not out:
+        return dict(prev) if prev else None
     return out if (got or out) else None
 
 
@@ -441,7 +528,7 @@ def load_existing(out_path):
         return {}
 
 
-def build(out_path, watch_names, weather=True):
+def build(out_path, watch_names, weather=True, prune_watch=False):
     now = datetime.datetime.now(KST)
     existing = load_existing(out_path)
     doc = {
@@ -486,7 +573,7 @@ def build(out_path, watch_names, weather=True):
         missing.append('us_summary')
 
     if watch_names:
-        quotes = watchlist_quotes(watch_names, existing.get('watchlist_quotes'))
+        quotes = watchlist_quotes(watch_names, existing.get('watchlist_quotes'), prune=prune_watch)
         if quotes:
             doc['watchlist_quotes'] = quotes
     elif existing.get('watchlist_quotes'):
@@ -527,19 +614,30 @@ def main(argv=None):
     ap.add_argument('--watchlist-file', default=os.path.join(root, 'watchlist.txt'),
                     help='관심종목 이름 목록 파일 (기본: watchlist.txt)')
     ap.add_argument('--no-watchlist', action='store_true', help='관심종목 시세는 건너뛴다')
+    ap.add_argument('--no-journal', action='store_true',
+                    help='stock-journal--data 최신 날짜 watchlist 이름은 읽지 않는다')
     ap.add_argument('--no-weather', action='store_true', help='오늘 날씨 한 줄은 조회하지 않는다')
     ap.add_argument('--dry-run', action='store_true', help='파일을 쓰지 않고 결과만 출력')
     args = ap.parse_args(argv)
 
     names = []
+    prune_watch = False
     if not args.no_watchlist:
         if args.watchlist.strip():
             names = [x.strip() for x in args.watchlist.split(',') if x.strip()]
         else:
             names = read_watchlist(args.watchlist_file)
+            if not args.no_journal:
+                jnames = read_journal_watchlist(root)
+                for nm in jnames:
+                    if nm not in names:
+                        names.append(nm)
+                if jnames:
+                    print('  · 매매일지 최신 관심종목 %d종목을 함께 조회합니다: %s' % (len(jnames), ', '.join(jnames)))
+            prune_watch = True          # 기본 실행 — 지금 목록에 없는 지난 시세는 정리
 
     print('지수 조회 — %s' % datetime.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST'))
-    doc, missing = build(args.out, names, weather=not args.no_weather)
+    doc, missing = build(args.out, names, weather=not args.no_weather, prune_watch=prune_watch)
     if doc is None:
         return 2
 
