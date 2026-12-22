@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-23T00:28:45+09:00",
-  "generated_at_kst": "2026-12-23 00:28",
-  "stamp": "12/23 00:28",
+  "generated_at": "2026-12-23T08:49:15+09:00",
+  "generated_at_kst": "2026-12-23 08:49",
+  "stamp": "12/23 08:49",
   "kospi": {
     "name": "코스피",
     "value": "5,173.41",
-    "change_pct": -2.21,
-    "trend": "down",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/22 장 마감",
-    "traded_at": "2026-12-22T20:15:00+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/23",
+    "traded_at": "2026-12-23T08:49:16+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
     "value": "744.27",
-    "change_pct": -1.97,
-    "trend": "down",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/22 장 마감",
-    "traded_at": "2026-12-22T20:15:00+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/23",
+    "traded_at": "2026-12-23T08:49:16+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
     "value": "785.45",
-    "change_pct": -2.79,
-    "trend": "down",
-    "status": "CLOSE",
-    "status_label": "마감",
-    "as_of": "12/22 장 마감",
-    "traded_at": "2026-12-22T15:34:58+09:00",
+    "change_pct": 0.0,
+    "trend": "flat",
+    "status": "PREOPEN",
+    "status_label": "",
+    "as_of": "12/23",
+    "traded_at": "2026-12-23T08:29:17+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -46,7 +46,7 @@
     "status": "CLOSE",
     "status_label": "마감",
     "as_of": "12/22 마감(미국)",
-    "traded_at": "2026-12-22T16:00:00-05:00",
+    "traded_at": "2026-12-22T17:15:59-05:00",
     "source": "yahoo"
   },
   "us_summary": {
@@ -89,135 +89,137 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "180,100",
-      "change_pct": -1.21,
-      "trend": "down",
-      "as_of": "12/22 장 마감"
+      "value": "180,500",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "95,700",
-      "change_pct": -4.3,
-      "trend": "down",
-      "as_of": "12/22 장 마감"
+      "value": "96,300",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "177,600",
-      "change_pct": -4.31,
-      "trend": "down",
-      "as_of": "12/22 장 마감"
+      "value": "178,900",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "에이비엘바이오": {
       "name": "에이비엘바이오",
       "code": "298380",
-      "value": "53,100",
-      "change_pct": 0.95,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "53,000",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "알지노믹스": {
       "name": "알지노믹스",
       "code": "476830",
-      "value": "32,450",
-      "change_pct": 0.62,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "32,500",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "LG씨엔에스": {
       "name": "LG씨엔에스",
       "code": "064400",
-      "value": "97,100",
-      "change_pct": -1.42,
-      "trend": "down",
-      "as_of": "12/22 장 마감"
+      "value": "98,400",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "세아베스틸지주": {
       "name": "세아베스틸지주",
       "code": "001430",
       "value": "39,000",
-      "change_pct": 4.7,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "LG전자": {
       "name": "LG전자",
       "code": "066570",
-      "value": "166,100",
-      "change_pct": -1.48,
-      "trend": "down",
-      "as_of": "12/22 장 마감"
+      "value": "167,600",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "현대글로비스": {
       "name": "현대글로비스",
       "code": "086280",
-      "value": "225,500",
-      "change_pct": 0.22,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "228,000",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "웹케시": {
       "name": "웹케시",
       "code": "053580",
-      "value": "9,880",
-      "change_pct": 5.22,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "10,080",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "동원산업": {
       "name": "동원산업",
       "code": "006040",
-      "value": "38,100",
-      "change_pct": 8.24,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "37,950",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "삼성에피스홀딩스": {
       "name": "삼성에피스홀딩스",
       "code": "0126Z0",
-      "value": "405,500",
-      "change_pct": 14.87,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "403,000",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "HL만도": {
       "name": "HL만도",
       "code": "204320",
-      "value": "45,150",
-      "change_pct": 2.27,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "45,300",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "한화시스템": {
       "name": "한화시스템",
       "code": "272210",
-      "value": "71,800",
-      "change_pct": 0.42,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "71,600",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "현대제철": {
       "name": "현대제철",
       "code": "004020",
-      "value": "31,150",
-      "change_pct": 3.49,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "31,100",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     },
     "DB손해보험": {
       "name": "DB손해보험",
       "code": "005830",
-      "value": "170,900",
-      "change_pct": 1.85,
-      "trend": "up",
-      "as_of": "12/22 장 마감"
+      "value": "170,200",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23"
     }
   },
-  "weather": "오늘 광교 구름조금 · 6°C",
-  "weather_date": "2026-12-22",
+  "weather": "오늘 광교 구름조금 · 0°C",
+  "weather_date": "2026-12-23",
   "weather_place": "광교",
   "weather_source": "open-meteo",
+  "weather_code": 2,
+  "weather_temp": 0.2,
   "missing": []
 }
