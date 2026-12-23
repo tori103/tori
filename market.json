@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-23T13:09:14+09:00",
-  "generated_at_kst": "2026-12-23 13:09",
-  "stamp": "12/23 13:09",
+  "generated_at": "2026-12-23T13:19:21+09:00",
+  "generated_at_kst": "2026-12-23 13:19",
+  "stamp": "12/23 13:19",
   "kospi": {
     "name": "코스피",
-    "value": "5,193.75",
-    "change_pct": 0.39,
+    "value": "5,199.95",
+    "change_pct": 0.51,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/23 13:08 장중",
-    "traded_at": "2026-12-23T13:08:00+09:00",
+    "as_of": "12/23 13:18 장중",
+    "traded_at": "2026-12-23T13:18:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "736.74",
-    "change_pct": -1.01,
+    "value": "736.80",
+    "change_pct": -1.0,
     "trend": "down",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/23 13:08 장중",
-    "traded_at": "2026-12-23T13:08:00+09:00",
+    "as_of": "12/23 13:18 장중",
+    "traded_at": "2026-12-23T13:18:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "789.10",
-    "change_pct": 0.46,
+    "value": "787.55",
+    "change_pct": 0.27,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/23 12:48 장중",
-    "traded_at": "2026-12-23T12:48:59+09:00",
+    "as_of": "12/23 12:58 장중",
+    "traded_at": "2026-12-23T12:58:58+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -54,8 +54,8 @@
     "indices": [
       {
         "name": "다우",
-        "value": "49,781.23",
-        "change_pct": -0.04
+        "value": "49,799.80",
+        "change_pct": 0.45
       },
       {
         "name": "나스닥",
@@ -64,8 +64,8 @@
       },
       {
         "name": "S&P 500",
-        "value": "7,318.07",
-        "change_pct": -0.42
+        "value": "7,349.16",
+        "change_pct": 0.66
       }
     ],
     "issues": [
@@ -89,18 +89,18 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "180,600",
-      "change_pct": 0.06,
-      "trend": "up",
-      "as_of": "12/23 13:08 장중"
+      "value": "180,500",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/23 13:18 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "96,300",
-      "change_pct": 0.0,
-      "trend": "flat",
-      "as_of": "12/23 13:08 장중"
+      "value": "96,000",
+      "change_pct": -0.31,
+      "trend": "down",
+      "as_of": "12/23 13:19 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
@@ -108,7 +108,7 @@
       "value": "179,800",
       "change_pct": 0.5,
       "trend": "up",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "에이비엘바이오": {
       "name": "에이비엘바이오",
@@ -116,23 +116,23 @@
       "value": "51,700",
       "change_pct": -2.45,
       "trend": "down",
-      "as_of": "12/23 13:08 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "알지노믹스": {
       "name": "알지노믹스",
       "code": "476830",
-      "value": "31,900",
-      "change_pct": -1.85,
+      "value": "31,700",
+      "change_pct": -2.46,
       "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "LG씨엔에스": {
       "name": "LG씨엔에스",
       "code": "064400",
-      "value": "98,200",
-      "change_pct": -0.2,
+      "value": "98,100",
+      "change_pct": -0.3,
       "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:18 장중"
     },
     "세아베스틸지주": {
       "name": "세아베스틸지주",
@@ -140,63 +140,63 @@
       "value": "38,250",
       "change_pct": -1.92,
       "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "LG전자": {
       "name": "LG전자",
       "code": "066570",
-      "value": "167,000",
-      "change_pct": -0.36,
+      "value": "167,100",
+      "change_pct": -0.3,
       "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "현대글로비스": {
       "name": "현대글로비스",
       "code": "086280",
-      "value": "230,000",
-      "change_pct": 0.88,
+      "value": "231,000",
+      "change_pct": 1.32,
       "trend": "up",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:18 장중"
     },
     "웹케시": {
       "name": "웹케시",
       "code": "053580",
-      "value": "8,850",
-      "change_pct": -12.2,
+      "value": "8,830",
+      "change_pct": -12.4,
       "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "동원산업": {
       "name": "동원산업",
       "code": "006040",
-      "value": "39,850",
-      "change_pct": 5.01,
+      "value": "39,900",
+      "change_pct": 5.14,
       "trend": "up",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "삼성에피스홀딩스": {
       "name": "삼성에피스홀딩스",
       "code": "0126Z0",
-      "value": "404,500",
-      "change_pct": 0.37,
+      "value": "406,000",
+      "change_pct": 0.74,
       "trend": "up",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "HL만도": {
       "name": "HL만도",
       "code": "204320",
-      "value": "45,250",
-      "change_pct": -0.11,
-      "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "value": "45,350",
+      "change_pct": 0.11,
+      "trend": "up",
+      "as_of": "12/23 13:18 장중"
     },
     "한화시스템": {
       "name": "한화시스템",
       "code": "272210",
-      "value": "70,500",
-      "change_pct": -1.54,
+      "value": "70,100",
+      "change_pct": -2.09,
       "trend": "down",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "현대제철": {
       "name": "현대제철",
@@ -204,15 +204,15 @@
       "value": "31,450",
       "change_pct": 1.13,
       "trend": "up",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     },
     "DB손해보험": {
       "name": "DB손해보험",
       "code": "005830",
-      "value": "175,200",
-      "change_pct": 2.94,
+      "value": "175,000",
+      "change_pct": 2.82,
       "trend": "up",
-      "as_of": "12/23 13:09 장중"
+      "as_of": "12/23 13:19 장중"
     }
   },
   "weather": "오늘 광교 구름조금 · 7°C",
@@ -220,6 +220,6 @@
   "weather_place": "광교",
   "weather_source": "open-meteo",
   "weather_code": 1,
-  "weather_temp": 7.0,
+  "weather_temp": 7.3,
   "missing": []
 }
