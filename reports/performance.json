@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-23T12:05:52+09:00",
+  "updatedAt": "2026-12-23T15:39:26+09:00",
   "summary": {
-    "totalCount": 27,
-    "winCount": 14,
-    "winRate": 51.9,
-    "avgReturn": 1.34,
-    "avgHighPct": 5.17
+    "totalCount": 35,
+    "winCount": 19,
+    "winRate": 54.3,
+    "avgReturn": 1.35,
+    "avgHighPct": 4.62
   },
   "records": [
     {
@@ -307,6 +307,86 @@
       "pct": -12.2,
       "highPct": -4.07,
       "lowPct": -14.09
+    },
+    {
+      "date": "2026-12-23",
+      "name": "동원산업",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-22",
+      "recPrice": 37950,
+      "nextClose": 40450,
+      "pct": 6.59,
+      "highPct": 6.72
+    },
+    {
+      "date": "2026-12-23",
+      "name": "삼성에피스홀딩스",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-22",
+      "recPrice": 403000,
+      "nextClose": 412000,
+      "pct": 2.23,
+      "highPct": 3.47
+    },
+    {
+      "date": "2026-12-23",
+      "name": "HL만도",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-22",
+      "recPrice": 45300,
+      "nextClose": 45450,
+      "pct": 0.33,
+      "highPct": 2.32
+    },
+    {
+      "date": "2026-12-23",
+      "name": "한화시스템",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-22",
+      "recPrice": 71600,
+      "nextClose": 70900,
+      "pct": -0.98,
+      "highPct": 1.54
+    },
+    {
+      "date": "2026-12-23",
+      "name": "현대제철",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-22",
+      "recPrice": 31100,
+      "nextClose": 31750,
+      "pct": 2.09,
+      "highPct": 3.05
+    },
+    {
+      "date": "2026-12-23",
+      "name": "DB손해보험",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-22",
+      "recPrice": 170200,
+      "nextClose": 176400,
+      "pct": 3.64,
+      "highPct": 4.58
+    },
+    {
+      "date": "2026-12-23",
+      "name": "LG씨엔에스",
+      "group": "종가배팅",
+      "recDate": "2026-12-22",
+      "recPrice": 98400,
+      "nextClose": 97900,
+      "pct": -0.51,
+      "highPct": 0.2
+    },
+    {
+      "date": "2026-12-23",
+      "name": "세아베스틸지주",
+      "group": "종가배팅",
+      "recDate": "2026-12-22",
+      "recPrice": 39000,
+      "nextClose": 38000,
+      "pct": -2.56,
+      "highPct": 0.38
     }
   ]
 }
