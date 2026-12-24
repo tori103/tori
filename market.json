@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-24T12:49:15+09:00",
-  "generated_at_kst": "2026-12-24 12:49",
-  "stamp": "12/24 12:49",
+  "generated_at": "2026-12-24T13:09:14+09:00",
+  "generated_at_kst": "2026-12-24 13:09",
+  "stamp": "12/24 13:09",
   "kospi": {
     "name": "코스피",
-    "value": "5,247.46",
-    "change_pct": 0.46,
+    "value": "5,248.76",
+    "change_pct": 0.48,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/24 12:48 장중",
-    "traded_at": "2026-12-24T12:48:00+09:00",
+    "as_of": "12/24 13:09 장중",
+    "traded_at": "2026-12-24T13:09:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "734.95",
-    "change_pct": -0.75,
+    "value": "735.26",
+    "change_pct": -0.71,
     "trend": "down",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/24 12:48 장중",
-    "traded_at": "2026-12-24T12:48:00+09:00",
+    "as_of": "12/24 13:08 장중",
+    "traded_at": "2026-12-24T13:08:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "799.75",
-    "change_pct": 1.21,
+    "value": "797.70",
+    "change_pct": 0.95,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/24 12:28 장중",
-    "traded_at": "2026-12-24T12:28:59+09:00",
+    "as_of": "12/24 12:48 장중",
+    "traded_at": "2026-12-24T12:48:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -89,114 +89,114 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "178,100",
-      "change_pct": -1.22,
+      "value": "177,800",
+      "change_pct": -1.39,
       "trend": "down",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "95,800",
-      "change_pct": 0.31,
-      "trend": "up",
-      "as_of": "12/24 12:48 장중"
+      "value": "95,500",
+      "change_pct": 0.0,
+      "trend": "flat",
+      "as_of": "12/24 13:08 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "183,300",
-      "change_pct": 1.38,
+      "value": "183,400",
+      "change_pct": 1.44,
       "trend": "up",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "에이비엘바이오": {
       "name": "에이비엘바이오",
       "code": "298380",
-      "value": "50,700",
-      "change_pct": -2.31,
+      "value": "50,500",
+      "change_pct": -2.7,
       "trend": "down",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:08 장중"
     },
     "알지노믹스": {
       "name": "알지노믹스",
       "code": "476830",
-      "value": "30,950",
-      "change_pct": -2.67,
+      "value": "31,000",
+      "change_pct": -2.52,
       "trend": "down",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:08 장중"
     },
     "현대해상": {
       "name": "현대해상",
       "code": "001450",
-      "value": "45,550",
-      "change_pct": -1.19,
+      "value": "45,350",
+      "change_pct": -1.63,
       "trend": "down",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "현대글로비스": {
       "name": "현대글로비스",
       "code": "086280",
-      "value": "236,000",
-      "change_pct": 1.94,
+      "value": "234,000",
+      "change_pct": 1.08,
       "trend": "up",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:08 장중"
     },
     "삼미금속": {
       "name": "삼미금속",
       "code": "012210",
-      "value": "9,340",
-      "change_pct": -7.34,
+      "value": "9,330",
+      "change_pct": -7.44,
       "trend": "down",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:08 장중"
     },
     "HL만도": {
       "name": "HL만도",
       "code": "204320",
-      "value": "46,250",
-      "change_pct": 1.76,
+      "value": "46,150",
+      "change_pct": 1.54,
       "trend": "up",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:08 장중"
     },
     "오르비텍": {
       "name": "오르비텍",
       "code": "046120",
-      "value": "4,565",
-      "change_pct": -6.84,
+      "value": "4,575",
+      "change_pct": -6.63,
       "trend": "down",
-      "as_of": "12/24 12:48 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "한온시스템": {
       "name": "한온시스템",
       "code": "018880",
-      "value": "3,835",
-      "change_pct": -2.29,
+      "value": "3,840",
+      "change_pct": -2.17,
       "trend": "down",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "한화손해보험": {
       "name": "한화손해보험",
       "code": "000370",
-      "value": "7,740",
-      "change_pct": -1.65,
+      "value": "7,730",
+      "change_pct": -1.78,
       "trend": "down",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "NHN": {
       "name": "NHN",
       "code": "181710",
-      "value": "76,500",
-      "change_pct": 4.79,
+      "value": "76,200",
+      "change_pct": 4.38,
       "trend": "up",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:08 장중"
     },
     "포스코인터내셔널": {
       "name": "포스코인터내셔널",
       "code": "047050",
-      "value": "53,300",
-      "change_pct": -2.56,
+      "value": "53,200",
+      "change_pct": -2.74,
       "trend": "down",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "GS건설": {
       "name": "GS건설",
@@ -204,22 +204,22 @@
       "value": "32,700",
       "change_pct": 2.03,
       "trend": "up",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:09 장중"
     },
     "씨에스윈드": {
       "name": "씨에스윈드",
       "code": "112610",
-      "value": "43,050",
-      "change_pct": -0.46,
+      "value": "42,900",
+      "change_pct": -0.81,
       "trend": "down",
-      "as_of": "12/24 12:49 장중"
+      "as_of": "12/24 13:08 장중"
     }
   },
-  "weather": "오늘 광교 맑음 · 4°C",
+  "weather": "오늘 광교 구름조금 · 4°C",
   "weather_date": "2026-12-24",
   "weather_place": "광교",
   "weather_source": "open-meteo",
-  "weather_code": 0,
-  "weather_temp": 3.5,
+  "weather_code": 1,
+  "weather_temp": 3.9,
   "missing": []
 }
