@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-24T12:03:00+09:00",
+  "updatedAt": "2026-12-24T15:52:00+09:00",
   "summary": {
-    "totalCount": 38,
-    "winCount": 20,
-    "winRate": 52.6,
-    "avgReturn": 1.04,
-    "avgHighPct": 4.5
+    "totalCount": 46,
+    "winCount": 23,
+    "winRate": 50.0,
+    "avgReturn": 0.86,
+    "avgHighPct": 4.16
   },
   "records": [
     {
@@ -432,6 +432,182 @@
       "pct": -5.2,
       "highPct": 2.45,
       "lowPct": -5.51
+    },
+    {
+      "date": "2026-12-24",
+      "name": "한온시스템",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-23",
+      "recPrice": 3925,
+      "nextClose": 3850,
+      "pct": -1.91,
+      "highPct": 1.27
+    },
+    {
+      "date": "2026-12-24",
+      "name": "한화손해보험",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-23",
+      "recPrice": 7870,
+      "nextClose": 7700,
+      "pct": -2.16,
+      "highPct": 1.52
+    },
+    {
+      "date": "2026-12-24",
+      "name": "NHN",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-23",
+      "recPrice": 73000,
+      "nextClose": 76900,
+      "pct": 5.34,
+      "highPct": 6.44
+    },
+    {
+      "date": "2026-12-24",
+      "name": "포스코인터내셔널",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-23",
+      "recPrice": 54700,
+      "nextClose": 53300,
+      "pct": -2.56,
+      "highPct": -1.1
+    },
+    {
+      "date": "2026-12-24",
+      "name": "GS건설",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-23",
+      "recPrice": 32050,
+      "nextClose": 32800,
+      "pct": 2.34,
+      "highPct": 5.77
+    },
+    {
+      "date": "2026-12-24",
+      "name": "씨에스윈드",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-23",
+      "recPrice": 43250,
+      "nextClose": 42800,
+      "pct": -1.04,
+      "highPct": 1.04
+    },
+    {
+      "date": "2026-12-24",
+      "name": "현대해상",
+      "group": "종가배팅",
+      "recDate": "2026-12-23",
+      "recPrice": 46100,
+      "nextClose": 45150,
+      "pct": -2.06,
+      "highPct": 2.17
+    },
+    {
+      "date": "2026-12-24",
+      "name": "현대글로비스",
+      "group": "종가배팅",
+      "recDate": "2026-12-23",
+      "recPrice": 230000,
+      "nextClose": 235000,
+      "pct": 2.17,
+      "highPct": 3.04
     }
-  ]
+  ],
+  "swingTrack": {
+    "asOf": "2026-12-24",
+    "note": "1~3일 단기스윙 룰 추적 (승률 통계 records와 분리)",
+    "items": [
+      {
+        "name": "현대해상",
+        "code": "001450",
+        "group": "종가배팅",
+        "recDate": "2026-12-23",
+        "recPrice": 46100,
+        "dDay": 1,
+        "asOfDate": "2026-12-24",
+        "close": 45150,
+        "pctVsRec": -2.06,
+        "dayPct": -2.06,
+        "volRatio": 0.44,
+        "badge": "단기스윙추천",
+        "note": "D+1 -2.06% 눌림, 5일선 45,100 지지·거래량 0.44배 — 홀딩 조건 충족"
+      },
+      {
+        "name": "현대글로비스",
+        "code": "086280",
+        "group": "종가배팅",
+        "recDate": "2026-12-23",
+        "recPrice": 230000,
+        "dDay": 1,
+        "asOfDate": "2026-12-24",
+        "close": 235000,
+        "pctVsRec": 2.17,
+        "dayPct": 1.51,
+        "volRatio": 2.43,
+        "badge": "",
+        "note": "D+1 +2.17% 1차 목표 236,000 터치(고가 237,000), 2차 245,000 미터치"
+      },
+      {
+        "name": "LG씨엔에스",
+        "code": "064400",
+        "group": "종가배팅",
+        "recDate": "2026-12-22",
+        "recPrice": 98400,
+        "dDay": 2,
+        "asOfDate": "2026-12-24",
+        "close": 104800,
+        "pctVsRec": 6.5,
+        "dayPct": 7.05,
+        "volRatio": 2.47,
+        "badge": "단기스윙추천",
+        "note": "D+1 -0.51% 5일선 지지 → D+2 +7.05% 재돌파, 신고가 105,700"
+      },
+      {
+        "name": "세아베스틸지주",
+        "code": "001430",
+        "group": "종가배팅",
+        "recDate": "2026-12-22",
+        "recPrice": 39000,
+        "dDay": 2,
+        "asOfDate": "2026-12-24",
+        "close": 40500,
+        "pctVsRec": 3.85,
+        "dayPct": 6.58,
+        "volRatio": 2.62,
+        "badge": "단기스윙추천",
+        "note": "D+1 -2.56% 흔들림 → D+2 +6.58% 재돌파, 고가 41,950"
+      },
+      {
+        "name": "SFA반도체",
+        "code": "036540",
+        "group": "종가배팅",
+        "recDate": "2026-12-21",
+        "recPrice": 9590,
+        "dDay": 3,
+        "asOfDate": "2026-12-24",
+        "close": 9470,
+        "pctVsRec": -1.25,
+        "dayPct": 3.72,
+        "volRatio": 0.98,
+        "badge": "",
+        "note": "D+3 +3.72% 반등했으나 추천가 9,590 미회복"
+      },
+      {
+        "name": "인텔리안테크",
+        "code": "189300",
+        "group": "종가배팅",
+        "recDate": "2026-12-21",
+        "recPrice": 66200,
+        "dDay": 3,
+        "asOfDate": "2026-12-24",
+        "close": 70100,
+        "pctVsRec": 5.89,
+        "dayPct": -0.28,
+        "volRatio": 0.3,
+        "badge": "",
+        "note": "D+1 +10.12% 급등 뒤 D+3 추천가 대비 +5.89% 유지"
+      }
+    ]
+  }
 }
