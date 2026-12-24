@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-23T15:39:26+09:00",
+  "updatedAt": "2026-12-24T12:03:00+09:00",
   "summary": {
-    "totalCount": 35,
-    "winCount": 19,
-    "winRate": 54.3,
-    "avgReturn": 1.35,
-    "avgHighPct": 4.62
+    "totalCount": 38,
+    "winCount": 20,
+    "winRate": 52.6,
+    "avgReturn": 1.04,
+    "avgHighPct": 4.5
   },
   "records": [
     {
@@ -387,6 +387,51 @@
       "nextClose": 38000,
       "pct": -2.56,
       "highPct": 0.38
+    },
+    {
+      "date": "2026-12-24",
+      "name": "삼미금속",
+      "group": "시초가 3",
+      "code": "012210",
+      "recDate": "2026-12-23",
+      "recPrice": 10080,
+      "openPrice": 10010,
+      "highPrice": 10100,
+      "lowPrice": 9540,
+      "nextClose": 9540,
+      "pct": -5.36,
+      "highPct": 0.2,
+      "lowPct": -5.36
+    },
+    {
+      "date": "2026-12-24",
+      "name": "HL만도",
+      "group": "시초가 3",
+      "code": "204320",
+      "recDate": "2026-12-23",
+      "recPrice": 45450,
+      "openPrice": 45950,
+      "highPrice": 48450,
+      "lowPrice": 45800,
+      "nextClose": 46750,
+      "pct": 2.86,
+      "highPct": 6.6,
+      "lowPct": 0.77
+    },
+    {
+      "date": "2026-12-24",
+      "name": "오르비텍",
+      "group": "시초가 3",
+      "code": "046120",
+      "recDate": "2026-12-23",
+      "recPrice": 4900,
+      "openPrice": 4970,
+      "highPrice": 5020,
+      "lowPrice": 4630,
+      "nextClose": 4645,
+      "pct": -5.2,
+      "highPct": 2.45,
+      "lowPct": -5.51
     }
   ]
 }
