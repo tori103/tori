@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-28T12:01:00+09:00",
+  "updatedAt": "2026-12-28T15:36:00+09:00",
   "summary": {
-    "totalCount": 49,
-    "winCount": 24,
-    "winRate": 49.0,
-    "avgReturn": 0.72,
-    "avgHighPct": 3.94
+    "totalCount": 57,
+    "winCount": 26,
+    "winRate": 45.6,
+    "avgReturn": 0.44,
+    "avgHighPct": 3.78
   },
   "records": [
     {
@@ -557,10 +557,98 @@
       "highPct": 1.73,
       "lowPct": -1.08,
       "code": "204320"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "LG전자",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-24",
+      "recPrice": 177800,
+      "nextClose": 170000,
+      "pct": -4.39,
+      "highPct": 0.79,
+      "code": "066570"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "RFHIC",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-24",
+      "recPrice": 89700,
+      "nextClose": 94100,
+      "pct": 4.91,
+      "highPct": 5.91,
+      "code": "218410"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "세아베스틸지주",
+      "group": "리포트 TOP 3",
+      "recDate": "2026-12-24",
+      "recPrice": 40500,
+      "nextClose": 39500,
+      "pct": -2.47,
+      "highPct": 2.1,
+      "code": "001430"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "현대오토에버",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-24",
+      "recPrice": 500000,
+      "nextClose": 480000,
+      "pct": -4.0,
+      "highPct": 1.2,
+      "code": "307950"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "현대글로비스",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-24",
+      "recPrice": 235000,
+      "nextClose": 223500,
+      "pct": -4.89,
+      "highPct": 0.43,
+      "code": "086280"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "오이솔루션",
+      "group": "토비 PICK 3",
+      "recDate": "2026-12-24",
+      "recPrice": 28500,
+      "nextClose": 28500,
+      "pct": 0.0,
+      "highPct": 5.26,
+      "code": "138080"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "LG씨엔에스",
+      "group": "종가배팅",
+      "recDate": "2026-12-24",
+      "recPrice": 104800,
+      "nextClose": 106100,
+      "pct": 1.24,
+      "highPct": 4.77,
+      "code": "064400"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "삼성에스디에스",
+      "group": "종가배팅",
+      "recDate": "2026-12-24",
+      "recPrice": 306000,
+      "nextClose": 303500,
+      "pct": -0.82,
+      "highPct": 1.8,
+      "code": "018260"
     }
   ],
   "swingTrack": {
-    "asOf": "2026-12-24",
+    "asOf": "2026-12-28",
     "note": "1~3일 단기스윙 룰 추적 (승률 통계 records와 분리)",
     "items": [
       {
@@ -569,14 +657,13 @@
         "group": "종가배팅",
         "recDate": "2026-12-23",
         "recPrice": 46100,
-        "dDay": 1,
-        "asOfDate": "2026-12-24",
-        "close": 45150,
-        "pctVsRec": -2.06,
-        "dayPct": -2.06,
-        "volRatio": 0.44,
+        "dDay": 2,
+        "asOfDate": "2026-12-28",
+        "close": 47200,
+        "pctVsRec": 2.39,
+        "dayPct": 4.54,
         "badge": "단기스윙추천",
-        "note": "D+1 -2.06% 눌림, 5일선 45,100 지지·거래량 0.44배 — 홀딩 조건 충족"
+        "note": "D+1 -2.06% 눌림·5일선 지지 → D+2 +4.54% 재돌파(고가 47,550, 1차 목표 46,400 돌파)"
       },
       {
         "name": "현대글로비스",
@@ -584,14 +671,13 @@
         "group": "종가배팅",
         "recDate": "2026-12-23",
         "recPrice": 230000,
-        "dDay": 1,
-        "asOfDate": "2026-12-24",
-        "close": 235000,
-        "pctVsRec": 2.17,
-        "dayPct": 1.51,
-        "volRatio": 2.43,
+        "dDay": 2,
+        "asOfDate": "2026-12-28",
+        "close": 223500,
+        "pctVsRec": -2.83,
+        "dayPct": -4.89,
         "badge": "",
-        "note": "D+1 +2.17% 1차 목표 236,000 터치(고가 237,000), 2차 245,000 미터치"
+        "note": "D+1 1차 목표 236,000 터치 후 D+2 -4.89% 조정, 손절선 222,000(저가 221,500) 터치"
       },
       {
         "name": "LG씨엔에스",
@@ -599,14 +685,13 @@
         "group": "종가배팅",
         "recDate": "2026-12-22",
         "recPrice": 98400,
-        "dDay": 2,
-        "asOfDate": "2026-12-24",
-        "close": 104800,
-        "pctVsRec": 6.5,
-        "dayPct": 7.05,
-        "volRatio": 2.47,
+        "dDay": 3,
+        "asOfDate": "2026-12-28",
+        "close": 106100,
+        "pctVsRec": 7.83,
+        "dayPct": 1.24,
         "badge": "단기스윙추천",
-        "note": "D+1 -0.51% 5일선 지지 → D+2 +7.05% 재돌파, 신고가 105,700"
+        "note": "D+2 +7.05% 재돌파 → D+3 고가 109,800(+11.59%, 1차 목표 110,000 근접)"
       },
       {
         "name": "세아베스틸지주",
@@ -614,44 +699,27 @@
         "group": "종가배팅",
         "recDate": "2026-12-22",
         "recPrice": 39000,
-        "dDay": 2,
-        "asOfDate": "2026-12-24",
-        "close": 40500,
-        "pctVsRec": 3.85,
-        "dayPct": 6.58,
-        "volRatio": 2.62,
+        "dDay": 3,
+        "asOfDate": "2026-12-28",
+        "close": 39500,
+        "pctVsRec": 1.28,
+        "dayPct": -2.47,
         "badge": "단기스윙추천",
-        "note": "D+1 -2.56% 흔들림 → D+2 +6.58% 재돌파, 고가 41,950"
+        "note": "D+3 고가 41,350(+6.03%), 1차 목표 40,400 상회 후 눌림"
       },
       {
-        "name": "SFA반도체",
-        "code": "036540",
+        "name": "삼성에스디에스",
+        "code": "018260",
         "group": "종가배팅",
-        "recDate": "2026-12-21",
-        "recPrice": 9590,
-        "dDay": 3,
-        "asOfDate": "2026-12-24",
-        "close": 9470,
-        "pctVsRec": -1.25,
-        "dayPct": 3.72,
-        "volRatio": 0.98,
-        "badge": "",
-        "note": "D+3 +3.72% 반등했으나 추천가 9,590 미회복"
-      },
-      {
-        "name": "인텔리안테크",
-        "code": "189300",
-        "group": "종가배팅",
-        "recDate": "2026-12-21",
-        "recPrice": 66200,
-        "dDay": 3,
-        "asOfDate": "2026-12-24",
-        "close": 70100,
-        "pctVsRec": 5.89,
-        "dayPct": -0.28,
-        "volRatio": 0.3,
-        "badge": "",
-        "note": "D+1 +10.12% 급등 뒤 D+3 추천가 대비 +5.89% 유지"
+        "recDate": "2026-12-24",
+        "recPrice": 306000,
+        "dDay": 1,
+        "asOfDate": "2026-12-28",
+        "close": 303500,
+        "pctVsRec": -0.82,
+        "dayPct": -0.82,
+        "badge": "단기스윙추천",
+        "note": "D+1 -0.82% 약보합(고가 311,500), 손절 283,000 대비 여유 — 홀딩 조건 관찰"
       }
     ]
   }
