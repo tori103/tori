@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-24T15:52:00+09:00",
+  "updatedAt": "2026-12-28T12:01:00+09:00",
   "summary": {
-    "totalCount": 46,
-    "winCount": 23,
-    "winRate": 50.0,
-    "avgReturn": 0.86,
-    "avgHighPct": 4.16
+    "totalCount": 49,
+    "winCount": 24,
+    "winRate": 49.0,
+    "avgReturn": 0.72,
+    "avgHighPct": 3.94
   },
   "records": [
     {
@@ -512,6 +512,51 @@
       "nextClose": 235000,
       "pct": 2.17,
       "highPct": 3.04
+    },
+    {
+      "date": "2026-12-28",
+      "name": "한국가스공사",
+      "group": "시초가 3",
+      "recDate": "2026-12-24",
+      "recPrice": 37600,
+      "openPrice": 37800,
+      "highPrice": 37950,
+      "lowPrice": 36750,
+      "nextClose": 37550,
+      "pct": -0.13,
+      "highPct": 0.93,
+      "lowPct": -2.26,
+      "code": "036460"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "GS건설",
+      "group": "시초가 3",
+      "recDate": "2026-12-24",
+      "recPrice": 32800,
+      "openPrice": 32500,
+      "highPrice": 32500,
+      "lowPrice": 30950,
+      "nextClose": 31150,
+      "pct": -5.03,
+      "highPct": -0.91,
+      "lowPct": -5.64,
+      "code": "006360"
+    },
+    {
+      "date": "2026-12-28",
+      "name": "HL만도",
+      "group": "시초가 3",
+      "recDate": "2026-12-24",
+      "recPrice": 46200,
+      "openPrice": 46000,
+      "highPrice": 47000,
+      "lowPrice": 45700,
+      "nextClose": 46700,
+      "pct": 1.08,
+      "highPct": 1.73,
+      "lowPct": -1.08,
+      "code": "204320"
     }
   ],
   "swingTrack": {
