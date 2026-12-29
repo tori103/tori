@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-29T12:01:17+09:00",
+  "updatedAt": "2026-12-29T15:35:59+09:00",
   "summary": {
-    "totalCount": 60,
-    "winCount": 27,
-    "winRate": 45.0,
-    "avgReturn": 0.36,
-    "avgHighPct": 3.72
+    "totalCount": 68,
+    "winCount": 32,
+    "winRate": 47.1,
+    "avgReturn": 0.64,
+    "avgHighPct": 3.94
   },
   "records": [
     {
@@ -690,6 +690,118 @@
       "lowPct": -1.31,
       "group": "시초가 3",
       "code": "181710"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "한화손해보험",
+      "code": "000370",
+      "recDate": "2026-12-28",
+      "recPrice": 8030,
+      "nextClose": 7830,
+      "openPrice": 8040,
+      "highPrice": 8050,
+      "lowPrice": 7480,
+      "pct": -2.49,
+      "highPct": 0.25,
+      "group": "리포트 TOP 3"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "인텔리안테크",
+      "code": "189300",
+      "recDate": "2026-12-28",
+      "recPrice": 72200,
+      "nextClose": 78000,
+      "openPrice": 73000,
+      "highPrice": 79200,
+      "lowPrice": 70500,
+      "pct": 8.03,
+      "highPct": 9.7,
+      "group": "리포트 TOP 3"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "나노신소재",
+      "code": "121600",
+      "recDate": "2026-12-28",
+      "recPrice": 89300,
+      "nextClose": 91000,
+      "openPrice": 87800,
+      "highPrice": 91600,
+      "lowPrice": 87000,
+      "pct": 1.9,
+      "highPct": 2.58,
+      "group": "리포트 TOP 3"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "OCI홀딩스",
+      "code": "010060",
+      "recDate": "2026-12-28",
+      "recPrice": 198600,
+      "nextClose": 234000,
+      "openPrice": 197300,
+      "highPrice": 236000,
+      "lowPrice": 195800,
+      "pct": 17.82,
+      "highPct": 18.83,
+      "group": "토비 PICK 3"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "셀트리온",
+      "code": "068270",
+      "recDate": "2026-12-28",
+      "recPrice": 222000,
+      "nextClose": 224500,
+      "openPrice": 221000,
+      "highPrice": 224500,
+      "lowPrice": 219000,
+      "pct": 1.13,
+      "highPct": 1.13,
+      "group": "토비 PICK 3"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "RFHIC",
+      "code": "218410",
+      "recDate": "2026-12-28",
+      "recPrice": 94100,
+      "nextClose": 91600,
+      "openPrice": 92400,
+      "highPrice": 94600,
+      "lowPrice": 88600,
+      "pct": -2.66,
+      "highPct": 0.53,
+      "group": "토비 PICK 3"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "현대해상",
+      "code": "001450",
+      "recDate": "2026-12-28",
+      "recPrice": 47200,
+      "nextClose": 44450,
+      "openPrice": 47050,
+      "highPrice": 48050,
+      "lowPrice": 43450,
+      "pct": -5.83,
+      "highPct": 1.8,
+      "group": "종가배팅"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "엑시콘",
+      "code": "092870",
+      "recDate": "2026-12-28",
+      "recPrice": 67500,
+      "nextClose": 70000,
+      "openPrice": 69000,
+      "highPrice": 73800,
+      "lowPrice": 68500,
+      "pct": 3.7,
+      "highPct": 9.33,
+      "group": "종가배팅"
     }
   ],
   "swingTrack": {
