@@ -2,40 +2,40 @@
   "app": "stock-journal-market",
   "schema": 2,
   "source": "네이버 금융(코스피·코스닥·코스피200 선물·관심종목) · 야후 파이낸스(미국 지수) · 오픈메테오(광교 날씨)",
-  "generated_at": "2026-12-29T13:49:20+09:00",
-  "generated_at_kst": "2026-12-29 13:49",
-  "stamp": "12/29 13:49",
+  "generated_at": "2026-12-29T13:59:13+09:00",
+  "generated_at_kst": "2026-12-29 13:59",
+  "stamp": "12/29 13:59",
   "kospi": {
     "name": "코스피",
-    "value": "5,213.12",
-    "change_pct": 1.44,
+    "value": "5,212.23",
+    "change_pct": 1.42,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/29 13:48 장중",
-    "traded_at": "2026-12-29T13:48:00+09:00",
+    "as_of": "12/29 13:58 장중",
+    "traded_at": "2026-12-29T13:58:00+09:00",
     "source": "naver"
   },
   "kosdaq": {
     "name": "코스닥",
-    "value": "757.17",
-    "change_pct": 2.64,
+    "value": "758.81",
+    "change_pct": 2.86,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/29 13:48 장중",
-    "traded_at": "2026-12-29T13:48:00+09:00",
+    "as_of": "12/29 13:58 장중",
+    "traded_at": "2026-12-29T13:58:00+09:00",
     "source": "naver"
   },
   "futures": {
     "name": "코스피 200 선물",
-    "value": "794.35",
-    "change_pct": 2.01,
+    "value": "796.30",
+    "change_pct": 2.26,
     "trend": "up",
     "status": "OPEN",
     "status_label": "장중",
-    "as_of": "12/29 13:29 장중",
-    "traded_at": "2026-12-29T13:29:57+09:00",
+    "as_of": "12/29 13:38 장중",
+    "traded_at": "2026-12-29T13:38:59+09:00",
     "source": "naver"
   },
   "nasdaq": {
@@ -89,34 +89,34 @@
     "알테오젠": {
       "name": "알테오젠",
       "code": "196170",
-      "value": "188,200",
-      "change_pct": 8.22,
+      "value": "188,400",
+      "change_pct": 8.34,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:58 장중"
     },
     "에코프로비엠": {
       "name": "에코프로비엠",
       "code": "247540",
-      "value": "102,700",
-      "change_pct": 6.1,
+      "value": "103,200",
+      "change_pct": 6.61,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "삼성전자": {
       "name": "삼성전자",
       "code": "005930",
-      "value": "180,000",
-      "change_pct": 0.73,
+      "value": "180,100",
+      "change_pct": 0.78,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:58 장중"
     },
     "에이비엘바이오": {
       "name": "에이비엘바이오",
       "code": "298380",
-      "value": "52,800",
-      "change_pct": 3.33,
+      "value": "52,900",
+      "change_pct": 3.52,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "알지노믹스": {
       "name": "알지노믹스",
@@ -124,7 +124,7 @@
       "value": "31,800",
       "change_pct": 4.09,
       "trend": "up",
-      "as_of": "12/29 13:48 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "현대해상": {
       "name": "현대해상",
@@ -132,87 +132,87 @@
       "value": "43,950",
       "change_pct": -6.89,
       "trend": "down",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "엑시콘": {
       "name": "엑시콘",
       "code": "092870",
-      "value": "70,100",
-      "change_pct": 3.85,
+      "value": "70,300",
+      "change_pct": 4.15,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "한온시스템": {
       "name": "한온시스템",
       "code": "018880",
-      "value": "3,925",
-      "change_pct": 1.03,
+      "value": "3,930",
+      "change_pct": 1.16,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:58 장중"
     },
     "LG씨엔에스": {
       "name": "LG씨엔에스",
       "code": "064400",
-      "value": "102,600",
-      "change_pct": -3.3,
+      "value": "101,800",
+      "change_pct": -4.05,
       "trend": "down",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:58 장중"
     },
     "NHN": {
       "name": "NHN",
       "code": "181710",
-      "value": "78,400",
-      "change_pct": 2.89,
+      "value": "78,900",
+      "change_pct": 3.54,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "한화손해보험": {
       "name": "한화손해보험",
       "code": "000370",
-      "value": "7,770",
-      "change_pct": -3.24,
+      "value": "7,750",
+      "change_pct": -3.49,
       "trend": "down",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "인텔리안테크": {
       "name": "인텔리안테크",
       "code": "189300",
-      "value": "78,700",
-      "change_pct": 9.0,
+      "value": "78,900",
+      "change_pct": 9.28,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "나노신소재": {
       "name": "나노신소재",
       "code": "121600",
-      "value": "90,000",
-      "change_pct": 0.78,
+      "value": "90,100",
+      "change_pct": 0.9,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "OCI홀딩스": {
       "name": "OCI홀딩스",
       "code": "010060",
-      "value": "230,000",
-      "change_pct": 15.81,
+      "value": "230,500",
+      "change_pct": 16.06,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "셀트리온": {
       "name": "셀트리온",
       "code": "068270",
-      "value": "223,500",
-      "change_pct": 0.68,
+      "value": "222,500",
+      "change_pct": 0.23,
       "trend": "up",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     },
     "RFHIC": {
       "name": "RFHIC",
       "code": "218410",
-      "value": "90,800",
-      "change_pct": -3.51,
+      "value": "91,400",
+      "change_pct": -2.87,
       "trend": "down",
-      "as_of": "12/29 13:49 장중"
+      "as_of": "12/29 13:59 장중"
     }
   },
   "weather": "오늘 광교 맑음 · 2°C",
