@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-28T15:36:00+09:00",
+  "updatedAt": "2026-12-29T12:01:17+09:00",
   "summary": {
-    "totalCount": 57,
-    "winCount": 26,
-    "winRate": 45.6,
-    "avgReturn": 0.44,
-    "avgHighPct": 3.78
+    "totalCount": 60,
+    "winCount": 27,
+    "winRate": 45.0,
+    "avgReturn": 0.36,
+    "avgHighPct": 3.72
   },
   "records": [
     {
@@ -645,6 +645,51 @@
       "pct": -0.82,
       "highPct": 1.8,
       "code": "018260"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "한온시스템",
+      "recDate": "2026-12-28",
+      "recPrice": 3885,
+      "openPrice": 3885,
+      "highPrice": 3915,
+      "lowPrice": 3850,
+      "nextClose": 3895,
+      "pct": 0.26,
+      "highPct": 0.77,
+      "lowPct": -0.9,
+      "group": "시초가 3",
+      "code": "018880"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "LG씨엔에스",
+      "recDate": "2026-12-28",
+      "recPrice": 106100,
+      "openPrice": 106300,
+      "highPrice": 110700,
+      "lowPrice": 101700,
+      "nextClose": 102600,
+      "pct": -3.3,
+      "highPct": 4.34,
+      "lowPct": -4.15,
+      "group": "시초가 3",
+      "code": "064400"
+    },
+    {
+      "date": "2026-12-29",
+      "name": "NHN",
+      "recDate": "2026-12-28",
+      "recPrice": 76200,
+      "openPrice": 75200,
+      "highPrice": 78600,
+      "lowPrice": 75200,
+      "nextClose": 76000,
+      "pct": -0.26,
+      "highPct": 3.15,
+      "lowPct": -1.31,
+      "group": "시초가 3",
+      "code": "181710"
     }
   ],
   "swingTrack": {
