@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-30 12:01 KST",
+  "updatedAt": "2026-12-30 15:35",
   "summary": {
-    "totalCount": 71,
-    "winCount": 34,
-    "winRate": 47.9,
-    "avgReturn": 0.8,
-    "avgHighPct": 4.05
+    "totalCount": 79,
+    "winCount": 41,
+    "winRate": 51.9,
+    "avgReturn": 1.09,
+    "avgHighPct": 4.12
   },
   "records": [
     {
@@ -847,82 +847,168 @@
       "lowPct": -1.33,
       "group": "시초가 3",
       "code": "001430"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "에코프로비엠",
+      "code": "247540",
+      "recDate": "2026-12-29",
+      "recPrice": 104400,
+      "nextClose": 114800,
+      "openPrice": 104800,
+      "highPrice": 115300,
+      "lowPrice": 102600,
+      "pct": 9.96,
+      "highPct": 10.44,
+      "group": "리포트 TOP 3"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "쎄트렉아이",
+      "code": "099320",
+      "recDate": "2026-12-29",
+      "recPrice": 105400,
+      "nextClose": 110800,
+      "openPrice": 105400,
+      "highPrice": 111300,
+      "lowPrice": 104000,
+      "pct": 5.12,
+      "highPct": 5.6,
+      "group": "리포트 TOP 3"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "나노신소재",
+      "code": "121600",
+      "recDate": "2026-12-29",
+      "recPrice": 91000,
+      "nextClose": 97000,
+      "openPrice": 90000,
+      "highPrice": 97400,
+      "lowPrice": 88400,
+      "pct": 6.59,
+      "highPct": 7.03,
+      "group": "리포트 TOP 3"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "한화솔루션",
+      "code": "009830",
+      "recDate": "2026-12-29",
+      "recPrice": 27200,
+      "nextClose": 27300,
+      "openPrice": 26800,
+      "highPrice": 27700,
+      "lowPrice": 26350,
+      "pct": 0.37,
+      "highPct": 1.84,
+      "group": "토비 PICK 3"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "삼성SDI",
+      "code": "006400",
+      "recDate": "2026-12-29",
+      "recPrice": 470500,
+      "nextClose": 473500,
+      "openPrice": 464500,
+      "highPrice": 475500,
+      "lowPrice": 456000,
+      "pct": 0.64,
+      "highPct": 1.06,
+      "group": "토비 PICK 3"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "한화시스템",
+      "code": "272210",
+      "recDate": "2026-12-29",
+      "recPrice": 79300,
+      "nextClose": 81300,
+      "openPrice": 80100,
+      "highPrice": 82300,
+      "lowPrice": 78400,
+      "pct": 2.52,
+      "highPct": 3.78,
+      "group": "토비 PICK 3"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "한온시스템",
+      "code": "018880",
+      "recDate": "2026-12-29",
+      "recPrice": 3945,
+      "nextClose": 3900,
+      "openPrice": 3925,
+      "highPrice": 3992,
+      "lowPrice": 3880,
+      "pct": -1.14,
+      "highPct": 1.19,
+      "group": "종가배팅"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "대주전자재료",
+      "code": "078600",
+      "recDate": "2026-12-29",
+      "recPrice": 115000,
+      "nextClose": 121200,
+      "openPrice": 113500,
+      "highPrice": 123100,
+      "lowPrice": 112500,
+      "pct": 5.39,
+      "highPct": 7.04,
+      "group": "종가배팅"
     }
   ],
-  "swingTrack": {
-    "asOf": "2026-12-28",
-    "note": "1~3일 단기스윙 룰 추적 (승률 통계 records와 분리)",
-    "items": [
-      {
-        "name": "현대해상",
-        "code": "001450",
-        "group": "종가배팅",
-        "recDate": "2026-12-23",
-        "recPrice": 46100,
-        "dDay": 2,
-        "asOfDate": "2026-12-28",
-        "close": 47200,
-        "pctVsRec": 2.39,
-        "dayPct": 4.54,
-        "badge": "단기스윙추천",
-        "note": "D+1 -2.06% 눌림·5일선 지지 → D+2 +4.54% 재돌파(고가 47,550, 1차 목표 46,400 돌파)"
-      },
-      {
-        "name": "현대글로비스",
-        "code": "086280",
-        "group": "종가배팅",
-        "recDate": "2026-12-23",
-        "recPrice": 230000,
-        "dDay": 2,
-        "asOfDate": "2026-12-28",
-        "close": 223500,
-        "pctVsRec": -2.83,
-        "dayPct": -4.89,
-        "badge": "",
-        "note": "D+1 1차 목표 236,000 터치 후 D+2 -4.89% 조정, 손절선 222,000(저가 221,500) 터치"
-      },
-      {
-        "name": "LG씨엔에스",
-        "code": "064400",
-        "group": "종가배팅",
-        "recDate": "2026-12-22",
-        "recPrice": 98400,
-        "dDay": 3,
-        "asOfDate": "2026-12-28",
-        "close": 106100,
-        "pctVsRec": 7.83,
-        "dayPct": 1.24,
-        "badge": "단기스윙추천",
-        "note": "D+2 +7.05% 재돌파 → D+3 고가 109,800(+11.59%, 1차 목표 110,000 근접)"
-      },
-      {
-        "name": "세아베스틸지주",
-        "code": "001430",
-        "group": "종가배팅",
-        "recDate": "2026-12-22",
-        "recPrice": 39000,
-        "dDay": 3,
-        "asOfDate": "2026-12-28",
-        "close": 39500,
-        "pctVsRec": 1.28,
-        "dayPct": -2.47,
-        "badge": "단기스윙추천",
-        "note": "D+3 고가 41,350(+6.03%), 1차 목표 40,400 상회 후 눌림"
-      },
-      {
-        "name": "삼성에스디에스",
-        "code": "018260",
-        "group": "종가배팅",
-        "recDate": "2026-12-24",
-        "recPrice": 306000,
-        "dDay": 1,
-        "asOfDate": "2026-12-28",
-        "close": 303500,
-        "pctVsRec": -0.82,
-        "dayPct": -0.82,
-        "badge": "단기스윙추천",
-        "note": "D+1 -0.82% 약보합(고가 311,500), 손절 283,000 대비 여유 — 홀딩 조건 관찰"
-      }
-    ]
-  }
+  "swingTrack": [
+    {
+      "date": "2026-12-30",
+      "recDate": "2026-12-28",
+      "stage": "SWING D+2",
+      "name": "엑시콘",
+      "code": "092870",
+      "recPrice": 67500,
+      "close": 71100,
+      "pct": 5.33,
+      "highPct": 6.52,
+      "status": "[단기스윙추천]"
+    },
+    {
+      "date": "2026-12-30",
+      "recDate": "2026-12-28",
+      "stage": "SWING D+2",
+      "name": "현대해상",
+      "code": "001450",
+      "recPrice": 47050,
+      "close": 44250,
+      "pct": -5.95,
+      "highPct": -4.57,
+      "status": "이탈/주의"
+    },
+    {
+      "date": "2026-12-30",
+      "recDate": "2026-12-24",
+      "stage": "SWING D+3",
+      "name": "LG씨엔에스",
+      "code": "064400",
+      "recPrice": 104700,
+      "close": 106600,
+      "pct": 1.81,
+      "highPct": 4.2,
+      "status": "[단기스윙추천]"
+    },
+    {
+      "date": "2026-12-30",
+      "recDate": "2026-12-24",
+      "stage": "SWING D+3",
+      "name": "삼성에스디에스",
+      "code": "018260",
+      "recPrice": 305500,
+      "close": 298000,
+      "pct": -2.45,
+      "highPct": 3.11,
+      "status": "이탈/주의"
+    }
+  ]
 }
