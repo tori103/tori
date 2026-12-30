@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-29T15:35:59+09:00",
+  "updatedAt": "2026-12-30 12:01 KST",
   "summary": {
-    "totalCount": 68,
-    "winCount": 32,
-    "winRate": 47.1,
-    "avgReturn": 0.64,
-    "avgHighPct": 3.94
+    "totalCount": 71,
+    "winCount": 34,
+    "winRate": 47.9,
+    "avgReturn": 0.8,
+    "avgHighPct": 4.05
   },
   "records": [
     {
@@ -802,6 +802,51 @@
       "pct": 3.7,
       "highPct": 9.33,
       "group": "종가배팅"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "엑시콘",
+      "recDate": "2026-12-29",
+      "recPrice": 70000,
+      "openPrice": 69000,
+      "highPrice": 70700,
+      "lowPrice": 67000,
+      "nextClose": 69900,
+      "pct": -0.14,
+      "highPct": 1.0,
+      "lowPct": -4.29,
+      "group": "시초가 3",
+      "code": "092870"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "미래에셋벤처투자",
+      "recDate": "2026-12-29",
+      "recPrice": 24450,
+      "openPrice": 24200,
+      "highPrice": 28300,
+      "lowPrice": 24200,
+      "nextClose": 27550,
+      "pct": 12.68,
+      "highPct": 15.75,
+      "lowPct": -1.02,
+      "group": "시초가 3",
+      "code": "100790"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "세아베스틸지주",
+      "recDate": "2026-12-29",
+      "recPrice": 41450,
+      "openPrice": 41500,
+      "highPrice": 42850,
+      "lowPrice": 40900,
+      "nextClose": 41800,
+      "pct": 0.84,
+      "highPct": 3.38,
+      "lowPct": -1.33,
+      "group": "시초가 3",
+      "code": "001430"
     }
   ],
   "swingTrack": {
