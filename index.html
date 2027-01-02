@@ -1580,6 +1580,73 @@ html[data-theme="light"] .home-fab{background:rgba(255,255,255,.94);border-color
 html[data-theme="light"] .home-fab:hover{background:#fff;border-color:#c3ccd9}
 html[data-locked] .home-fab{display:none}
 
+/* ============================================================ 🎵 배경음악 미니 플레이어 (접이식) */
+/* 왼쪽 아래 모서리 · 접으면 작은 BGM 알약, 펼치면 288px 카드.
+   유튜브 iframe 은 접어도 display:none 하지 않고 투명하게만 둔다 → 접거나 탭을 바꿔도 재생이 이어진다. */
+.bgm{position:fixed;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:77;
+  font-family:var(--font);transition:opacity .18s ease}
+.bgm.is-veiled{opacity:0;pointer-events:none}
+html[data-locked] .bgm{display:none}
+.bgm-pill{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px 0 12px;border-radius:999px;
+  background:#1c1c1e;color:#f5f5f7;border:1px solid rgba(255,255,255,.15);
+  font-size:12px;font-weight:850;letter-spacing:.05em;line-height:1;white-space:nowrap;
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 18px 38px -18px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.09);
+  transition:opacity .18s ease,transform .18s ease,border-color .16s,box-shadow .2s}
+.bgm-pill:hover{border-color:rgba(255,77,87,.55)}
+.bgm-pill:active{transform:scale(.97)}
+.bgm.is-playing .bgm-pill{border-color:rgba(255,77,87,.52);
+  box-shadow:0 0 0 1px rgba(255,77,87,.16), 0 16px 34px -16px rgba(255,77,87,.55), inset 0 1px 0 rgba(255,255,255,.09)}
+.bgm-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:14px;flex:none}
+.bgm-note{font-size:15px;line-height:1;font-weight:700;color:#ff5a63;text-shadow:0 0 10px rgba(255,77,87,.45)}
+.bgm-eq{display:none;align-items:flex-end;gap:2px;height:12px}
+.bgm-eq i{display:block;width:3px;height:12px;border-radius:2px;background:linear-gradient(180deg,#ff8a8f,#ff4d57);transform-origin:50% 100%;animation:bgmEq 1s ease-in-out infinite}
+.bgm-eq i:nth-child(1){animation-delay:-.2s}
+.bgm-eq i:nth-child(2){animation-delay:-.7s;background:linear-gradient(180deg,#f0c35a,#d4a017)}
+.bgm-eq i:nth-child(3){animation-delay:-.45s}
+.bgm.is-playing .bgm-note{display:none}
+.bgm.is-playing .bgm-eq{display:inline-flex}
+@keyframes bgmEq{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}
+.bgm.is-open .bgm-pill{opacity:0;transform:translateY(6px) scale(.95);pointer-events:none}
+.bgm-card{position:absolute;left:0;bottom:0;width:288px;max-width:calc(100vw - 26px);padding:10px;border-radius:16px;
+  background:linear-gradient(180deg,#232326 0%,#1c1c1e 46%);border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 34px 70px -30px rgba(0,0,0,.98), 0 0 0 1px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:0;transform:translateY(8px) scale(.96);transform-origin:0 100%;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease}
+.bgm.is-open .bgm-card{opacity:1;transform:none;pointer-events:auto}
+.bgm-head{display:flex;align-items:center;gap:8px}
+.bgm-disc{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#ff7b83 0%,#ff4d57 52%,#a8232c 100%);
+  color:#fff;font-size:13px;line-height:1;box-shadow:0 5px 14px -5px rgba(255,77,87,.85), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:box-shadow .2s}
+.bgm.is-playing .bgm-disc{box-shadow:0 0 0 3px rgba(255,77,87,.18), 0 5px 16px -4px rgba(255,77,87,.95), inset 0 1px 0 rgba(255,255,255,.35)}
+.bgm-meta{flex:1 1 auto;min-width:0}
+.bgm-title{display:block;font-size:11.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em;color:#f5f5f7}
+.bgm-title span{white-space:nowrap}
+.bgm-min{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:9px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c7c7cc;font-size:15px;font-weight:700;line-height:1;
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
+.bgm-min:hover{background:rgba(255,77,87,.18);border-color:rgba(255,77,87,.5);color:#fff}
+.bgm-min:active{transform:scale(.94)}
+.bgm-stage{position:relative;width:100%;padding-top:56.25%;margin-top:9px;border-radius:10px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.07)}
+.bgm-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.bgm-err{margin-top:8px;font-size:10.5px;font-weight:650;line-height:1.4;color:#ffb0b5;text-align:center}
+html[data-theme="light"] .bgm-pill{background:#fff;color:#0d1524;border-color:#dbe2ec;box-shadow:0 16px 30px -20px rgba(15,23,42,.5), inset 0 1px 0 #fff}
+html[data-theme="light"] .bgm-pill:hover{border-color:rgba(225,29,72,.55)}
+html[data-theme="light"] .bgm-card{background:linear-gradient(180deg,#ffffff 0%,#f6f7fa 100%);border-color:#dbe2ec;box-shadow:0 26px 50px -26px rgba(15,23,42,.5), inset 0 1px 0 #fff}
+html[data-theme="light"] .bgm-title{color:#0d1524}
+html[data-theme="light"] .bgm-min{color:#57657a;border-color:rgba(15,23,42,.14);background:rgba(15,23,42,.04)}
+html[data-theme="light"] .bgm-min:hover{background:rgba(225,29,72,.1);border-color:rgba(225,29,72,.4);color:#be123c}
+html[data-theme="light"] .bgm-err{color:#b91c1c}
+@media (max-width:760px){
+  .bgm{left:13px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .bgm-pill{height:38px;padding:0 14px 0 11px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bgm-eq i{animation:none;transform:scaleY(.7)}
+  .bgm-card,.bgm-pill,.bgm{transition:none}
+}
+
 /* ============================================================ 게스트 모드 */
 html[data-mode="guest"] .admin-only{display:none!important}
 html[data-mode="guest"] input:not([type=checkbox]):not([type=date]),
@@ -2539,6 +2606,23 @@ html[data-theme="light"] .wl-note .wl-lv{color:#1e293b}
         aria-label="메인 첫 화면으로" aria-hidden="true" tabindex="-1" title="메인 첫 화면으로">
   <span class="hf-ico" aria-hidden="true">🏠</span><span class="hf-txt">메인으로</span>
 </button>
+
+<!-- 🎵 배경음악 미니 플레이어 (접이식 · 왼쪽 아래) -->
+<div class="bgm" id="bgm">
+  <button type="button" class="bgm-pill" id="bgm-pill" aria-label="배경음악 BGM 펼치기 · The End Of The World · SIENNA SPIRO" aria-expanded="false" aria-controls="bgm-card" title="배경음악 BGM">
+    <span class="bgm-ico" aria-hidden="true"><span class="bgm-note">♫</span><span class="bgm-eq"><i></i><i></i><i></i></span></span>
+    <span class="bgm-pill-txt">BGM</span>
+  </button>
+  <section class="bgm-card" id="bgm-card" role="region" aria-label="배경음악 플레이어" inert>
+    <div class="bgm-head">
+      <span class="bgm-disc" aria-hidden="true">♪</span>
+      <div class="bgm-meta"><b class="bgm-title" title="The End Of The World · SIENNA SPIRO"><span>The End Of The World ·</span> <span>SIENNA SPIRO</span></b></div>
+      <button type="button" class="bgm-min" id="bgm-min" aria-label="플레이어 접기" title="접기 · 음악은 계속 재생">—</button>
+    </div>
+    <div class="bgm-stage" id="bgm-stage"></div>
+    <div class="bgm-err" id="bgm-err" role="status" hidden></div>
+  </section>
+</div>
 
 <script>
 /* eslint-disable */
@@ -7833,6 +7917,7 @@ function updateHomeFab() {
   const ico = fab.querySelector('.hf-ico'), txt = fab.querySelector('.hf-txt');
   if (ico) ico.textContent = onlyDown ? '↑' : '🏠';
   if (txt) txt.textContent = onlyDown ? '맨 위로' : '메인으로';
+  try { Bgm.syncChrome(); } catch (e) {}
 }
 /* 좁은 화면에서 말풍선이 제목을 덮지 않도록, 남는 폭만큼만 쓴다(데스크톱은 CSS 그대로) */
 function layoutHeaderBubble() {
@@ -9461,6 +9546,7 @@ function setLocked(locked) {
     ['#settings', '#viewer', '#gallery', '#publish'].forEach(function (sel) { const el = $(sel); if (el) el.hidden = true; });
     document.body.style.overflow = '';
     try { sessionStorage.removeItem(SS_OPEN); sessionStorage.removeItem('ttsl.mode'); localStorage.removeItem(LS_UNTIL); } catch (e) {}
+    try { Bgm.lock(); } catch (e) {}
     document.documentElement.setAttribute('data-locked', '1');
     LockFx.start();
     try { WinterFx.ensure(); } catch (e) {}
@@ -9475,6 +9561,7 @@ function setLocked(locked) {
   } else {
     document.documentElement.removeAttribute('data-locked');
     LockFx.stop();
+    try { Bgm.unlock(); } catch (e) {}
     try { Particles.start(); } catch (e) {}
     if (msg) msg.textContent = '';
     if (field) field.classList.remove('is-err');
@@ -9826,6 +9913,153 @@ function wireButtons() {
 }
 function SaveQuiet() { save({ skipCloud: true }); }
 
+/* ============================================================
+   🎵 배경음악 미니 플레이어 — SIENNA SPIRO · The End Of The World
+   · 유튜브 공식 임베드(youtube-nocookie) iframe 하나를 두고 enablejsapi postMessage 로 제어한다.
+   · 접어도 iframe 을 display:none 하지 않고 투명하게만 둔다 → 접어도·탭을 바꿔도 재생이 끊기지 않는다.
+   · 잠금 화면에서는 숨기고, 잠그면 일시정지한다.
+   ============================================================ */
+const BGM_VIDEO_ID = '_e2zsZGYQ_g';
+const BGM_YT_ORIGIN = 'https://www.youtube-nocookie.com';
+const Bgm = (function () {
+  let created = false, opened = false, playing = false, wantPlay = false;
+  let ytState = -99, widgetId = 'bgm' + Math.floor(Math.random() * 1e9), heard = false;
+  let pulseTimer = null, listenLeft = 0, playLeft = 0;
+
+  function root() { return $('#bgm'); }
+  function frame() { return $('#bgm-frame'); }
+  function post(func, args) {
+    const f = frame();
+    if (!f || !f.contentWindow) return;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), BGM_YT_ORIGIN); } catch (e) {}
+  }
+  function listen() {
+    const f = frame();
+    if (heard || !f || !f.contentWindow) return;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: widgetId, channel: 'widget' }), BGM_YT_ORIGIN); } catch (e) {}
+  }
+  /* 플레이어가 준비되기 전에 보낸 메시지는 무시되므로 듣기·재생 명령을 몇 번 되풀이해 보낸다 */
+  function pulse() {
+    if (pulseTimer) return;
+    pulseTimer = setInterval(function () {
+      if (listenLeft > 0) { listen(); listenLeft--; }
+      if (playLeft > 0 && wantPlay && !playing) { post('playVideo'); playLeft--; }
+      if (listenLeft <= 0 && playLeft <= 0) { clearInterval(pulseTimer); pulseTimer = null; }
+    }, 450);
+  }
+  function ensure() {
+    if (created) return;
+    const stage = $('#bgm-stage');
+    if (!stage) return;
+    created = true;
+    const f = document.createElement('iframe');
+    let src = BGM_YT_ORIGIN + '/embed/' + BGM_VIDEO_ID +
+      '?enablejsapi=1&loop=1&playlist=' + BGM_VIDEO_ID + '&rel=0&modestbranding=1&playsinline=1&controls=1&iv_load_policy=3';
+    if (/^https?:$/.test(location.protocol)) src += '&origin=' + encodeURIComponent(location.origin);
+    f.id = 'bgm-frame';
+    f.className = 'bgm-frame';
+    f.src = src;
+    f.title = 'The End Of The World · SIENNA SPIRO';
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('frameborder', '0');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    f.addEventListener('load', function () { listenLeft = 16; listen(); pulse(); });
+    stage.appendChild(f);
+    listenLeft = 16; listen(); pulse();
+  }
+  function syncPlaying() {
+    const r = root(); if (!r) return;
+    r.classList.toggle('is-playing', playing);
+    const pill = $('#bgm-pill');
+    if (pill) pill.setAttribute('aria-label', (playing ? '배경음악 재생 중 · 접기' : '배경음악 BGM 펼치기') + ' · The End Of The World · SIENNA SPIRO');
+  }
+  function applyState(st) {
+    if (typeof st !== 'number' || isNaN(st) || st === ytState) return;
+    ytState = st;
+    if (st === 1) { playing = true; wantPlay = true; playLeft = 0; }
+    else if (st === 2) { playing = false; wantPlay = false; playLeft = 0; }
+    else if (st === 0) { playing = false; }
+    else if (st === 3 || st === 5 || st === -1) { if (!wantPlay) playing = false; }
+    syncPlaying();
+  }
+  function showError(code) {
+    const err = $('#bgm-err');
+    const labels = { 2: '주소 오류', 5: '플레이어 오류', 100: '영상이 사라졌어요', 101: 'YouTube 임베드가 막혀 있어요', 150: 'YouTube 임베드가 막혀 있어요', 153: 'YouTube 임베드가 막혀 있어요' };
+    if (err) { err.textContent = '재생할 수 없어요 · ' + (labels[code] || ('오류 ' + code)); err.hidden = false; }
+    playing = false; wantPlay = false; playLeft = 0; syncPlaying();
+  }
+  function applyOpen() {
+    const r = root(), pill = $('#bgm-pill'), card = $('#bgm-card'), min = $('#bgm-min');
+    if (!r) return;
+    r.classList.toggle('is-open', opened);
+    if (pill) pill.setAttribute('aria-expanded', opened ? 'true' : 'false');
+    if (card) { try { card.inert = !opened; } catch (e) {} card.setAttribute('aria-hidden', opened ? 'false' : 'true'); }
+    if (min) min.tabIndex = opened ? 0 : -1;
+  }
+  function syncChrome() {
+    const r = root(); if (!r) return;
+    const veiled = !!openModals().length;   /* 모달이 열려 있으면 음악은 계속 틀어 두고 알약·카드만 잠시 감춘다 */
+    r.classList.toggle('is-veiled', veiled);
+    try { r.inert = veiled; } catch (e) {}
+    if (!veiled) applyOpen();
+  }
+  function play() {
+    wantPlay = true; playLeft = 16;
+    if (!heard) { listenLeft = Math.max(listenLeft, 4); listen(); }
+    post('playVideo'); pulse();
+  }
+  function pause() {
+    wantPlay = false; playLeft = 0;
+    post('pauseVideo');
+  }
+  function open() {
+    if (isLocked()) return;
+    ensure();
+    opened = true; applyOpen(); syncChrome();
+    play();
+  }
+  function close() {
+    opened = false; applyOpen(); syncChrome();     /* 접기만 한다 — 재생은 계속 */
+  }
+  function bind() {
+    const pill = $('#bgm-pill'), min = $('#bgm-min');
+    if (pill) pill.addEventListener('click', function () { if (opened) close(); else open(); });
+    if (min) min.addEventListener('click', function () {
+      close();
+      const p = $('#bgm-pill'); if (p) { try { p.focus(); } catch (e) {} }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || !opened || openModals().length) return;
+      close();
+      const p = $('#bgm-pill'); if (p) { try { p.focus(); } catch (e) {} }
+    });
+    window.addEventListener('message', function (ev) {
+      if (ev.origin !== BGM_YT_ORIGIN && ev.origin !== 'https://www.youtube.com') return;
+      let d = ev.data;
+      if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+      if (!d || typeof d !== 'object') return;
+      if (d.id != null && d.id !== widgetId) return;
+      heard = true; listenLeft = 0;
+      if (d.event === 'onReady') {
+        if (wantPlay && !playing) { playLeft = Math.max(playLeft, 8); post('playVideo'); pulse(); }
+      } else if (d.event === 'onStateChange') {
+        applyState(Number(d.info));
+      } else if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info) {
+        if (typeof d.info.playerState === 'number') applyState(d.info.playerState);
+        if (typeof d.info.errorCode === 'number' && d.info.errorCode) showError(d.info.errorCode);
+      } else if (d.event === 'onError') {
+        showError(Number(d.info));
+      }
+    });
+    applyOpen(); syncPlaying();
+  }
+  function lock() { pause(); opened = false; playing = false; wantPlay = false; ytState = -99; applyOpen(); syncPlaying(); }
+  function unlock() { ensure(); syncChrome(); }
+  return { bind: bind, unlock: unlock, lock: lock, open: open, close: close, play: play, pause: pause, syncChrome: syncChrome,
+           state: function () { return { opened: opened, playing: playing, ytState: ytState, created: created, wantPlay: wantPlay }; } };
+})();
+
 function init() {
   let theme = 'dark';
   try { theme = localStorage.getItem(LS_THEME) || 'dark'; } catch (e) {}
@@ -9853,6 +10087,7 @@ function init() {
   bindReaderSwipe();
   bindLock();
   wireButtons();
+  try { Bgm.bind(); } catch (err) { console.warn('[ttsl] 배경음악 플레이어 초기화 실패', err); }
   initAutoSlide();
   try { new Image().src = './tori-avatar-talk.jpg'; } catch (e) {}   /* 말하는 프레임 미리 받기 */
   imgHydrating = true;   // 첫 렌더 때 IndexedDB를 먼저 보고, 없는 것만 GitHub에 요청한다
@@ -9861,6 +10096,7 @@ function init() {
   startMarketMood();
   startMarketPoll();
   if (!isLocked()) { try { Particles.start(); } catch (e) {} }
+  if (!isLocked()) { try { Bgm.unlock(); } catch (e) {} }
   setSync(!ghReady() ? 'off' : (Object.keys(pruneEntries()).length || isLocked() ? 'ok' : 'syncing'));
 
   loadMarketDoc(true).then(function (doc) {
@@ -9931,6 +10167,7 @@ function init() {
     applyRemoteMonth: applyRemoteMonth, monthPayload: monthPayload, buildGuestPayload: buildGuestPayload,
     lockGreetings: { list: LOCK_GREETINGS, next: lockGreetNext, ms: LOCK_GREET_MS, current: function () { const el = document.querySelector('.tori-bubble.is-lock'); return el ? el.textContent.trim() : ''; } },
     spark: Spark, particles: Particles, marketPhase: marketPhase, applyMarketMood: applyMarketMood,
+    bgm: Bgm,
     market: { doc: function () { return marketDoc; }, isNewer: marketIsNewer, syncLatest: syncLatestMarket,
               reload: loadMarketDoc, apply: applyMarket, pollMs: MARKET_POLL_MS, liveWindow: marketLiveWindow,
               stampTime: entryStampTime, docTime: docTimeKst },
